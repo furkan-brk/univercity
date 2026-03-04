@@ -35,21 +35,21 @@ class AppSettings extends StatelessWidget {
             title: Text("Privacy"),
           ),
           ListTile(
-            leading: FaIcon(FontAwesomeIcons.shieldAlt),
+            leading: FaIcon(FontAwesomeIcons.shieldHalved),
             title: Text("Security"),
           ),
           ListTile(
               leading: FaIcon(FontAwesomeIcons.user), title: Text("Account")),
           ListTile(
-            leading: FaIcon(FontAwesomeIcons.questionCircle),
+            leading: FaIcon(FontAwesomeIcons.circleQuestion),
             title: Text("Help"),
           ),
           ListTile(
-            leading: FaIcon(FontAwesomeIcons.exclamationCircle),
+            leading: FaIcon(FontAwesomeIcons.circleExclamation),
             title: Text("About"),
           ),
           ListTile(
-            leading: FaIcon(FontAwesomeIcons.signOutAlt),
+            leading: FaIcon(FontAwesomeIcons.rightFromBracket),
             title: Text("Logout"),
           ),
         ],

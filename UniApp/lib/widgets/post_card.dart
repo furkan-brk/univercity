@@ -44,7 +44,7 @@ class _PostCardState extends State<PostCard> {
             context,
             MaterialPageRoute(
                 builder: (context) => CommentsPage(
-                      postID: widget.postID,
+                      postId: widget.postID,
                     )));
       });
     }
@@ -107,8 +107,8 @@ class _PostCardState extends State<PostCard> {
                     begin: FractionalOffset.bottomCenter,
                     end: FractionalOffset.topCenter,
                     colors: [
-                      Colors.grey.withOpacity(0.0),
-                      Colors.black.withOpacity(0.5),
+                      Colors.grey.withValues(alpha: 0.0),
+                      Colors.black.withValues(alpha: 0.5),
                     ],
                   )),
             ),
@@ -141,7 +141,7 @@ class _PostCardState extends State<PostCard> {
             dense: true,
             trailing: Icon(
               Icons.more_vert,
-              color: Colors.white.withOpacity(0.8),
+              color: Colors.white.withValues(alpha: 0.8),
               // size: 15,
             ),
           ),
@@ -178,7 +178,7 @@ class _PostCardState extends State<PostCard> {
                               ),
                               decoration: BoxDecoration(
                                 color: !widget.isLiked
-                                    ? Colors.grey.withOpacity(0.5)
+                                    ? Colors.grey.withValues(alpha: 0.5)
                                     : Colors.red,
                                 borderRadius: BorderRadius.circular(50),
                               ),

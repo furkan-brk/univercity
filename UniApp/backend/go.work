@@ -1,0 +1,10 @@
+go 1.22
+
+use (
+	./gateway
+	./services/auth
+	./services/user
+	./pkg/db
+	./pkg/jwt
+	./pkg/middleware
+)

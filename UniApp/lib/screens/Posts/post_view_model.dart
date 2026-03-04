@@ -75,10 +75,10 @@ class _PostCardState extends State<PostCard> {
                       margin: EdgeInsets.fromLTRB(75.0, 310.0, 75.0, 30.0),
                       padding: EdgeInsets.all(2.0),
                       decoration: BoxDecoration(
-                        color: Colors.white.withOpacity(0.9),
+                        color: Colors.white.withValues(alpha: 0.9),
                         boxShadow: [
                           BoxShadow(
-                            color: Colors.black.withOpacity(0.3),
+                            color: Colors.black.withValues(alpha: 0.3),
                             spreadRadius: 5,
                             blurRadius: 5,
                             offset: Offset(0, 7),

@@ -22,7 +22,7 @@ List<Map> _storyData = [
 
 
 
-List<StoryViewModel>StoryViewData = [
+List<StoryViewModel> storyViewData = [
   StoryViewModel(name: _storyData[0].keys.toList()[0],img: _storyData[0].values.toList()[0]),
   StoryViewModel(name: _storyData[1].keys.toList()[0],img: _storyData[1].values.toList()[0]),
   StoryViewModel(name: _storyData[2].keys.toList()[0],img: _storyData[2].values.toList()[0]),

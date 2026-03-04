@@ -1,0 +1,120 @@
+version: '3.9'
+
+services:
+  # --- Databases ---
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: univercity
+      POSTGRES_PASSWORD: univercity
+      POSTGRES_DB: univercity
+    ports:
+      - "5432:5432"
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+      - ./backend/migrations:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U univercity"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  mongo:
+    image: mongo:7
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: univercity
+      MONGO_INITDB_ROOT_PASSWORD: univercity
+      MONGO_INITDB_DATABASE: univercity
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    command: redis-server --requirepass univercity
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "--pass", "univercity", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  minio:
+    image: minio/minio:latest
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: univercity
+      MINIO_ROOT_PASSWORD: univercity123
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - minio_data:/data
+
+  # --- Services ---
+  auth-service:
+    build:
+      context: ./backend
+      dockerfile: services/auth/Dockerfile
+    environment:
+      PORT: "8001"
+      PG_HOST: postgres
+      PG_PORT: "5432"
+      PG_USER: univercity
+      PG_PASSWORD: univercity
+      PG_DB: univercity
+      REDIS_HOST: redis
+      REDIS_PORT: "6379"
+      REDIS_PASSWORD: univercity
+      JWT_SECRET: ${JWT_SECRET:-change-this-in-production}
+    ports:
+      - "8001:8001"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  user-service:
+    build:
+      context: ./backend
+      dockerfile: services/user/Dockerfile
+    environment:
+      PORT: "8002"
+      PG_HOST: postgres
+      PG_USER: univercity
+      PG_PASSWORD: univercity
+      PG_DB: univercity
+      JWT_SECRET: ${JWT_SECRET:-change-this-in-production}
+    ports:
+      - "8002:8002"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  gateway:
+    build:
+      context: ./backend
+      dockerfile: gateway/Dockerfile
+    environment:
+      PORT: "8000"
+    ports:
+      - "8000:8000"
+    depends_on:
+      - auth-service
+      - user-service
+
+volumes:
+  pg_data:
+  mongo_data:
+  redis_data:
+  minio_data:

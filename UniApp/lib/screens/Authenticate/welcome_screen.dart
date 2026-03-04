@@ -1,103 +1,97 @@
 import 'package:flutter/material.dart';
-import 'register_screen.dart';
-import 'login_screen.dart';
+import 'email_auth_screen.dart';
 
-class Welcome extends StatefulWidget {
+class Welcome extends StatelessWidget {
   static const String id = 'welcome';
-  @override
-  _WelcomeState createState() => _WelcomeState();
-}
 
-class _WelcomeState extends State<Welcome> {
+  const Welcome({super.key});
+
   @override
   Widget build(BuildContext context) {
-    return SafeArea(
-      child: Scaffold(
-        body: Column(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: <Widget>[
-            SizedBox(
-              height: 50,
-            ),
-            Center(
-              child: Hero(
-                tag: 'logo',
-                child: Text('Nallagram',
-                    style: TextStyle(
-                      fontFamily: 'Billabong',
-                      color: Colors.black,
-                      fontSize: 70.0,
-                      fontWeight: FontWeight.w500,
-                    )),
+    return Scaffold(
+      backgroundColor: Colors.white,
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 32.0),
+          child: Column(
+            children: [
+              const Spacer(flex: 3),
+              // Logo
+              const Text(
+                'UniApp',
+                style: TextStyle(
+                  fontSize: 52,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: -2,
+                  color: Colors.black,
+                ),
               ),
-            ),
-            Container(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Padding(
-                    padding:
-                        EdgeInsets.symmetric(horizontal: 50.0, vertical: 20.0),
-                    child: Container(
-                      // padding: EdgeInsets.fromLTRB(20.0, 20.0, 50.0, 10.0),
-                      child: TextButton(
-                          onPressed: () {
-                            Navigator.pushNamed(context, LoginScreen.id);
-                          },
-                          child: Text(
-                            'Login',
-                            style: TextStyle(
-                              color: Colors.white,
-                            ),
-                          )),
-                      decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            colors: [
-                              Colors.purple,
-                              Colors.deepPurple,
-                              Colors.blueAccent
-                            ],
-                            begin: Alignment.bottomRight,
-                            end: Alignment.topLeft,
-                          ),
-                          borderRadius: BorderRadius.circular(20.0)),
+              const SizedBox(height: 8),
+              Text(
+                'Üniversiteler arası sosyal platform',
+                style: TextStyle(
+                  fontSize: 15,
+                  color: Colors.grey.shade600,
+                  letterSpacing: 0.2,
+                ),
+              ),
+              const Spacer(flex: 3),
+              // Primary CTA
+              SizedBox(
+                width: double.infinity,
+                height: 52,
+                child: ElevatedButton(
+                  onPressed: () => Navigator.pushNamed(
+                    context,
+                    EmailAuthScreen.id,
+                    arguments: {'mode': 'register'},
+                  ),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.black,
+                    foregroundColor: Colors.white,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
                     ),
                   ),
-                  Padding(
-                    padding: const EdgeInsets.all(30.0),
-                    child: Row(
-                      children: <Widget>[
-                        Expanded(
-                            child: Divider(
-                          thickness: 2.0,
-                        )),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 8.0),
-                          child: Text(
-                            'OR',
-                            style: TextStyle(color: Colors.grey),
-                          ),
-                        ),
-                        Expanded(
-                            child: Divider(
-                          thickness: 2.0,
-                        ))
-                      ],
+                  child: const Text(
+                    'Kayıt Ol',
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 12),
+              // Secondary CTA
+              SizedBox(
+                width: double.infinity,
+                height: 52,
+                child: OutlinedButton(
+                  onPressed: () => Navigator.pushNamed(
+                    context,
+                    EmailAuthScreen.id,
+                    arguments: {'mode': 'login'},
+                  ),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: Colors.black,
+                    side: const BorderSide(color: Colors.black, width: 1.5),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
                     ),
                   ),
-                  MaterialButton(
-                      onPressed: () {
-                        Navigator.pushNamed(context, Register.id);
-                      },
-                      child: Text('Sign up with Email')),
-                  SizedBox(
-                    height: 80.0,
+                  child: const Text(
+                    'Giriş Yap',
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
                   ),
-                ],
+                ),
               ),
-            ),
-          ],
+              const Spacer(),
+              Text(
+                'Üniversite mailinle veya Gmail ile devam et',
+                style: TextStyle(fontSize: 12, color: Colors.grey.shade500),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 24),
+            ],
+          ),
         ),
       ),
     );

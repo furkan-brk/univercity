@@ -1,0 +1,109 @@
+import 'package:dio/dio.dart';
+import '../core/api/api_client.dart';
+import '../core/auth/auth_manager.dart';
+import '../core/di/service_locator.dart';
+import '../models/user_model.dart';
+
+class AuthResult {
+  final bool success;
+  final String? error;
+  final AppUser? user;
+
+  const AuthResult({required this.success, this.error, this.user});
+}
+
+class AuthService {
+  final ApiClient _api;
+  final AuthManager _authManager = sl<AuthManager>();
+
+  AuthService(this._api);
+
+  /// Returns university name if email is edu.tr, null otherwise
+  String? detectUniversity(String email) => University.nameFromEmail(email);
+
+  String? extractUniversityDomain(String email) =>
+      University.domainFromEmail(email);
+
+  bool isEduEmail(String email) =>
+      email.toLowerCase().contains('@') &&
+      email.split('@').last.toLowerCase().endsWith('.edu.tr');
+
+  bool isGmailEmail(String email) =>
+      email.toLowerCase().endsWith('@gmail.com');
+
+  /// Send OTP to given email (edu.tr or gmail)
+  Future<AuthResult> sendOtp(String email) async {
+    try {
+      await _api.post('/auth/send-otp', data: {'email': email});
+      return const AuthResult(success: true);
+    } on DioException catch (e) {
+      return AuthResult(
+        success: false,
+        error: e.response?.data?['error'] as String? ?? 'Bağlantı hatası',
+      );
+    }
+  }
+
+  /// Verify OTP and complete registration/login
+  Future<AuthResult> verifyOtp({
+    required String email,
+    required String otp,
+    required String username,
+    required String displayName,
+  }) async {
+    try {
+      final response = await _api.post('/auth/verify-otp', data: {
+        'email': email,
+        'otp': otp,
+        'username': username,
+        'display_name': displayName,
+      });
+
+      final data = response.data as Map<String, dynamic>;
+
+      // Enrich user data with university info
+      final userJson = Map<String, dynamic>.from(data['user'] as Map);
+      final domain = extractUniversityDomain(email);
+      if (domain != null) {
+        userJson['university_domain'] = domain;
+        userJson['university_name'] = detectUniversity(email);
+        userJson['uni_email'] = email;
+        userJson['uni_email_verified'] = true;
+      }
+
+      final user = AppUser.fromJson(userJson);
+
+      await _authManager.saveTokens(
+        accessToken: data['access_token'] as String,
+        refreshToken: data['refresh_token'] as String,
+      );
+      await _authManager.saveUser(user);
+
+      return AuthResult(success: true, user: user);
+    } on DioException catch (e) {
+      return AuthResult(
+        success: false,
+        error: e.response?.data?['error'] as String? ?? 'OTP doğrulama hatası',
+      );
+    }
+  }
+
+  /// Link university email for Gmail users
+  Future<AuthResult> linkUniversityEmail(String uniEmail) async {
+    try {
+      await _api.post('/auth/link-university', data: {'uni_email': uniEmail});
+      return const AuthResult(success: true);
+    } on DioException catch (e) {
+      return AuthResult(
+        success: false,
+        error: e.response?.data?['error'] as String? ?? 'Hata oluştu',
+      );
+    }
+  }
+
+  Future<void> logout() => _authManager.logout();
+
+  Future<AppUser?> getCurrentUser() => _authManager.getCurrentUser();
+
+  Future<bool> isLoggedIn() => _authManager.isLoggedIn();
+}
