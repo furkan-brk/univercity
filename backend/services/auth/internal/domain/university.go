@@ -1,6 +1,6 @@
 package domain
 
-import "strings"
+import "../../../../../UniApp/backend/services/auth/internal/domain/strings"
 
 // UniversityFromEmail parses the edu.tr domain from an email address
 // and returns the university short name. Returns empty string if not an edu.tr email.
