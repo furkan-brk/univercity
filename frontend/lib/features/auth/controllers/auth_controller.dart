@@ -1,0 +1,144 @@
+import 'package:get/get.dart';
+import 'package:unipp/shared/models/user_model.dart';
+import 'package:unipp/features/auth/services/auth_service.dart';
+
+class AuthController extends GetxController {
+  final _authService = Get.find<AuthService>();
+
+  // Reactive state variables
+  final user = Rxn<AppUser>();
+  final isLoading = false.obs;
+  final errorMessage = RxnString();
+  final otpSentEmail = RxnString();
+  final detectedUniversity = RxnString();
+  final isEduEmail = false.obs;
+  final needsUniversityLink = false.obs;
+
+  // Computed getters
+  bool get isAuthenticated => user.value != null;
+  bool get isOtpSent => otpSentEmail.value != null;
+
+  @override
+  void onInit() {
+    super.onInit();
+    checkSession();
+  }
+
+  /// Check if user is already logged in (called at app start)
+  Future<void> checkSession() async {
+    try {
+      final currentUser = await _authService.getCurrentUser();
+      if (currentUser != null) {
+        user.value = currentUser;
+      }
+    } catch (e) {
+      errorMessage.value = 'Oturum kontrol hatası: $e';
+    }
+  }
+
+  /// Step 1: Send OTP to email
+  Future<void> sendOtp(String email) async {
+    isLoading.value = true;
+    errorMessage.value = null;
+
+    try {
+      final result = await _authService.sendOtp(email.trim());
+      if (result.success) {
+        otpSentEmail.value = email.trim();
+        detectedUniversity.value =
+            _authService.detectUniversity(email.trim());
+        isEduEmail.value = _authService.isEduEmail(email.trim());
+      } else {
+        errorMessage.value = result.error ?? 'OTP gönderilemedi';
+      }
+    } catch (e) {
+      errorMessage.value = 'OTP gönderme hatası: $e';
+    } finally {
+      isLoading.value = false;
+    }
+  }
+
+  /// Step 2: Verify OTP + set profile (username + display name)
+  Future<void> verifyOtp({
+    required String email,
+    required String otp,
+    required String username,
+    required String displayName,
+  }) async {
+    isLoading.value = true;
+    errorMessage.value = null;
+
+    try {
+      final result = await _authService.verifyOtp(
+        email: email,
+        otp: otp,
+        username: username,
+        displayName: displayName,
+      );
+
+      if (result.success && result.user != null) {
+        final verifiedUser = result.user!;
+        // Gmail user → needs to link university email
+        if (!verifiedUser.isEduUser && !_authService.isEduEmail(email)) {
+          needsUniversityLink.value = true;
+          user.value = verifiedUser;
+        } else {
+          user.value = verifiedUser;
+          needsUniversityLink.value = false;
+        }
+      } else {
+        errorMessage.value = result.error ?? 'Doğrulama başarısız';
+      }
+    } catch (e) {
+      errorMessage.value = 'Doğrulama hatası: $e';
+    } finally {
+      isLoading.value = false;
+    }
+  }
+
+  /// Step for Gmail users: link university email → send OTP
+  Future<void> linkUniversityEmail(String uniEmail) async {
+    isLoading.value = true;
+    errorMessage.value = null;
+
+    try {
+      final result = await _authService.linkUniversityEmail(uniEmail.trim());
+      if (result.success) {
+        otpSentEmail.value = uniEmail.trim();
+        detectedUniversity.value =
+            _authService.detectUniversity(uniEmail.trim());
+        isEduEmail.value = true;
+        needsUniversityLink.value = false;
+      } else {
+        errorMessage.value = result.error ?? 'Hata oluştu';
+      }
+    } catch (e) {
+      errorMessage.value = 'Bağlantı hatası: $e';
+    } finally {
+      isLoading.value = false;
+    }
+  }
+
+  Future<void> logout() async {
+    try {
+      await _authService.logout();
+      user.value = null;
+      otpSentEmail.value = null;
+      detectedUniversity.value = null;
+      needsUniversityLink.value = false;
+      errorMessage.value = null;
+    } catch (e) {
+      errorMessage.value = 'Çıkış yapma hatası: $e';
+    }
+  }
+
+  void clearError() {
+    errorMessage.value = null;
+  }
+
+  void resetOtpState() {
+    otpSentEmail.value = null;
+    detectedUniversity.value = null;
+    isEduEmail.value = false;
+  }
+}

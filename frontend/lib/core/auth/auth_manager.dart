@@ -1,6 +1,6 @@
 import 'dart:convert';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-import '../../models/user_model.dart';
+import 'package:unipp/shared/models/user_model.dart';
 
 class AuthManager {
   static const _storage = FlutterSecureStorage();

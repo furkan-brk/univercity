@@ -5,8 +5,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## Project Overview
 
 **UniApp** is a university-focused social media platform. It consists of:
-- **Frontend**: Flutter mobile app (located in `UniApp/`)
-- **Backend**: Go microservices architecture (located in `UniApp/backend/`)
+- **Frontend**: Flutter mobile app (located in `frontend/`)
+- **Backend**: Go microservices architecture (located in `backend/`)
 - **Infrastructure**: Docker Compose setup with PostgreSQL, MongoDB, Redis, and MinIO
 
 The app enables users from different universities to connect, share posts, participate in events, and join clubs via email-verified university accounts.
@@ -14,30 +14,47 @@ The app enables users from different universities to connect, share posts, parti
 ## Architecture
 
 ### Frontend (Flutter/Dart)
-**Location**: `UniApp/lib/`
+**Location**: `frontend/lib/`
 
-**Structure**:
-- `main.dart` - App entry point with BLoC setup and routing
-- `core/` - Core utilities and infrastructure
-  - `di/` - Dependency injection (service locator setup)
-  - `api/` - HTTP client and API layer (uses Dio)
-  - `auth/` - Token management and auth utilities
-  - `cache/` - Local caching with Hive (key-value storage)
-- `cubits/` - BLoC state management (auth, feed, profile)
-- `models/` - Data models and entities
-- `screens/` - UI screens organized by feature (Authenticate, blog, Chat, Clubs, Events, Comments, Create, etc.)
-- `widgets/` - Reusable UI components
+**Structure** (feature-first):
+- `main.dart` - App entry point with GetX setup and routing
 - `nav.dart` - Navigation and bottom tab bar setup
+- `routes/` - Route definitions
+  - `app_routes.dart` - Route name constants
+  - `app_pages.dart` - GetX page/route definitions
+- `core/` - Core utilities and infrastructure
+  - `api/` - HTTP client and API layer (uses Dio)
+  - `auth/` - Token management and auth utilities (`auth_manager.dart`)
+  - `cache/` - Local caching with Hive (key-value storage)
+  - `di/` - Dependency injection (`initial_binding.dart`)
+- `features/` - Feature modules, each containing screens/controllers/services/models/widgets
+  - `auth/` - Authentication (OTP, university linking)
+    - `bindings/auth_binding.dart`
+    - `controllers/auth_controller.dart`
+    - `screens/` - welcome, email_auth, otp, university_link screens
+    - `services/auth_service.dart`
+  - `feed/` - Home feed (posts, stories)
+  - `explore/` - Explore/search
+  - `create/` - Content creation
+  - `profile/` - User profiles
+  - `chat/` - Messaging (Sprint 4)
+  - `blog/` - Blog posts
+  - `story/` - Stories
+  - `activity/` - Notifications
+  - `comments/` - Post comments
+  - `settings/` - App settings
+- `shared/` - Cross-feature shared code
+  - `models/user_model.dart` - AppUser and University models
+  - `widgets/hamburger_menu.dart` - Side drawer widget
 
 **Key Libraries**:
-- **flutter_bloc** - State management using Cubit pattern
+- **get** - State management and routing using GetX pattern
 - **hive** - Local persistent storage (secure token storage)
 - **dio** - HTTP networking
 - **flutter_secure_storage** - Secure credential storage
-- **get_it** - Service locator for dependency injection
 
 ### Backend (Go)
-**Location**: `UniApp/backend/`
+**Location**: `backend/`
 
 **Microservices**:
 1. **Auth Service** (`services/auth/`)
@@ -81,7 +98,7 @@ The app enables users from different universities to connect, share posts, parti
   - Password: `univercity`
 - **MinIO** (ports 9000/9001) - S3-compatible file storage
 
-**Orchestration**: Docker Compose (`docker-compose.yml`)
+**Orchestration**: Docker Compose (`docker-compose.yml` in root directory)
 
 ## API Layer
 
@@ -106,7 +123,7 @@ The app enables users from different universities to connect, share posts, parti
 ### Frontend (Flutter)
 
 ```bash
-cd UniApp
+cd frontend
 
 # Get dependencies
 flutter pub get
@@ -133,7 +150,7 @@ flutter pub run build_runner build
 ### Backend (Go)
 
 ```bash
-cd UniApp/backend
+cd backend
 
 # Build all services
 go build -o auth ./services/auth/cmd/main.go
@@ -154,7 +171,7 @@ go mod tidy
 ### Infrastructure
 
 ```bash
-cd UniApp
+# From root directory
 
 # Start all services (databases + microservices)
 docker-compose up -d
@@ -177,29 +194,35 @@ docker-compose logs -f [service-name]
 
 ## Dependency Injection & Service Setup
 
-**Location**: `lib/core/di/service_locator.dart`
-
-Configured with GetIt service locator. Services registered as singletons:
+**InitialBinding** (`core/di/initial_binding.dart`):
 - `ApiClient` - HTTP client with Dio + interceptors
 - `AuthManager` - Token/session management
 - `AuthService` - Authentication business logic
+- `AuthController` - Auth state management
+
+**AuthBinding** (`features/auth/bindings/auth_binding.dart`):
+- Additional auth-specific dependencies for auth screens
 
 To add a new service:
-1. Create service class in `lib/services/`
-2. Register in `setupServiceLocator()`: `sl.registerLazySingleton<MyService>(() => MyService(sl<Dependency>()))`
-3. Access via: `sl<MyService>()`
+1. Create service class in `lib/features/{feature}/services/`
+2. Create corresponding GetX controller in `lib/features/{feature}/controllers/`
+3. Register in appropriate binding: `Get.lazyPut<MyService>(() => MyService(Get.find<Dependency>()), fenix: true)`
+4. Access via: `Get.find<MyService>()`
 
 ## Code Style & Conventions
 
 ### Flutter/Dart
 - **Linting**: Enforced via `analysis_options.yaml` with focus on critical issues
 - **Naming**: camelCase for variables/methods, PascalCase for classes and enums
-- **Structure**: Follow the BLoC pattern for state management
-  - Create Cubit classes for each feature's state
-  - Use Equatable for state comparison
-  - Always emit new state objects rather than modifying existing ones
+- **State Management**: Follow the GetX pattern with Controllers
+  - Create GetX Controllers for each feature in `lib/app/controllers/`
+  - Use `.obs` reactive variables for observable state
+  - Use `Rxn<T>` for nullable observable types
+  - Use `Obx(() => ...)` in widgets to react to observable changes
+  - Use `ever()` to listen to observable changes across app lifecycle
+- **Routing**: Use GetX navigation with `Get.toNamed()`, `Get.offAllNamed()`, `Get.back()`
 - **Async**: Always await futures, avoid `unawaited_futures`
-- **API Calls**: Use `ApiClient` from service locator, handle responses in services/cubits
+- **API Calls**: Use `ApiClient` via `Get.find<ApiClient>()`, handle responses in services/controllers
 - **Storage**: Use Hive for local data (initialized in main.dart), `FlutterSecureStorage` for tokens
 
 ### Go
@@ -210,14 +233,14 @@ To add a new service:
 
 ## Authentication Flow
 
-1. **User enters email** → Sends to auth service
+1. **User enters email** → Sends to auth service via `AuthController.sendOtp()`
 2. **OTP generation** → Sent to email (simulated/real depending on config)
-3. **OTP verification** → User enters OTP code
-4. **University linking** → User verifies university email domain
-5. **Token generation** → JWT token returned and stored locally
-6. **Session persistence** → Token cached in Hive for app restarts
+3. **OTP verification** → User enters OTP code, verified via `AuthController.verifyOtp()`
+4. **University linking** → User verifies university email domain via `AuthController.linkUniversityEmail()`
+5. **Token generation** → JWT token returned and stored locally by `AuthManager`
+6. **Session persistence** → Token cached in Hive for app restarts, checked on app start via `AuthController.checkSession()`
 
-See `lib/cubits/auth/` for Cubit state management and `UniApp/backend/services/auth/` for backend implementation.
+See `frontend/lib/app/controllers/auth/` for GetX controller state management and `backend/services/auth/` for backend implementation.
 
 ## Testing
 
@@ -280,8 +303,20 @@ See `lib/cubits/auth/` for Cubit state management and `UniApp/backend/services/a
 - Comments and interactions
 
 ## Project Structure Notes
-- Configuration: `settings.json` in root (experimental agent configuration)
-- Flutter config: `pubspec.yaml` specifies all dependencies
-- Go workspace: `backend/go.work` manages Go module dependencies
-- Database migrations: `backend/migrations/` (loaded into PostgreSQL on startup)
-- Firestore rules: `firestore.rules` (for optional Firebase integration)
+- **Root Directory**: Contains `docker-compose.yml`, `CLAUDE.md`, `settings.json`, `README.md`
+- **Frontend Config**: `frontend/pubspec.yaml` specifies all Flutter dependencies
+- **Backend Config**:
+  - `backend/go.work` manages Go module dependencies
+  - `backend/migrations/` contains database migrations (loaded into PostgreSQL on startup)
+- **Project Structure**:
+  - `frontend/` - Flutter mobile app with GetX architecture
+  - `backend/` - Go microservices (auth, user, gateway)
+  - Root-level `docker-compose.yml` - Infrastructure orchestration
+- **GetX Architecture** (Frontend, feature-first):
+  - `frontend/lib/core/di/initial_binding.dart` - Dependency injection
+  - `frontend/lib/features/{feature}/controllers/` - State management per feature
+  - `frontend/lib/routes/` - Route definitions
+  - `frontend/lib/features/{feature}/` - Feature-scoped screens/services/models/widgets
+  - `frontend/lib/shared/` - Cross-feature models and widgets
+- **Authentication**: Email OTP flow with optional university email verification
+- **Firestore rules**: `firestore.rules` (for optional Firebase integration)

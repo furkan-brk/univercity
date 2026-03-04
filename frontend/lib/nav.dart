@@ -1,16 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
-import 'cubits/auth/auth_cubit.dart';
-import 'cubits/auth/auth_state.dart';
-import 'models/user_model.dart';
-import 'screens/Activity/activity_page.dart';
-import 'screens/Create/create_page.dart';
-import 'screens/Explore/explore_page.dart';
-import 'screens/Home/home.dart';
-import 'screens/Profile/profile.dart';
-import 'widgets/hamburger_menu.dart';
+import 'package:get/get.dart';
+import 'package:unipp/features/auth/controllers/auth_controller.dart';
+import 'package:unipp/routes/app_routes.dart';
+import 'package:unipp/shared/models/user_model.dart';
+import 'package:unipp/features/activity/screens/activity_screen.dart';
+import 'package:unipp/features/create/screens/create_screen.dart';
+import 'package:unipp/features/explore/screens/explore_screen.dart';
+import 'package:unipp/features/feed/screens/home_screen.dart';
+import 'package:unipp/features/profile/screens/profile_screen.dart';
+import 'package:unipp/shared/widgets/hamburger_menu.dart';
 
 class Nav extends StatefulWidget {
   static const String id = 'nav';
@@ -21,9 +21,25 @@ class Nav extends StatefulWidget {
 }
 
 class _NavState extends State<Nav> {
-  int _selectedIndex = 0;
-  FeedSection _currentSection = FeedSection.inUniversity;
+  late int _selectedIndex;
+  late FeedSection _currentSection;
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
+  late final AuthController _authController;
+
+  @override
+  void initState() {
+    super.initState();
+    _selectedIndex = 0;
+    _currentSection = FeedSection.inUniversity;
+    _authController = Get.find<AuthController>();
+
+    // Monitor logout
+    ever(_authController.user, (AppUser? user) {
+      if (user == null) {
+        Get.offAllNamed(Routes.welcome);
+      }
+    });
+  }
 
   void _onItemTap(int index) {
     setState(() => _selectedIndex = index);
@@ -50,35 +66,22 @@ class _NavState extends State<Nav> {
       statusBarIconBrightness: Brightness.dark,
     ));
 
-    return BlocListener<AuthCubit, AuthState>(
-      listener: (context, state) {
-        if (state is AuthUnauthenticated) {
-          Navigator.pushNamedAndRemoveUntil(
-              context, 'welcome', (_) => false);
-        }
-      },
-      child: BlocBuilder<AuthCubit, AuthState>(
-        builder: (context, state) {
-          final user =
-              state is AuthAuthenticated ? state.user : null;
+    return Obx(() {
+      final user = _authController.user.value;
 
-          return Scaffold(
-            key: _scaffoldKey,
-            backgroundColor: Colors.white,
-            drawer: HamburgerMenu(
-              currentSection: _currentSection,
-              onSectionChanged: _onSectionChanged,
-              user: user,
-            ),
-            appBar: _selectedIndex == 0
-                ? _buildHomeAppBar(user)
-                : null,
-            body: _pages[_selectedIndex],
-            bottomNavigationBar: _buildBottomNav(),
-          );
-        },
-      ),
-    );
+      return Scaffold(
+        key: _scaffoldKey,
+        backgroundColor: Colors.white,
+        drawer: HamburgerMenu(
+          currentSection: _currentSection,
+          onSectionChanged: _onSectionChanged,
+          user: user,
+        ),
+        appBar: _selectedIndex == 0 ? _buildHomeAppBar(user) : null,
+        body: _pages[_selectedIndex],
+        bottomNavigationBar: _buildBottomNav(),
+      );
+    });
   }
 
   PreferredSizeWidget _buildHomeAppBar(AppUser? user) {

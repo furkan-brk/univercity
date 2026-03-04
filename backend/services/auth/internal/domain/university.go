@@ -1,9 +1,9 @@
 package domain
 
-import "../../../../../UniApp/backend/services/auth/internal/domain/strings"
+import "strings"
 
 // UniversityFromEmail parses the edu.tr domain from an email address
-// and returns the university short name. Returns empty string if not an edu.tr email.
+// and returns the university short name. Returns empty string if not 1an edu.tr email.
 func UniversityDomainFromEmail(email string) (string, bool) {
 	parts := strings.Split(strings.ToLower(email), "@")
 	if len(parts) != 2 {
