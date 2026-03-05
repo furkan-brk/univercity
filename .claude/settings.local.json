@@ -9,7 +9,10 @@
       "Bash(git mv:*)",
       "Bash(git rm:*)",
       "Bash(java:*)",
-      "Bash(go build:*)"
+      "Bash(go build:*)",
+      "Bash(go mod:*)",
+      "Bash(docker-compose build:*)",
+      "Bash(flutter build:*)"
     ]
   }
 }
