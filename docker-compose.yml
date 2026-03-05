@@ -116,6 +116,40 @@ services:
       postgres:
         condition: service_healthy
 
+  club-service:
+    build:
+      context: ./backend
+      dockerfile: services/club/Dockerfile
+    environment:
+      PORT: "8005"
+      PG_HOST: postgres
+      PG_USER: univercity
+      PG_PASSWORD: univercity
+      PG_DB: univercity
+      JWT_SECRET: ${JWT_SECRET:-change-this-in-production}
+    ports:
+      - "8005:8005"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  event-service:
+    build:
+      context: ./backend
+      dockerfile: services/event/Dockerfile
+    environment:
+      PORT: "8006"
+      PG_HOST: postgres
+      PG_USER: univercity
+      PG_PASSWORD: univercity
+      PG_DB: univercity
+      JWT_SECRET: ${JWT_SECRET:-change-this-in-production}
+    ports:
+      - "8006:8006"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
   gateway:
     build:
       context: ./backend
@@ -128,6 +162,8 @@ services:
       - auth-service
       - user-service
       - content-service
+      - club-service
+      - event-service
 
 volumes:
   pg_data:

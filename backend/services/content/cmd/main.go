@@ -13,6 +13,25 @@ import (
 	"github.com/univercity/services/content/internal/handler"
 )
 
+const sprint3Migration = `
+CREATE TABLE IF NOT EXISTS stories (
+	id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+	author_id UUID REFERENCES users(id) ON DELETE CASCADE NOT NULL,
+	university_id UUID REFERENCES universities(id),
+	media_url TEXT NOT NULL,
+	type VARCHAR(20) NOT NULL DEFAULT 'image',
+	view_count INTEGER DEFAULT 0,
+	expires_at TIMESTAMP DEFAULT NOW() + INTERVAL '24 hours',
+	created_at TIMESTAMP DEFAULT NOW()
+);
+CREATE TABLE IF NOT EXISTS story_views (
+	story_id UUID REFERENCES stories(id) ON DELETE CASCADE,
+	user_id UUID REFERENCES users(id) ON DELETE CASCADE,
+	created_at TIMESTAMP DEFAULT NOW(),
+	PRIMARY KEY (story_id, user_id)
+);
+`
+
 const sprint2Migration = `
 CREATE TABLE IF NOT EXISTS posts (
 	id                  UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -58,12 +77,17 @@ func main() {
 	if _, err := db.Exec(ctx, sprint2Migration); err != nil {
 		log.Printf("WARNING: sprint2 migration: %v", err)
 	}
+	// Apply sprint 3 schema (idempotent)
+	if _, err := db.Exec(ctx, sprint3Migration); err != nil {
+		log.Printf("WARNING: sprint3 migration: %v", err)
+	}
 
 	app := fiber.New(fiber.Config{AppName: "UniApp Content Service"})
 	app.Use(cors.New())
 	app.Use(logger.New())
 
 	h := handler.New(db)
+	sh := handler.NewStoryHandler(db)
 
 	content := app.Group("/content")
 
@@ -72,11 +96,15 @@ func main() {
 	content.Get("/posts/feed", h.GetFeed)
 	content.Get("/posts/user/:user_id", h.GetUserPosts)
 	content.Get("/posts/:id", h.GetPost)
+	content.Get("/stories", sh.GetActiveStories)
+	content.Get("/stories/:id", sh.GetStory)
 
 	// Protected routes
 	protected := content.Group("", handler.AuthMiddleware)
 	protected.Post("/posts", h.CreatePost)
 	protected.Post("/posts/:id/like", h.LikePost)
+	protected.Post("/stories", sh.CreateStory)
+	protected.Post("/stories/:id/view", sh.ViewStory)
 
 	app.Get("/health", func(c *fiber.Ctx) error {
 		return c.JSON(fiber.Map{"status": "ok", "service": "content"})

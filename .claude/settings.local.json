@@ -12,7 +12,13 @@
       "Bash(go build:*)",
       "Bash(go mod:*)",
       "Bash(docker-compose build:*)",
-      "Bash(flutter build:*)"
+      "Bash(flutter build:*)",
+      "Bash(rm -rf \"/c/Users/Furkan Berk/.gradle/wrapper/dists/gradle-8.6-all\")",
+      "Read(//c/Users/Furkan Berk/.gradle/wrapper/dists//**)",
+      "Bash(flutter clean:*)",
+      "Bash(flutter pub:*)",
+      "Bash(cmd.exe:*)",
+      "Bash(test:*)"
     ]
   }
 }

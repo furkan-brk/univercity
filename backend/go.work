@@ -5,6 +5,8 @@ use (
 	./services/auth
 	./services/user
 	./services/content
+	./services/club
+	./services/event
 	./pkg/db
 	./pkg/jwt
 	./pkg/middleware
