@@ -6,7 +6,7 @@ class Post {
   final String authorId;
   final String authorUsername;
   final String? authorAvatarUrl;
-  final String universityId;
+  final String? universityId;
   final PostType type;
   final String? content;
   final List<String> mediaUrls;
@@ -26,7 +26,7 @@ class Post {
     required this.authorId,
     required this.authorUsername,
     this.authorAvatarUrl,
-    required this.universityId,
+    this.universityId,
     required this.type,
     this.content,
     this.mediaUrls = const [],
@@ -36,7 +36,7 @@ class Post {
     this.saveCount = 0,
     this.isLiked = false,
     this.isSaved = false,
-    this.scope = PostScope.personal,
+    this.scope = PostScope.inUniversity,
     this.isOrganicFeatured = false,
     this.isManualFeatured = false,
     required this.createdAt,
@@ -45,12 +45,12 @@ class Post {
   bool get isFeatured => isOrganicFeatured || isManualFeatured;
 
   factory Post.fromJson(Map<String, dynamic> json) => Post(
-        id: json['_id'] as String? ?? json['id'] as String,
+        id: json['id'] as String? ?? json['_id'] as String,
         authorId: json['author_id'] as String,
         authorUsername: json['author_username'] as String? ?? '',
         authorAvatarUrl: json['author_avatar_url'] as String?,
-        universityId: json['university_id'] as String,
-        type: _typeFromString(json['type'] as String),
+        universityId: json['university_id'] as String?,
+        type: _typeFromString(json['type'] as String? ?? 'tweet'),
         content: json['content'] as String?,
         mediaUrls: (json['media_urls'] as List<dynamic>?)?.cast<String>() ?? [],
         tags: (json['tags'] as List<dynamic>?)?.cast<String>() ?? [],
@@ -59,7 +59,7 @@ class Post {
         saveCount: json['save_count'] as int? ?? 0,
         isLiked: json['is_liked'] as bool? ?? false,
         isSaved: json['is_saved'] as bool? ?? false,
-        scope: _scopeFromString(json['scope'] as String? ?? 'personal'),
+        scope: _scopeFromString(json['scope'] as String? ?? 'in_university'),
         isOrganicFeatured: json['is_organic_featured'] as bool? ?? false,
         isManualFeatured: json['is_manual_featured'] as bool? ?? false,
         createdAt: DateTime.parse(json['created_at'] as String),

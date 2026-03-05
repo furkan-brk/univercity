@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'package:unipp/features/feed/controllers/feed_controller.dart';
+import 'package:unipp/features/feed/widgets/post_card.dart';
 import 'package:unipp/shared/widgets/hamburger_menu.dart';
 
 class Home extends StatelessWidget {
@@ -14,90 +17,159 @@ class Home extends StatelessWidget {
 }
 
 // ---------------------------------------------------------------------------
-// IN UNIVERSITY — Üniversite içi akış
+// IN UNIVERSITY
 // ---------------------------------------------------------------------------
 class _InUniversityFeed extends StatelessWidget {
   const _InUniversityFeed();
 
   @override
   Widget build(BuildContext context) {
-    return CustomScrollView(
-      slivers: [
-        // Stories row (placeholder)
-        SliverToBoxAdapter(child: _StoriesRow()),
-        // Feed posts (mock)
-        SliverList(
-          delegate: SliverChildBuilderDelegate(
-            (context, index) => _MockPostCard(index: index),
-            childCount: 10,
-          ),
+    final controller = Get.find<FeedController>();
+    return Obx(() {
+      if (controller.inUniLoading.value && controller.inUniFeed.isEmpty) {
+        return const Center(child: CircularProgressIndicator());
+      }
+      if (controller.inUniFeed.isEmpty) {
+        return _EmptyFeed(onRefresh: () => controller.loadInUniFeed(refresh: true));
+      }
+      return RefreshIndicator(
+        onRefresh: () => controller.loadInUniFeed(refresh: true),
+        child: CustomScrollView(
+          slivers: [
+            SliverToBoxAdapter(child: _StoriesRow()),
+            SliverList(
+              delegate: SliverChildBuilderDelegate(
+                (context, index) {
+                  if (index >= controller.inUniFeed.length) {
+                    // Load more trigger
+                    controller.loadInUniFeed();
+                    return const Padding(
+                      padding: EdgeInsets.all(16),
+                      child: Center(child: CircularProgressIndicator()),
+                    );
+                  }
+                  final post = controller.inUniFeed[index];
+                  return PostCard(
+                    post: post,
+                    onLike: () => controller.toggleLike(post),
+                  );
+                },
+                childCount: controller.inUniFeed.length +
+                    (controller.inUniHasMore.value ? 1 : 0),
+              ),
+            ),
+          ],
         ),
-      ],
-    );
+      );
+    });
   }
 }
 
 // ---------------------------------------------------------------------------
-// BETWEEN UNIVERSITY — Gündem akışı
+// BETWEEN UNIVERSITY
 // ---------------------------------------------------------------------------
 class _BetweenFeed extends StatelessWidget {
   const _BetweenFeed();
 
   @override
   Widget build(BuildContext context) {
-    return CustomScrollView(
-      slivers: [
-        // Featured/highlighted content banner
-        SliverToBoxAdapter(
-          child: _FeaturedBanner(),
-        ),
-        const SliverToBoxAdapter(
-          child: Padding(
-            padding: EdgeInsets.fromLTRB(16, 16, 16, 8),
-            child: Text(
-              'GÜNDEM',
-              style: TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w700,
-                letterSpacing: 1.5,
-                color: Colors.grey,
+    final controller = Get.find<FeedController>();
+
+    // Load between feed if not loaded yet
+    if (controller.betweenFeed.isEmpty && !controller.betweenLoading.value) {
+      controller.loadBetweenFeed(refresh: true);
+    }
+
+    return Obx(() {
+      if (controller.betweenLoading.value && controller.betweenFeed.isEmpty) {
+        return const Center(child: CircularProgressIndicator());
+      }
+      if (controller.betweenFeed.isEmpty) {
+        return _EmptyFeed(onRefresh: () => controller.loadBetweenFeed(refresh: true));
+      }
+      return RefreshIndicator(
+        onRefresh: () => controller.loadBetweenFeed(refresh: true),
+        child: CustomScrollView(
+          slivers: [
+            const SliverToBoxAdapter(child: _FeaturedBanner()),
+            const SliverToBoxAdapter(
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(16, 16, 16, 8),
+                child: Text(
+                  'GÜNDEM',
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 1.5,
+                    color: Colors.grey,
+                  ),
+                ),
               ),
             ),
-          ),
+            SliverList(
+              delegate: SliverChildBuilderDelegate(
+                (context, index) {
+                  if (index >= controller.betweenFeed.length) {
+                    controller.loadBetweenFeed();
+                    return const Padding(
+                      padding: EdgeInsets.all(16),
+                      child: Center(child: CircularProgressIndicator()),
+                    );
+                  }
+                  final post = controller.betweenFeed[index];
+                  return PostCard(
+                    post: post,
+                    showUniversity: true,
+                    onLike: () => controller.toggleLike(post),
+                  );
+                },
+                childCount: controller.betweenFeed.length +
+                    (controller.betweenHasMore.value ? 1 : 0),
+              ),
+            ),
+          ],
         ),
-        SliverList(
-          delegate: SliverChildBuilderDelegate(
-            (context, index) => _MockPostCard(index: index, isBetween: true),
-            childCount: 8,
-          ),
-        ),
-      ],
-    );
+      );
+    });
   }
 }
 
 // ---------------------------------------------------------------------------
-// Placeholder widgets — replaced in Sprint 2
+// Shared widgets
 // ---------------------------------------------------------------------------
 
-class _StoriesRow extends StatelessWidget {
-  final List<String> _avatars = const [
-    'https://i.pravatar.cc/150?img=1',
-    'https://i.pravatar.cc/150?img=2',
-    'https://i.pravatar.cc/150?img=3',
-    'https://i.pravatar.cc/150?img=4',
-    'https://i.pravatar.cc/150?img=5',
-    'https://i.pravatar.cc/150?img=6',
-  ];
+class _EmptyFeed extends StatelessWidget {
+  final VoidCallback onRefresh;
+  const _EmptyFeed({required this.onRefresh});
 
   @override
   Widget build(BuildContext context) {
+    return Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(Icons.article_outlined, size: 48, color: Colors.grey.shade300),
+          const SizedBox(height: 12),
+          Text('Henüz gönderi yok',
+              style: TextStyle(color: Colors.grey.shade500, fontSize: 15)),
+          const SizedBox(height: 12),
+          TextButton(onPressed: onRefresh, child: const Text('Yenile')),
+        ],
+      ),
+    );
+  }
+}
+
+class _StoriesRow extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    // Stories are Sprint 3 — show placeholder row
     return SizedBox(
       height: 90,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-        itemCount: _avatars.length,
+        itemCount: 5,
         separatorBuilder: (_, __) => const SizedBox(width: 12),
         itemBuilder: (context, i) {
           return Column(
@@ -106,18 +178,19 @@ class _StoriesRow extends StatelessWidget {
                 padding: const EdgeInsets.all(2),
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  gradient: LinearGradient(
-                    colors: [Colors.purple.shade400, Colors.orange.shade300],
-                  ),
+                  color: Colors.grey.shade200,
                 ),
                 child: CircleAvatar(
                   radius: 26,
-                  backgroundImage: NetworkImage(_avatars[i]),
+                  backgroundColor: Colors.grey.shade300,
+                  child: Icon(Icons.add, color: Colors.grey.shade500),
                 ),
               ),
               const SizedBox(height: 4),
-              Text('kullanıcı$i',
-                  style: const TextStyle(fontSize: 10, color: Colors.black)),
+              Text('hikaye',
+                  style: TextStyle(
+                      fontSize: 10,
+                      color: Colors.grey.shade400)),
             ],
           );
         },
@@ -127,6 +200,8 @@ class _StoriesRow extends StatelessWidget {
 }
 
 class _FeaturedBanner extends StatelessWidget {
+  const _FeaturedBanner();
+
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -160,137 +235,18 @@ class _FeaturedBanner extends StatelessWidget {
             ),
             SizedBox(height: 8),
             Text(
-              'Ulusal Yazılım Yarışması 2025',
+              'Üniversiteler arası etkinlikler',
               style: TextStyle(
                   color: Colors.white,
                   fontSize: 18,
                   fontWeight: FontWeight.w800),
             ),
             SizedBox(height: 4),
-            Text('IEEE CSTR SAC • Tüm üniversiteler',
+            Text('Tüm üniversitelerden gündem',
                 style: TextStyle(color: Colors.white70, fontSize: 13)),
           ],
         ),
       ),
-    );
-  }
-}
-
-class _MockPostCard extends StatelessWidget {
-  final int index;
-  final bool isBetween;
-  const _MockPostCard({required this.index, this.isBetween = false});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.grey.shade100),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.04),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(14),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Author row
-            Row(
-              children: [
-                CircleAvatar(
-                  radius: 18,
-                  backgroundImage:
-                      NetworkImage('https://i.pravatar.cc/150?img=${index + 10}'),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text('kullanıcı_$index',
-                          style: const TextStyle(
-                              fontWeight: FontWeight.w600, fontSize: 13)),
-                      Text(
-                        isBetween
-                            ? 'Işık Üniversitesi • 2s önce'
-                            : '3 dakika önce',
-                        style: TextStyle(
-                            fontSize: 11, color: Colors.grey.shade500),
-                      ),
-                    ],
-                  ),
-                ),
-                Icon(Icons.more_horiz, color: Colors.grey.shade400),
-              ],
-            ),
-            const SizedBox(height: 12),
-            Text(
-              isBetween
-                  ? 'Between Universities: İnter-üniversite etkinliği duyurusu #$index'
-                  : 'In University feed post içeriği #$index - lorem ipsum dolor sit amet consectetur',
-              style: const TextStyle(fontSize: 14, height: 1.4),
-            ),
-            const SizedBox(height: 12),
-            Row(
-              children: [
-                _ActionBtn(icon: Icons.favorite_border,
-                    label: '${(index + 1) * 12}'),
-                const SizedBox(width: 16),
-                _ActionBtn(
-                    icon: Icons.chat_bubble_outline, label: '${index * 3}'),
-                const SizedBox(width: 16),
-                _ActionBtn(icon: Icons.bookmark_border, label: ''),
-                const Spacer(),
-                if (isBetween)
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 8, vertical: 3),
-                    decoration: BoxDecoration(
-                      color: Colors.blue.shade50,
-                      borderRadius: BorderRadius.circular(6),
-                    ),
-                    child: Text(
-                      'Devamı →',
-                      style: TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w600,
-                          color: Colors.blue.shade700),
-                    ),
-                  ),
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _ActionBtn extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  const _ActionBtn({required this.icon, required this.label});
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Icon(icon, size: 20, color: Colors.grey.shade600),
-        if (label.isNotEmpty) ...[
-          const SizedBox(width: 4),
-          Text(label,
-              style:
-                  TextStyle(fontSize: 12, color: Colors.grey.shade600)),
-        ],
-      ],
     );
   }
 }

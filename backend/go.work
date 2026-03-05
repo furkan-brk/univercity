@@ -4,6 +4,7 @@ use (
 	./gateway
 	./services/auth
 	./services/user
+	./services/content
 	./pkg/db
 	./pkg/jwt
 	./pkg/middleware

@@ -4,6 +4,8 @@ import 'package:unipp/features/auth/screens/email_auth_screen.dart';
 import 'package:unipp/features/auth/screens/otp_screen.dart';
 import 'package:unipp/features/auth/screens/university_link_screen.dart';
 import 'package:unipp/features/auth/screens/welcome_screen.dart';
+import 'package:unipp/features/profile/screens/edit_profile_screen.dart';
+import 'package:unipp/features/profile/screens/user_profile_screen.dart';
 import 'package:unipp/nav.dart';
 import 'app_routes.dart';
 
@@ -34,6 +36,14 @@ class AppPages {
     GetPage(
       name: Routes.nav,
       page: () => const Nav(),
+    ),
+    GetPage(
+      name: Routes.editProfile,
+      page: () => const EditProfile(),
+    ),
+    GetPage(
+      name: Routes.userProfile,
+      page: () => const UserProfileScreen(),
     ),
   ];
 }

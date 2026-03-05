@@ -1,245 +1,252 @@
-import 'dart:ui';
-
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
-import 'package:like_button/like_button.dart';
+import 'package:unipp/features/feed/models/post_model.dart';
 
-import 'package:unipp/features/comments/screens/comments_screen.dart';
+class PostCard extends StatelessWidget {
+  final Post post;
+  final VoidCallback? onLike;
+  final bool showUniversity;
 
-class PostCard extends StatefulWidget {
-  bool isLiked = false;
-  int likes;
-
-  final String name;
-  final String place;
-  final String profilePic;
-  final String postUrl;
-  final String postID;
-
-  PostCard(
-      {required this.likes,
-      required this.name,
-      // @required this.liked,
-      required this.place,
-      required this.profilePic,
-      required this.postUrl,
-      required this.postID});
-
-  @override
-  State<PostCard> createState() => _PostCardState();
-}
-
-class _PostCardState extends State<PostCard> {
-  @override
-  void initState() {
-    super.initState();
-  }
+  const PostCard({
+    super.key,
+    required this.post,
+    this.onLike,
+    this.showUniversity = false,
+  });
 
   @override
   Widget build(BuildContext context) {
-    _commentButtomPressed() {
-      setState(() {
-        Navigator.push(
-            context,
-            MaterialPageRoute(
-                builder: (context) => CommentsPage(
-                      postId: widget.postID,
-                    )));
-      });
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: Colors.grey.shade100),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.04),
+            blurRadius: 8,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _AuthorRow(post: post, showUniversity: showUniversity),
+            if (post.content != null && post.content!.isNotEmpty) ...[
+              const SizedBox(height: 12),
+              Text(
+                post.content!,
+                style: const TextStyle(fontSize: 14, height: 1.4),
+              ),
+            ],
+            if (post.mediaUrls.isNotEmpty) ...[
+              const SizedBox(height: 12),
+              _MediaGrid(urls: post.mediaUrls),
+            ],
+            if (post.tags.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 4,
+                children: post.tags.map((tag) => _TagChip(tag: tag)).toList(),
+              ),
+            ],
+            const SizedBox(height: 12),
+            _ActionRow(post: post, onLike: onLike),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _AuthorRow extends StatelessWidget {
+  final Post post;
+  final bool showUniversity;
+  const _AuthorRow({required this.post, required this.showUniversity});
+
+  @override
+  Widget build(BuildContext context) {
+    final timeAgo = _formatTime(post.createdAt);
+    return Row(
+      children: [
+        CircleAvatar(
+          radius: 18,
+          backgroundColor: Colors.grey.shade200,
+          backgroundImage: post.authorAvatarUrl != null
+              ? NetworkImage(post.authorAvatarUrl!)
+              : null,
+          child: post.authorAvatarUrl == null
+              ? Text(
+                  post.authorUsername.isNotEmpty
+                      ? post.authorUsername[0].toUpperCase()
+                      : '?',
+                  style: const TextStyle(
+                      fontWeight: FontWeight.w600, fontSize: 14),
+                )
+              : null,
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                '@${post.authorUsername}',
+                style: const TextStyle(
+                    fontWeight: FontWeight.w600, fontSize: 13),
+              ),
+              Text(
+                timeAgo,
+                style:
+                    TextStyle(fontSize: 11, color: Colors.grey.shade500),
+              ),
+            ],
+          ),
+        ),
+        if (post.type != PostType.tweet)
+          _TypeBadge(type: post.type),
+        const SizedBox(width: 8),
+        Icon(Icons.more_horiz, color: Colors.grey.shade400),
+      ],
+    );
+  }
+
+  String _formatTime(DateTime dt) {
+    final diff = DateTime.now().difference(dt);
+    if (diff.inMinutes < 1) return 'Az önce';
+    if (diff.inMinutes < 60) return '${diff.inMinutes}dk önce';
+    if (diff.inHours < 24) return '${diff.inHours}s önce';
+    return '${diff.inDays}g önce';
+  }
+}
+
+class _TypeBadge extends StatelessWidget {
+  final PostType type;
+  const _TypeBadge({required this.type});
+
+  @override
+  Widget build(BuildContext context) {
+    final label = switch (type) {
+      PostType.photo => 'Fotoğraf',
+      PostType.video => 'Video',
+      PostType.blog => 'Blog',
+      PostType.tweet => '',
+    };
+    if (label.isEmpty) return const SizedBox.shrink();
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+      decoration: BoxDecoration(
+        color: Colors.blue.shade50,
+        borderRadius: BorderRadius.circular(4),
+      ),
+      child: Text(label,
+          style: TextStyle(
+              fontSize: 10,
+              color: Colors.blue.shade700,
+              fontWeight: FontWeight.w600)),
+    );
+  }
+}
+
+class _MediaGrid extends StatelessWidget {
+  final List<String> urls;
+  const _MediaGrid({required this.urls});
+
+  @override
+  Widget build(BuildContext context) {
+    if (urls.length == 1) {
+      return ClipRRect(
+        borderRadius: BorderRadius.circular(8),
+        child: Image.network(
+          urls.first,
+          width: double.infinity,
+          height: 200,
+          fit: BoxFit.cover,
+          errorBuilder: (_, __, ___) => Container(
+            height: 200,
+            color: Colors.grey.shade100,
+            child: Icon(Icons.broken_image, color: Colors.grey.shade400),
+          ),
+        ),
+      );
     }
+    return GridView.count(
+      crossAxisCount: 2,
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      mainAxisSpacing: 4,
+      crossAxisSpacing: 4,
+      children: urls
+          .take(4)
+          .map((url) => ClipRRect(
+                borderRadius: BorderRadius.circular(6),
+                child: Image.network(url, fit: BoxFit.cover),
+              ))
+          .toList(),
+    );
+  }
+}
 
-    return Stack(
-      children: <Widget>[
-        Padding(
-          padding: const EdgeInsets.only(left: 10.0, right: 10.0, bottom: 20.0),
-          child: Card(
-            color: Colors.white,
-            shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.all(Radius.circular(32.0))),
-            shadowColor: Colors.black,
-            elevation: 40.0,
-            child: Container(
-              height: 450,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.all(Radius.circular(32)),
-                // image: DecorationImage(
-                //     image: NetworkImage(widget.postUrl), fit: BoxFit.cover),
-              ),
-              child: ClipRRect(
-                borderRadius: BorderRadius.all(Radius.circular(32)),
-                child: CachedNetworkImage(
-                  imageUrl: widget.postUrl,
-                  fit: BoxFit.cover,
-                  width: double.infinity,
-                  height: 450,
-                  placeholder: (context, url) => Center(
-                      child: CircularProgressIndicator(
-                    color: Colors.red.shade100,
-                  )),
-                  errorWidget: (context, url, error) => Icon(Icons.error),
-                ),
-              ),
-            ),
-          ),
-        ),
+class _TagChip extends StatelessWidget {
+  final String tag;
+  const _TagChip({required this.tag});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+      decoration: BoxDecoration(
+        color: Colors.grey.shade100,
+        borderRadius: BorderRadius.circular(4),
+      ),
+      child: Text('#$tag',
+          style: TextStyle(fontSize: 11, color: Colors.blue.shade600)),
+    );
+  }
+}
+
+class _ActionRow extends StatelessWidget {
+  final Post post;
+  final VoidCallback? onLike;
+  const _ActionRow({required this.post, this.onLike});
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
         GestureDetector(
-          onDoubleTap: () {
-            setState(() {
-              widget.isLiked = !widget.isLiked;
-              if (widget.isLiked) {
-                widget.likes += 1;
-              } else if (widget.likes > 0) {
-                widget.likes -= 1;
-              }
-
-              // widget.likes += 1;
-            });
-          },
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 3),
-            child: Container(
-              height: 450.0,
-              decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(32),
-                  color: Colors.white,
-                  gradient: LinearGradient(
-                    begin: FractionalOffset.bottomCenter,
-                    end: FractionalOffset.topCenter,
-                    colors: [
-                      Colors.grey.withValues(alpha: 0.0),
-                      Colors.black.withValues(alpha: 0.5),
-                    ],
-                  )),
+          onTap: onLike,
+          child: Row(children: [
+            Icon(
+              post.isLiked ? Icons.favorite : Icons.favorite_border,
+              size: 20,
+              color: post.isLiked ? Colors.red : Colors.grey.shade600,
             ),
-          ),
+            if (post.likeCount > 0) ...[
+              const SizedBox(width: 4),
+              Text('${post.likeCount}',
+                  style: TextStyle(
+                      fontSize: 12, color: Colors.grey.shade600)),
+            ],
+          ]),
         ),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 10.0),
-          child: ListTile(
-            leading: CircleAvatar(
-              radius: 20.0,
-              backgroundColor: Colors.red.shade100,
-              backgroundImage: CachedNetworkImageProvider(widget.profilePic),
-            ),
-            title: Text(
-              widget.name,
-              style: TextStyle(
-                fontWeight: FontWeight.bold,
-                color: Colors.white,
-                fontFamily: 'Metropolis',
-                fontSize: 14.0,
-              ),
-            ),
-            subtitle: Text(
-              widget.place,
-              style: TextStyle(
-                  fontSize: 12.0,
-                  fontFamily: 'Metropolis',
-                  color: Colors.white),
-            ),
-            dense: true,
-            trailing: Icon(
-              Icons.more_vert,
-              color: Colors.white.withValues(alpha: 0.8),
-              // size: 15,
-            ),
-          ),
-        ),
-        Positioned.fill(
-          top: 350,
-          left: 25,
-          child: Align(
-            alignment: Alignment.bottomLeft,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: <Widget>[
-                Container(
-                  child: Row(
-                    children: <Widget>[
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(32),
-                        child: BackdropFilter(
-                          filter: ImageFilter.blur(sigmaX: 10.0, sigmaY: 10.0),
-                          child: GestureDetector(
-                            onTap: () {
-                              setState(() {
-                                widget.isLiked = !widget.isLiked;
-                                if (widget.isLiked) {
-                                  widget.likes += 1;
-                                } else if (widget.likes > 0) {
-                                  widget.likes -= 1;
-                                }
-                              });
-                            },
-                            child: AnimatedContainer(
-                              duration: Duration(
-                                milliseconds: 400,
-                              ),
-                              decoration: BoxDecoration(
-                                color: !widget.isLiked
-                                    ? Colors.grey.withValues(alpha: 0.5)
-                                    : Colors.red,
-                                borderRadius: BorderRadius.circular(50),
-                              ),
-                              child: Padding(
-                                padding: const EdgeInsets.all(10.0),
-                                child: Row(
-                                  children: <Widget>[
-                                    FaIcon(
-                                      FontAwesomeIcons.solidHeart,
-                                      color: Colors.white,
-                                      size: 20,
-                                    ),
-                                    Padding(
-                                      padding: const EdgeInsets.only(left: 8.0),
-                                      child: Text(
-                                        '${widget.likes}',
-                                        style: TextStyle(
-                                          fontFamily: 'Metropolis',
-                                          color: Colors.white,
-                                          fontWeight: FontWeight.bold,
-                                          fontSize: 12,
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.all(16.0),
-                        child: IconButton(
-                          onPressed: () => _commentButtomPressed(),
-                          icon: FaIcon(
-                            FontAwesomeIcons.solidCommentDots,
-                            size: 20,
-                          ),
-                          color: Colors.white,
-                        ),
-                      )
-                    ],
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.only(top: 10, right: 20.0),
-                  child: LikeButton(
-                    likeBuilder: (bool isLiked) {
-                      return FaIcon(
-                        FontAwesomeIcons.bookmark,
-                        color: Colors.white,
-                        size: 20,
-                      );
-                    },
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
+        const SizedBox(width: 16),
+        Row(children: [
+          Icon(Icons.chat_bubble_outline,
+              size: 20, color: Colors.grey.shade600),
+          if (post.commentCount > 0) ...[
+            const SizedBox(width: 4),
+            Text('${post.commentCount}',
+                style: TextStyle(
+                    fontSize: 12, color: Colors.grey.shade600)),
+          ],
+        ]),
+        const SizedBox(width: 16),
+        Icon(Icons.bookmark_border,
+            size: 20, color: Colors.grey.shade600),
       ],
     );
   }

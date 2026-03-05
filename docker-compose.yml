@@ -1,5 +1,3 @@
-version: '3.9'
-
 services:
   # --- Databases ---
   postgres:
@@ -101,6 +99,23 @@ services:
       postgres:
         condition: service_healthy
 
+  content-service:
+    build:
+      context: ./backend
+      dockerfile: services/content/Dockerfile
+    environment:
+      PORT: "8003"
+      PG_HOST: postgres
+      PG_USER: univercity
+      PG_PASSWORD: univercity
+      PG_DB: univercity
+      JWT_SECRET: ${JWT_SECRET:-change-this-in-production}
+    ports:
+      - "8003:8003"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
   gateway:
     build:
       context: ./backend
@@ -112,6 +127,7 @@ services:
     depends_on:
       - auth-service
       - user-service
+      - content-service
 
 volumes:
   pg_data:
