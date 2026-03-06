@@ -8,7 +8,8 @@ plugins {
 android {
     namespace = "com.example.univercity"
     compileSdk = flutter.compileSdkVersion
-    ndkVersion = flutter.ndkVersion
+    // Pin to an installed NDK to avoid broken local flutter.ndkVersion resolution.
+    ndkVersion = "29.0.14206865"
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11

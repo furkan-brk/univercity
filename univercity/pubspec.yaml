@@ -53,6 +53,12 @@ dev_dependencies:
   hive_generator: ^2.0.1
   build_runner: ^2.4.9
 
+dependency_overrides:
+  # Required for Dart 3.8 compatibility; older win32 uses removed typed_data APIs.
+  win32: ^5.8.0
+  # Newer Flutter versions require plugins migrated away from removed v1 embedding APIs.
+  flutter_plugin_android_lifecycle: ^2.0.33
+
 flutter:
   uses-material-design: true
 
