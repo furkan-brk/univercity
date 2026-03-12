@@ -1,14 +1,25 @@
+import 'dart:developer' as dev;
+
 import 'package:dio/dio.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 class ApiClient {
-  static const String _baseUrl = 'http://10.0.2.2:8000/api/v1'; // Android emulator
-  // static const String _baseUrl = 'http://localhost:8000/api/v1'; // iOS simulator
+  // API Base URL Configuration:
+  // Cloudflare Tunnel: flutter run --dart-define=API_BASE_URL=https://your-tunnel.trycloudflare.com/api/v1
+  // Local network:     flutter run --dart-define=API_BASE_URL=http://192.168.x.x:8000/api/v1
+  // Android emulator:  flutter run (uses default below)
+  // iOS simulator:     flutter run --dart-define=API_BASE_URL=http://localhost:8000/api/v1
+  static const String _baseUrl = String.fromEnvironment(
+    'API_BASE_URL',
+    defaultValue: 'http://10.0.2.2:8000/api/v1',
+  );
 
   late final Dio _dio;
   final FlutterSecureStorage _storage = const FlutterSecureStorage();
 
   ApiClient() {
+    dev.log('[API] Base URL: $_baseUrl', name: 'UniApp');
+
     _dio = Dio(BaseOptions(
       baseUrl: _baseUrl,
       connectTimeout: const Duration(seconds: 10),
@@ -25,11 +36,22 @@ class ApiClient {
         if (token != null) {
           options.headers['Authorization'] = 'Bearer $token';
         }
+        dev.log('[API] ${options.method} ${options.uri}', name: 'UniApp');
         return handler.next(options);
       },
+      onResponse: (response, handler) {
+        dev.log(
+          '[API] ${response.statusCode} ${response.requestOptions.method} ${response.requestOptions.uri}',
+          name: 'UniApp',
+        );
+        return handler.next(response);
+      },
       onError: (error, handler) async {
+        dev.log(
+          '[API] ERROR ${error.type.name}: ${error.message} → ${error.requestOptions.uri}',
+          name: 'UniApp',
+        );
         if (error.response?.statusCode == 401) {
-          // Token expired → try refresh
           final refreshed = await _refreshToken();
           if (refreshed) {
             final token = await _storage.read(key: 'access_token');

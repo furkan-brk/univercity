@@ -18,7 +18,8 @@
       "Bash(flutter clean:*)",
       "Bash(flutter pub:*)",
       "Bash(cmd.exe:*)",
-      "Bash(test:*)"
+      "Bash(test:*)",
+      "Bash(flutter analyze:*)"
     ]
   }
 }

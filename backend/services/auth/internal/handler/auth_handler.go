@@ -14,18 +14,21 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/redis/go-redis/v9"
 	"github.com/univercity/services/auth/internal/domain"
+	"github.com/univercity/services/auth/internal/email"
 	"github.com/univercity/services/auth/internal/repository"
 )
 
 type AuthHandler struct {
 	userRepo *repository.UserRepo
 	rdb      *redis.Client
+	mailer   *email.Sender
 }
 
 func New(db *pgxpool.Pool, rdb *redis.Client) *AuthHandler {
 	return &AuthHandler{
 		userRepo: repository.NewUserRepo(db),
 		rdb:      rdb,
+		mailer:   email.NewSender(),
 	}
 }
 
@@ -124,7 +127,9 @@ func (h *AuthHandler) SendOTP(c *fiber.Ctx) error {
 		return c.Status(500).JSON(fiber.Map{"error": "otp store failed"})
 	}
 
-	fmt.Printf("[DEV] OTP for %s: %s\n", email, otp)
+	if err := h.mailer.SendOTP(email, otp); err != nil {
+		return c.Status(500).JSON(fiber.Map{"error": "Email gönderilemedi"})
+	}
 
 	resp := fiber.Map{
 		"message":    "OTP gönderildi",
@@ -233,7 +238,9 @@ func (h *AuthHandler) LinkUniversityEmail(c *fiber.Ctx) error {
 		return c.Status(500).JSON(fiber.Map{"error": "otp store failed"})
 	}
 
-	fmt.Printf("[DEV] University link OTP for %s: %s\n", uniEmail, otp)
+	if err := h.mailer.SendOTP(uniEmail, otp); err != nil {
+		return c.Status(500).JSON(fiber.Map{"error": "Email gönderilemedi"})
+	}
 
 	resp := fiber.Map{
 		"message":           "Üniversite mailinize OTP gönderildi",

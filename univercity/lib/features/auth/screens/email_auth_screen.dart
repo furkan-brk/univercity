@@ -98,9 +98,13 @@ class _EmailAuthScreenState extends State<EmailAuthScreen> {
           ),
         ),
       ),
-      body: Padding(
+      body: LayoutBuilder(
+        builder: (context, constraints) => SingleChildScrollView(
         padding: const EdgeInsets.symmetric(horizontal: 28.0),
-        child: Column(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minHeight: constraints.maxHeight),
+          child: IntrinsicHeight(
+            child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const SizedBox(height: 32),
@@ -246,7 +250,10 @@ class _EmailAuthScreenState extends State<EmailAuthScreen> {
             const SizedBox(height: 32),
           ],
         ),
+          ),
+        ),
       ),
+        ),
     );
   }
 }
