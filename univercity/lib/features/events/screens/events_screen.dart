@@ -8,6 +8,7 @@ import 'package:unipp/core/theme/app_text_styles.dart';
 import 'package:unipp/features/events/controllers/event_controller.dart';
 import 'package:unipp/features/events/models/event_model.dart';
 import 'package:unipp/routes/app_routes.dart';
+import 'package:unipp/core/theme/app_responsive.dart';
 import 'package:unipp/shared/widgets/app_chip.dart';
 import 'package:unipp/shared/widgets/app_empty_state.dart';
 import 'package:unipp/shared/widgets/skeleton_loader.dart';
@@ -238,14 +239,15 @@ class _EventCard extends StatelessWidget {
 class _GradientHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
+    final r = AppResponsive.of(context);
     return Container(
-      height: 160,
+      height: r.bannerHeight,
       width: double.infinity,
       decoration: BoxDecoration(
         gradient: AppGradients.universityCard(AppGradients.universityCards[0]),
       ),
       child: Center(
-        child: Icon(Icons.event, size: 48, color: AppColors.white.withValues(alpha: 0.54)),
+        child: Icon(Icons.event, size: r.scale(48), color: AppColors.white.withValues(alpha: 0.54)),
       ),
     );
   }

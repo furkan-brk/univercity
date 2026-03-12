@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:unipp/core/theme/app_colors.dart';
 import 'package:unipp/core/theme/app_radius.dart';
+import 'package:unipp/core/theme/app_responsive.dart';
 import 'package:unipp/core/theme/app_text_styles.dart';
 import 'package:unipp/shared/widgets/app_back_button.dart';
 import 'package:unipp/shared/widgets/skeleton_loader.dart';
@@ -173,8 +174,10 @@ class _BlogHomeState extends State<BlogHome> {
         // -- Populer: horizontal scroll of vertical cards --
         _buildSectionHeader('Populer'),
         const SizedBox(height: 12),
-        SizedBox(
-          height: 230,
+        Builder(builder: (context) {
+          final r = AppResponsive.of(context);
+          return SizedBox(
+          height: r.scale(230),
           child: ListView.builder(
             scrollDirection: Axis.horizontal,
             padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -193,7 +196,8 @@ class _BlogHomeState extends State<BlogHome> {
               );
             },
           ),
-        ),
+          );
+        }),
 
         const SizedBox(height: 24),
 
@@ -225,11 +229,13 @@ class _BlogHomeState extends State<BlogHome> {
         const SizedBox(height: 12),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: GridView.builder(
+          child: LayoutBuilder(builder: (context, _) {
+            final r = AppResponsive.of(context);
+            return GridView.builder(
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 3,
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: r.gridColumns(minExtent: 110),
               mainAxisSpacing: 10,
               crossAxisSpacing: 10,
               childAspectRatio: 2.4,
@@ -243,7 +249,8 @@ class _BlogHomeState extends State<BlogHome> {
                 icon: tag.icon,
               );
             },
-          ),
+          );
+          }),
         ),
 
         const SizedBox(height: 40),

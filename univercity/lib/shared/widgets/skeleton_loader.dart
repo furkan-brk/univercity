@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:unipp/core/theme/app_colors.dart';
 import 'package:unipp/core/theme/app_radius.dart';
+import 'package:unipp/core/theme/app_responsive.dart';
 import 'package:unipp/core/theme/app_spacing.dart';
 
 // ──────────────────────────────────────────────────────────────────────────────
 // Nallagram-style shimmer skeleton loaders.
 // Pulsing opacity driven by AnimationController — no external packages needed.
-// Uses design system tokens for consistent colors and radii.
+// Uses design system tokens and AppResponsive for consistent responsive sizing.
 // ──────────────────────────────────────────────────────────────────────────────
 
 /// Base pulsing box — grey rectangle that fades in/out (0.4 → 1.0, 900ms).
@@ -68,40 +69,54 @@ class _SkeletonBoxState extends State<SkeletonBox>
 }
 
 // ── Post card skeleton ────────────────────────────────────────────────────────
-/// 450px tall, xl radius — mirrors PostCard dimensions.
+/// Responsive post card skeleton — height scales with screen via [AppResponsive].
 class PostCardSkeleton extends StatelessWidget {
   const PostCardSkeleton({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final r = AppResponsive.of(context);
+
     return Padding(
-      padding: const EdgeInsets.only(
-        left: AppSpacing.lg,
-        right: AppSpacing.lg,
-        bottom: AppSpacing.xl,
+      padding: EdgeInsets.only(
+        left: r.screenPadding,
+        right: r.screenPadding,
+        bottom: r.scale(AppSpacing.xl),
       ),
       child: Stack(
         children: [
           ClipRRect(
             borderRadius: BorderRadius.circular(AppRadius.xl),
-            child: const SkeletonBox(height: 450, radius: AppRadius.xl),
+            child: SkeletonBox(height: r.scale(450), radius: AppRadius.xl),
           ),
           // Fake author row at top
           Positioned(
-            top: 14,
-            left: 14,
-            right: 14,
+            top: r.scale(14),
+            left: r.scale(14),
+            right: r.scale(14),
             child: Row(
-              children: const [
-                SkeletonBox(width: 44, height: 44, radius: 22),
-                SizedBox(width: AppSpacing.md),
+              children: [
+                SkeletonBox(
+                  width: r.scale(44),
+                  height: r.scale(44),
+                  radius: r.scale(22),
+                ),
+                SizedBox(width: r.scale(AppSpacing.md)),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      SkeletonBox(width: 100, height: 12, radius: 6),
-                      SizedBox(height: 6),
-                      SkeletonBox(width: 60, height: 10, radius: 5),
+                      SkeletonBox(
+                        width: r.scale(100),
+                        height: r.scale(12),
+                        radius: r.scale(6),
+                      ),
+                      SizedBox(height: r.scale(6)),
+                      SkeletonBox(
+                        width: r.scale(60),
+                        height: r.scale(10),
+                        radius: r.scale(5),
+                      ),
                     ],
                   ),
                 ),
@@ -110,16 +125,28 @@ class PostCardSkeleton extends StatelessWidget {
           ),
           // Fake action bar at bottom
           Positioned(
-            bottom: AppSpacing.xl,
-            left: AppSpacing.xl,
-            right: AppSpacing.xl,
+            bottom: r.scale(AppSpacing.xl),
+            left: r.scale(AppSpacing.xl),
+            right: r.scale(AppSpacing.xl),
             child: Row(
-              children: const [
-                SkeletonBox(width: 72, height: 36, radius: 18),
-                SizedBox(width: AppSpacing.md),
-                SkeletonBox(width: 40, height: 36, radius: 18),
-                Spacer(),
-                SkeletonBox(width: 36, height: 36, radius: 18),
+              children: [
+                SkeletonBox(
+                  width: r.scale(72),
+                  height: r.scale(36),
+                  radius: r.scale(18),
+                ),
+                SizedBox(width: r.scale(AppSpacing.md)),
+                SkeletonBox(
+                  width: r.scale(40),
+                  height: r.scale(36),
+                  radius: r.scale(18),
+                ),
+                const Spacer(),
+                SkeletonBox(
+                  width: r.scale(36),
+                  height: r.scale(36),
+                  radius: r.scale(18),
+                ),
               ],
             ),
           ),
@@ -130,28 +157,38 @@ class PostCardSkeleton extends StatelessWidget {
 }
 
 // ── List tile skeleton ────────────────────────────────────────────────────────
-/// 60px row — avatar circle + 2 text lines.
+/// Responsive list tile skeleton — avatar and text sizes scale with screen.
 class ListTileSkeleton extends StatelessWidget {
   const ListTileSkeleton({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final r = AppResponsive.of(context);
+
     return Padding(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.lg,
-        vertical: 10,
+      padding: EdgeInsets.symmetric(
+        horizontal: r.screenPadding,
+        vertical: r.scale(10),
       ),
       child: Row(
-        children: const [
-          SkeletonBox(width: 48, height: 48, radius: 24),
-          SizedBox(width: AppSpacing.md),
+        children: [
+          SkeletonBox(
+            width: r.scale(48),
+            height: r.scale(48),
+            radius: r.scale(24),
+          ),
+          SizedBox(width: r.scale(AppSpacing.md)),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                SkeletonBox(height: 13, radius: 6),
-                SizedBox(height: 6),
-                SkeletonBox(width: 120, height: 10, radius: 5),
+                SkeletonBox(height: r.scale(13), radius: r.scale(6)),
+                SizedBox(height: r.scale(6)),
+                SkeletonBox(
+                  width: r.scale(120),
+                  height: r.scale(10),
+                  radius: r.scale(5),
+                ),
               ],
             ),
           ),
@@ -162,30 +199,44 @@ class ListTileSkeleton extends StatelessWidget {
 }
 
 // ── Event card skeleton ───────────────────────────────────────────────────────
-/// Image header + 3 text rows — mirrors EventCard.
+/// Responsive event card skeleton — image and text sizes scale with screen.
 class EventCardSkeleton extends StatelessWidget {
   const EventCardSkeleton({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final r = AppResponsive.of(context);
+
     return Padding(
-      padding: const EdgeInsets.only(
-        left: AppSpacing.lg,
-        right: AppSpacing.lg,
-        bottom: AppSpacing.lg,
+      padding: EdgeInsets.only(
+        left: r.screenPadding,
+        right: r.screenPadding,
+        bottom: r.scale(AppSpacing.lg),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
-        children: const [
-          SkeletonBox(height: 160, radius: AppRadius.md),
-          SizedBox(height: AppSpacing.md),
-          SkeletonBox(height: 15, radius: 7),
-          SizedBox(height: AppSpacing.sm),
-          SkeletonBox(width: 180, height: 12, radius: 6),
-          SizedBox(height: 6),
-          SkeletonBox(width: 120, height: 10, radius: 5),
-          SizedBox(height: 6),
-          SkeletonBox(width: 100, height: 10, radius: 5),
+        children: [
+          SkeletonBox(height: r.scale(160), radius: AppRadius.md),
+          SizedBox(height: r.scale(AppSpacing.md)),
+          SkeletonBox(height: r.scale(15), radius: r.scale(7)),
+          SizedBox(height: r.scale(AppSpacing.sm)),
+          SkeletonBox(
+            width: r.scale(180),
+            height: r.scale(12),
+            radius: r.scale(6),
+          ),
+          SizedBox(height: r.scale(6)),
+          SkeletonBox(
+            width: r.scale(120),
+            height: r.scale(10),
+            radius: r.scale(5),
+          ),
+          SizedBox(height: r.scale(6)),
+          SkeletonBox(
+            width: r.scale(100),
+            height: r.scale(10),
+            radius: r.scale(5),
+          ),
         ],
       ),
     );

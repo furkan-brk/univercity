@@ -1,17 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:unipp/core/theme/app_colors.dart';
+import 'package:unipp/core/theme/app_responsive.dart';
 import 'package:unipp/core/theme/app_spacing.dart';
 import 'package:unipp/core/theme/app_text_styles.dart';
 import 'package:unipp/shared/widgets/app_avatar.dart';
 
 /// Unified conversation list tile for chat screens.
 ///
-/// Displays avatar (with optional online indicator), participant name,
-/// last message preview, timestamp, and unread badge.
+/// Responsive — avatar radius, online indicator, padding, and unread badge
+/// all scale via [AppResponsive]. Works harmoniously with [AppAvatar].
 ///
 /// ```dart
 /// AppConversationTile(
-///   participantName: 'Ahmet Yılmaz',
+///   participantName: 'Ahmet Yilmaz',
 ///   participantAvatar: 'https://...',
 ///   lastMessage: 'Merhaba!',
 ///   lastMessageTime: DateTime.now(),
@@ -42,9 +43,6 @@ class AppConversationTile extends StatelessWidget {
   /// Called when the tile is tapped.
   final VoidCallback? onTap;
 
-  /// Avatar radius. Defaults to 26.
-  final double avatarRadius;
-
   const AppConversationTile({
     super.key,
     required this.participantName,
@@ -54,19 +52,21 @@ class AppConversationTile extends StatelessWidget {
     this.unreadCount = 0,
     this.isOnline = false,
     this.onTap,
-    this.avatarRadius = 26,
   });
 
   @override
   Widget build(BuildContext context) {
+    final r = AppResponsive.of(context);
     final hasUnread = unreadCount > 0;
+    final avatarRadius = r.scale(26);
+    final onlineSize = r.scale(14);
 
     return InkWell(
       onTap: onTap,
       child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.lg,
-          vertical: AppSpacing.md,
+        padding: EdgeInsets.symmetric(
+          horizontal: r.screenPadding,
+          vertical: r.scale(AppSpacing.md),
         ),
         child: Row(
           children: [
@@ -83,19 +83,21 @@ class AppConversationTile extends StatelessWidget {
                     bottom: 0,
                     right: 0,
                     child: Container(
-                      width: 14,
-                      height: 14,
+                      width: onlineSize,
+                      height: onlineSize,
                       decoration: BoxDecoration(
                         color: AppColors.online,
                         shape: BoxShape.circle,
-                        border:
-                            Border.all(color: AppColors.white, width: 2),
+                        border: Border.all(
+                          color: AppColors.white,
+                          width: r.scale(2),
+                        ),
                       ),
                     ),
                   ),
               ],
             ),
-            const SizedBox(width: AppSpacing.md),
+            SizedBox(width: r.scale(AppSpacing.md)),
 
             // ── Name + last message ──
             Expanded(
@@ -105,17 +107,18 @@ class AppConversationTile extends StatelessWidget {
                   Text(
                     participantName,
                     style: AppTextStyles.h6.copyWith(
-                      fontSize: 15,
+                      fontSize: r.sp(15),
                       fontWeight:
                           hasUnread ? FontWeight.w700 : FontWeight.w600,
                     ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
-                  const SizedBox(height: 3),
+                  SizedBox(height: r.scale(3)),
                   Text(
                     lastMessage ?? 'Henuz mesaj yok',
                     style: AppTextStyles.bodySm.copyWith(
+                      fontSize: r.sp(AppTextStyles.bodySm.fontSize ?? 13),
                       color: hasUnread
                           ? AppColors.bodyText
                           : AppColors.textSecondary,
@@ -136,6 +139,7 @@ class AppConversationTile extends StatelessWidget {
                 Text(
                   _formatTime(lastMessageTime),
                   style: AppTextStyles.timestamp.copyWith(
+                    fontSize: r.sp(AppTextStyles.timestamp.fontSize ?? 11),
                     color: hasUnread
                         ? AppColors.primary
                         : AppColors.textTertiary,
@@ -144,18 +148,21 @@ class AppConversationTile extends StatelessWidget {
                 const SizedBox(height: AppSpacing.xs),
                 if (hasUnread)
                   Container(
-                    constraints: const BoxConstraints(minWidth: 20),
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 7, vertical: 3),
+                    constraints: BoxConstraints(minWidth: r.scale(20)),
+                    padding: EdgeInsets.symmetric(
+                      horizontal: r.scale(7),
+                      vertical: r.scale(3),
+                    ),
                     decoration: BoxDecoration(
                       color: AppColors.primary,
-                      borderRadius: BorderRadius.circular(10),
+                      borderRadius: BorderRadius.circular(r.scale(10)),
                     ),
                     child: Text(
                       '$unreadCount',
                       style: AppTextStyles.smallLabel.copyWith(
                         color: AppColors.onPrimary,
                         fontWeight: FontWeight.w700,
+                        fontSize: r.sp(AppTextStyles.smallLabel.fontSize ?? 10),
                       ),
                       textAlign: TextAlign.center,
                     ),

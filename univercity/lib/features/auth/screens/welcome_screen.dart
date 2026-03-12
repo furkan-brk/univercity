@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 import 'package:unipp/core/api/api_client.dart';
 import 'package:unipp/core/theme/app_colors.dart';
 import 'package:unipp/core/theme/app_radius.dart';
+import 'package:unipp/core/theme/app_responsive.dart';
 import 'package:unipp/core/theme/app_text_styles.dart';
 import 'package:unipp/features/auth/controllers/auth_controller.dart';
 import 'package:unipp/routes/app_routes.dart';
@@ -228,25 +229,33 @@ class _WelcomeState extends State<Welcome> with SingleTickerProviderStateMixin {
                         const SizedBox(height: 28),
 
                         // Ana başlık
-                        Text(
-                          'Kampüsün\nsosyal sesi.',
-                          style: AppTextStyles.authHero.copyWith(
-                            height: 1.1,
-                            letterSpacing: -1.5,
-                          ),
-                        ),
+                        Builder(builder: (context) {
+                          final r = AppResponsive.of(context);
+                          return Text(
+                            'Kampüsün\nsosyal sesi.',
+                            style: AppTextStyles.authHero.copyWith(
+                              fontSize: r.sp(46),
+                              height: 1.1,
+                              letterSpacing: -1.5,
+                            ),
+                          );
+                        }),
 
                         const SizedBox(height: 16),
 
                         // Alt açıklama
-                        Text(
-                          'Üniversite doğrulu hesabınla kendi kampüsünden\nve diğer üniversitelerden içerikleri keşfet.',
-                          style: AppTextStyles.authBody.copyWith(
-                            color: AppColors.authTextSecondary,
-                            height: 1.55,
-                            letterSpacing: 0.1,
-                          ),
-                        ),
+                        Builder(builder: (context) {
+                          final r = AppResponsive.of(context);
+                          return Text(
+                            'Üniversite doğrulu hesabınla kendi kampüsünden\nve diğer üniversitelerden içerikleri keşfet.',
+                            style: AppTextStyles.authBody.copyWith(
+                              fontSize: r.sp(14),
+                              color: AppColors.authTextSecondary,
+                              height: 1.55,
+                              letterSpacing: 0.1,
+                            ),
+                          );
+                        }),
 
                         const SizedBox(height: 40),
 

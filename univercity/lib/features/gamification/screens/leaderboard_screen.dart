@@ -5,6 +5,7 @@ import 'package:shimmer/shimmer.dart';
 import 'package:unipp/core/theme/app_colors.dart';
 import 'package:unipp/core/theme/app_gradients.dart';
 import 'package:unipp/core/theme/app_radius.dart';
+import 'package:unipp/core/theme/app_responsive.dart';
 import 'package:unipp/core/theme/app_shadows.dart';
 import 'package:unipp/core/theme/app_text_styles.dart';
 import 'package:unipp/features/gamification/controllers/gamification_controller.dart';
@@ -109,9 +110,10 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
     final first = entries.isNotEmpty ? entries[0] : null;
     final second = entries.length > 1 ? entries[1] : null;
     final third = entries.length > 2 ? entries[2] : null;
+    final r = AppResponsive.of(context);
 
     return Container(
-      padding: const EdgeInsets.fromLTRB(16, 24, 16, 32),
+      padding: EdgeInsets.fromLTRB(r.screenPadding, r.scale(24), r.screenPadding, r.scale(32)),
       decoration: const BoxDecoration(
         gradient: AppGradients.darkPodium,
       ),
@@ -122,14 +124,14 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
           if (second != null)
             _PodiumItem(
               entry: second,
-              height: 80,
+              height: r.scale(80),
               medalColor: AppColors.hintText,
               medalLabel: '2',
             ),
           if (first != null)
             _PodiumItem(
               entry: first,
-              height: 100,
+              height: r.scale(100),
               medalColor: AppColors.warning,
               medalLabel: '1',
               isFirst: true,
@@ -137,7 +139,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
           if (third != null)
             _PodiumItem(
               entry: third,
-              height: 64,
+              height: r.scale(64),
               medalColor: AppColors.bronzeMedal,
               medalLabel: '3',
             ),
@@ -361,18 +363,19 @@ class _PodiumItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final r = AppResponsive.of(context);
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
         if (isFirst)
-          const Icon(Icons.emoji_events_rounded,
-              size: 28, color: AppColors.warning),
+          Icon(Icons.emoji_events_rounded,
+              size: r.scale(28), color: AppColors.warning),
         if (isFirst) const SizedBox(height: 4),
         Stack(
           alignment: Alignment.bottomRight,
           children: [
             LevelRingAvatar(
-              radius: isFirst ? 36 : 28,
+              radius: isFirst ? r.scale(36) : r.scale(28),
               level: entry.level,
               displayName: entry.username,
               imageUrl: entry.avatarUrl,
@@ -398,7 +401,7 @@ class _PodiumItem extends StatelessWidget {
         ),
         const SizedBox(height: 8),
         SizedBox(
-          width: 80,
+          width: r.scale(80),
           child: Text(
             entry.username,
             style: AppTextStyles.bodySm.copyWith(
@@ -421,7 +424,7 @@ class _PodiumItem extends StatelessWidget {
         const SizedBox(height: 8),
         Container(
           height: height,
-          width: 70,
+          width: r.scale(70),
           decoration: BoxDecoration(
             gradient: LinearGradient(
               colors: [

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:unipp/core/theme/app_colors.dart';
 import 'package:unipp/core/theme/app_radius.dart';
+import 'package:unipp/core/theme/app_responsive.dart';
 import 'package:unipp/core/theme/app_spacing.dart';
 import 'package:unipp/core/theme/app_text_styles.dart';
 import 'package:unipp/features/clubs/controllers/club_controller.dart';
@@ -84,6 +85,7 @@ class _ClubCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final avatarRingColor = _memberCountColor(club.memberCount);
+    final r = AppResponsive.of(context);
 
     return Card(
       elevation: 0,
@@ -96,7 +98,7 @@ class _ClubCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(AppRadius.sm),
         onTap: () => Get.toNamed(Routes.clubDetail, arguments: club.id),
         child: Padding(
-          padding: const EdgeInsets.all(16),
+          padding: EdgeInsets.all(r.cardPadding),
           child: Row(
             children: [
               // Avatar with border ring + shadow (story_widget pattern)
@@ -113,7 +115,7 @@ class _ClubCard extends StatelessWidget {
                   ],
                 ),
                 child: CircleAvatar(
-                  radius: 28,
+                  radius: r.scale(28),
                   backgroundColor:
                       avatarRingColor.withValues(alpha: 0.15),
                   backgroundImage: club.logoUrl != null

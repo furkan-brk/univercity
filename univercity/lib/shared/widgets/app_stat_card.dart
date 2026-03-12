@@ -2,12 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:unipp/core/theme/app_radius.dart';
 import 'package:unipp/core/theme/app_responsive.dart';
 import 'package:unipp/core/theme/app_shadows.dart';
+import 'package:unipp/core/theme/app_spacing.dart';
 import 'package:unipp/core/theme/app_text_styles.dart';
 
 /// Gradient stat card used on the activity screen.
 ///
-/// Replaces the activity `_StatCard` pattern. Uses [AppShadows.colored]
-/// instead of `elevation: 30` for consistent shadow treatment.
+/// Fully responsive — height, padding, icon size, and font sizes scale
+/// via [AppResponsive] to work on 320dp–428dp+ screens.
 ///
 /// ```dart
 /// AppStatCard(
@@ -50,15 +51,24 @@ class AppStatCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final r = AppResponsive.of(context);
+
     return Container(
-      margin: EdgeInsets.fromLTRB(r.scale(10), r.scale(20), r.scale(8), r.scale(20)),
+      margin: EdgeInsets.symmetric(
+        horizontal: r.scale(9),
+        vertical: r.scale(16),
+      ),
       constraints: BoxConstraints(minHeight: r.scale(101)),
       decoration: BoxDecoration(
         gradient: gradient,
         borderRadius: BorderRadius.circular(AppRadius.xl),
         boxShadow: AppShadows.colored(shadowColor),
       ),
-      padding: EdgeInsets.fromLTRB(r.scale(15), r.scale(20), r.scale(30), r.scale(15)),
+      padding: EdgeInsets.fromLTRB(
+        r.scale(15),
+        r.scale(18),
+        r.scale(24),
+        r.scale(14),
+      ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -66,24 +76,36 @@ class AppStatCard extends StatelessWidget {
           Row(
             children: [
               if (icon != null) ...[
-                Icon(icon, size: 14, color: AppTextStyles.statCardTitle.color),
-                const SizedBox(width: 6),
+                Icon(icon, size: r.scale(14), color: AppTextStyles.statCardTitle.color),
+                SizedBox(width: r.scale(6)),
               ],
               Flexible(
                 child: Text(
                   title,
-                  style: AppTextStyles.statCardTitle,
+                  style: AppTextStyles.statCardTitle.copyWith(
+                    fontSize: r.sp(AppTextStyles.statCardTitle.fontSize ?? 12),
+                  ),
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 2),
-          Text(subtitle, style: AppTextStyles.statCardSubtitle),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpacing.xxs),
+          Text(
+            subtitle,
+            style: AppTextStyles.statCardSubtitle.copyWith(
+              fontSize: r.sp(AppTextStyles.statCardSubtitle.fontSize ?? 10),
+            ),
+          ),
+          SizedBox(height: r.scale(AppSpacing.md)),
           Align(
             alignment: Alignment.centerRight,
-            child: Text(value, style: AppTextStyles.statCardValue),
+            child: Text(
+              value,
+              style: AppTextStyles.statCardValue.copyWith(
+                fontSize: r.sp(AppTextStyles.statCardValue.fontSize ?? 20),
+              ),
+            ),
           ),
         ],
       ),

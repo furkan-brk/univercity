@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:timeago/timeago.dart' as timeago;
 import 'package:unipp/core/theme/app_colors.dart';
 import 'package:unipp/core/theme/app_gradients.dart';
+import 'package:unipp/core/theme/app_responsive.dart';
 import 'package:unipp/core/theme/app_text_styles.dart';
 import 'package:unipp/features/activity/controllers/activity_controller.dart';
 import 'package:unipp/features/activity/models/notification_model.dart';
@@ -42,13 +43,16 @@ class Activity extends StatelessWidget {
           child: ListView(
             children: [
               // -- Header -------------------------------------------------------
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-                child: Text(
-                  'Aktivite',
-                  style: AppTextStyles.screenTitle,
-                ),
-              ),
+              Builder(builder: (context) {
+                final r = AppResponsive.of(context);
+                return Padding(
+                  padding: EdgeInsets.fromLTRB(r.screenPadding, r.screenPadding, r.screenPadding, 0),
+                  child: Text(
+                    'Aktivite',
+                    style: AppTextStyles.screenTitle,
+                  ),
+                );
+              }),
 
               // -- Stat Cards -- 2x2 grid (AppStatCard shared widget) -----------
               Padding(

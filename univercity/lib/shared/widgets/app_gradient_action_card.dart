@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:unipp/core/theme/app_colors.dart';
 import 'package:unipp/core/theme/app_radius.dart';
+import 'package:unipp/core/theme/app_responsive.dart';
+import 'package:unipp/core/theme/app_spacing.dart';
 import 'package:unipp/core/theme/app_text_styles.dart';
 
 /// Nallagram-style gradient action card with gallery and camera buttons.
 ///
-/// Used on the create screen for photo, story, and video sharing options.
-/// Supports a "coming soon" variant with reduced opacity.
+/// Responsive — icon sizes, padding, and font sizes scale via [AppResponsive].
 ///
 /// ```dart
 /// AppGradientActionCard(
@@ -48,8 +49,10 @@ class AppGradientActionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final r = AppResponsive.of(context);
+
     return Container(
-      margin: const EdgeInsets.only(bottom: 12),
+      margin: EdgeInsets.only(bottom: r.scale(AppSpacing.md)),
       child: Row(
         children: [
           // Gallery button
@@ -73,19 +76,20 @@ class AppGradientActionCard extends StatelessWidget {
               ),
               child: TextButton.icon(
                 onPressed: comingSoon ? null : onGalleryTap,
-                icon: Icon(icon, color: AppColors.white, size: 18),
+                icon: Icon(icon, color: AppColors.white, size: r.scale(18)),
                 label: Text(
                   comingSoon ? '$label (Yakinda)' : label,
                   style: AppTextStyles.buttonLabel.copyWith(
                     color: AppColors.white,
                     fontWeight: FontWeight.bold,
+                    fontSize: r.sp(AppTextStyles.buttonLabel.fontSize ?? 14),
                   ),
                 ),
               ),
             ),
           ),
           if (!comingSoon) ...[
-            const SizedBox(width: 8),
+            SizedBox(width: r.scale(AppSpacing.sm)),
             // Camera button
             Container(
               decoration: BoxDecoration(
@@ -98,8 +102,8 @@ class AppGradientActionCard extends StatelessWidget {
               ),
               child: IconButton(
                 onPressed: onCameraTap,
-                icon: const Icon(Icons.camera_alt,
-                    color: AppColors.white, size: 20),
+                icon: Icon(Icons.camera_alt,
+                    color: AppColors.white, size: r.scale(20)),
                 tooltip: 'Kamera',
               ),
             ),

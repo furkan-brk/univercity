@@ -25,37 +25,38 @@ class AppChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final r = AppResponsive.of(context);
 
-    return GestureDetector(
-      onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        padding: EdgeInsets.symmetric(
-          horizontal: r.scale(16),
-          vertical: r.scale(8),
-        ),
-        decoration: BoxDecoration(
-          color: isSelected ? AppColors.primary : AppColors.inputFill,
-          borderRadius: BorderRadius.circular(AppRadius.chip),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (icon != null) ...[
-              Icon(
-                icon,
-                size: r.scale(16),
-                color: isSelected ? Colors.white : Colors.grey.shade600,
+    final bgColor = isSelected ? AppColors.primary : AppColors.inputFill;
+    final fgColor =
+        isSelected ? Colors.white : AppColors.secondaryText;
+
+    return Material(
+      color: bgColor,
+      borderRadius: BorderRadius.circular(AppRadius.chip),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(AppRadius.chip),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
+          padding: EdgeInsets.symmetric(
+            horizontal: r.scale(16),
+            vertical: r.scale(8),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (icon != null) ...[
+                Icon(icon, size: r.scale(16), color: fgColor),
+                SizedBox(width: r.scale(6)),
+              ],
+              Text(
+                label,
+                style: AppTextStyles.chipLabel.copyWith(
+                  color: fgColor,
+                  fontSize: r.sp(AppTextStyles.chipLabel.fontSize ?? 13),
+                ),
               ),
-              SizedBox(width: r.scale(6)),
             ],
-            Text(
-              label,
-              style: AppTextStyles.chipLabel.copyWith(
-                color: isSelected ? Colors.white : Colors.grey.shade600,
-                fontSize: r.sp(AppTextStyles.chipLabel.fontSize ?? 13),
-              ),
-            ),
-          ],
+          ),
         ),
       ),
     );

@@ -54,7 +54,7 @@ class Profile extends StatelessWidget {
                             imageUrl: user?.avatarUrl,
                             displayName: user?.displayName ?? '?',
                             level: pts?.level ?? 'newcomer',
-                            radius: 48,
+                            radius: r.profileAvatarRadius,
                             glowEnabled: true,
                           );
                         }),
@@ -64,8 +64,8 @@ class Profile extends StatelessWidget {
                           child: GestureDetector(
                             onTap: () => Get.toNamed(AppRoutes.editProfile),
                             child: Container(
-                              width: 28,
-                              height: 28,
+                              width: r.scale(28),
+                              height: r.scale(28),
                               decoration: BoxDecoration(
                                 color: AppColors.primary,
                                 shape: BoxShape.circle,
@@ -107,8 +107,8 @@ class Profile extends StatelessWidget {
                     if ((user?.bio ?? '').isNotEmpty) ...[
                       const SizedBox(height: 6),
                       Padding(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: AppSpacing.xxxl),
+                        padding: EdgeInsets.symmetric(
+                            horizontal: r.wp(8)),
                         child: Text(
                           user?.bio ?? '',
                           textAlign: TextAlign.center,

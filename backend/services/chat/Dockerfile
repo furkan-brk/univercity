@@ -3,8 +3,7 @@ WORKDIR /app
 COPY pkg/ ./pkg/
 COPY services/chat/ ./services/chat/
 WORKDIR /app/services/chat
-RUN go mod download
-RUN CGO_ENABLED=0 GOOS=linux go build -o /chat-service ./cmd/main.go
+RUN CGO_ENABLED=0 GOOS=linux go build -mod=vendor -o /chat-service ./cmd/main.go
 
 FROM alpine:3.20
 RUN apk --no-cache add ca-certificates tzdata

@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:get/get.dart';
 import 'package:unipp/core/theme/app_colors.dart';
+import 'package:unipp/core/theme/app_responsive.dart';
 import 'package:unipp/core/theme/app_text_styles.dart';
 import 'package:unipp/features/auth/controllers/auth_controller.dart';
 import 'package:unipp/routes/app_routes.dart';
@@ -148,25 +149,28 @@ class _NavState extends State<Nav> {
   }
 
   Widget _buildCurvedNav() {
+    final r = AppResponsive.of(context);
+    final iconSize = r.navIconSize;
+    final heartSize = r.scale(22);
     return CurvedNavigationBar(
       key: _navBarKey,
       index: _selectedIndex,
-      height: 55.0,
+      height: r.scale(55),
       color: AppColors.white,
       backgroundColor: AppColors.scaffoldBg,
       buttonBackgroundColor: AppColors.primaryLight,
       animationCurve: Curves.easeInOut,
       animationDuration: const Duration(milliseconds: 300),
-      items: const [
-        Icon(Icons.home, color: AppColors.darkText, size: 26,
+      items: [
+        Icon(Icons.home, color: AppColors.darkText, size: iconSize,
             semanticLabel: 'Ana sayfa'),
-        Icon(Icons.search, color: AppColors.darkText, size: 26,
+        Icon(Icons.search, color: AppColors.darkText, size: iconSize,
             semanticLabel: 'Keşfet'),
-        Icon(Icons.add_circle_outline, color: AppColors.darkText, size: 26,
+        Icon(Icons.add_circle_outline, color: AppColors.darkText, size: iconSize,
             semanticLabel: 'Gönderi oluştur'),
-        FaIcon(FontAwesomeIcons.heart, color: AppColors.darkText, size: 22,
+        FaIcon(FontAwesomeIcons.heart, color: AppColors.darkText, size: heartSize,
             semanticLabel: 'Bildirimler'),
-        Icon(Icons.person_outline, color: AppColors.darkText, size: 26,
+        Icon(Icons.person_outline, color: AppColors.darkText, size: iconSize,
             semanticLabel: 'Profil'),
       ],
       onTap: (index) => setState(() => _selectedIndex = index),

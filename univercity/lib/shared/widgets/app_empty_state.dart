@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:unipp/core/theme/app_colors.dart';
+import 'package:unipp/core/theme/app_responsive.dart';
+import 'package:unipp/core/theme/app_spacing.dart';
 import 'package:unipp/core/theme/app_text_styles.dart';
 
 /// Unified empty state widget used across all screens.
 ///
-/// Provides consistent sizing, fonts, and optional refresh action.
+/// Responsive — icon size and padding scale with screen width via [AppResponsive].
 class AppEmptyState extends StatelessWidget {
   final IconData icon;
   final String title;
@@ -23,29 +25,35 @@ class AppEmptyState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final r = AppResponsive.of(context);
+
     return Center(
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 32),
+        padding: EdgeInsets.symmetric(horizontal: r.scale(32)),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(icon, size: 52, color: AppColors.iconLight),
-            const SizedBox(height: 12),
+            Icon(icon, size: r.scale(52), color: AppColors.iconLight),
+            SizedBox(height: r.scale(AppSpacing.md)),
             Text(
               title,
-              style: AppTextStyles.emptyTitle,
+              style: AppTextStyles.emptyTitle.copyWith(
+                fontSize: r.sp(AppTextStyles.emptyTitle.fontSize ?? 16),
+              ),
               textAlign: TextAlign.center,
             ),
             if (subtitle != null) ...[
-              const SizedBox(height: 4),
+              const SizedBox(height: AppSpacing.xs),
               Text(
                 subtitle!,
-                style: AppTextStyles.emptySubtitle,
+                style: AppTextStyles.emptySubtitle.copyWith(
+                  fontSize: r.sp(AppTextStyles.emptySubtitle.fontSize ?? 13),
+                ),
                 textAlign: TextAlign.center,
               ),
             ],
             if (onRefresh != null) ...[
-              const SizedBox(height: 12),
+              SizedBox(height: r.scale(AppSpacing.md)),
               TextButton(
                 onPressed: onRefresh,
                 child: Text(

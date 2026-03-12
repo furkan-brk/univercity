@@ -3,15 +3,16 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:unipp/core/theme/app_colors.dart';
 import 'package:unipp/core/theme/app_gradients.dart';
+import 'package:unipp/core/theme/app_responsive.dart';
+import 'package:unipp/core/theme/app_spacing.dart';
 import 'package:unipp/core/theme/app_text_styles.dart';
 import 'package:unipp/routes/app_routes.dart';
 import 'package:unipp/shared/widgets/app_university_badge.dart';
 
 /// Instagram-style post grid tile for explore and profile grids.
 ///
-/// Handles image posts (with CachedNetworkImage), text-only posts
-/// (with colored background), like count overlay, multi-image indicator,
-/// and university badge for cross-scope posts.
+/// Responsive — icon sizes, overlay padding, and text sizes scale via
+/// [AppResponsive]. Works harmoniously with [AppUniversityBadge].
 ///
 /// ```dart
 /// AppPostGridTile(
@@ -58,6 +59,7 @@ class AppPostGridTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final r = AppResponsive.of(context);
     final hasImage = mediaUrls.isNotEmpty;
 
     return GestureDetector(
@@ -79,12 +81,14 @@ class AppPostGridTile extends StatelessWidget {
           else
             Container(
               color: _textBgColor(),
-              padding: const EdgeInsets.all(8),
+              padding: EdgeInsets.all(r.scale(AppSpacing.sm)),
               child: Center(
                 child: Text(
                   content ?? '',
-                  style: AppTextStyles.gridText,
-                  maxLines: 4,
+                  style: AppTextStyles.gridText.copyWith(
+                    fontSize: r.sp(AppTextStyles.gridText.fontSize ?? 12),
+                  ),
+                  maxLines: r.isCompact ? 3 : 4,
                   overflow: TextOverflow.ellipsis,
                   textAlign: TextAlign.center,
                 ),
@@ -94,16 +98,17 @@ class AppPostGridTile extends StatelessWidget {
           // Like count overlay (bottom-left)
           if (hasImage && likeCount > 0)
             Positioned(
-              bottom: 4,
-              left: 4,
+              bottom: r.scale(4),
+              left: r.scale(4),
               child: Row(
                 children: [
-                  const Icon(Icons.favorite,
-                      color: AppColors.white, size: 12),
-                  const SizedBox(width: 2),
+                  Icon(Icons.favorite,
+                      color: AppColors.white, size: r.scale(12)),
+                  SizedBox(width: r.scale(2)),
                   Text(
                     _compact(likeCount),
                     style: AppTextStyles.gridOverlay.copyWith(
+                      fontSize: r.sp(AppTextStyles.gridOverlay.fontSize ?? 11),
                       shadows: [
                         Shadow(
                             blurRadius: 4,
@@ -118,18 +123,18 @@ class AppPostGridTile extends StatelessWidget {
 
           // Multi-image indicator
           if (mediaUrls.length > 1)
-            const Positioned(
-              top: 6,
-              right: 6,
-              child:
-                  Icon(Icons.collections, color: AppColors.white, size: 14),
+            Positioned(
+              top: r.scale(6),
+              right: r.scale(6),
+              child: Icon(Icons.collections,
+                  color: AppColors.white, size: r.scale(14)),
             ),
 
           // University badge for between-scope posts
           if (isBetweenScope && universityName != null)
             Positioned(
-              top: 4,
-              left: 4,
+              top: r.scale(4),
+              left: r.scale(4),
               child: AppUniversityBadge(
                 name: universityName!.length > 8
                     ? '${universityName!.substring(0, 8)}...'

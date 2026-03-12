@@ -3,8 +3,7 @@ WORKDIR /app
 COPY pkg/ ./pkg/
 COPY services/auth/ ./services/auth/
 WORKDIR /app/services/auth
-RUN go mod download
-RUN CGO_ENABLED=0 GOOS=linux go build -o /auth-service ./cmd/main.go
+RUN CGO_ENABLED=0 GOOS=linux go build -mod=vendor -o /auth-service ./cmd/main.go
 
 FROM alpine:3.20
 RUN apk --no-cache add ca-certificates tzdata

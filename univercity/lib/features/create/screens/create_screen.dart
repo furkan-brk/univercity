@@ -18,6 +18,7 @@ import 'package:unipp/routes/app_routes.dart';
 import 'package:unipp/shared/widgets/app_content_type_card.dart';
 import 'package:unipp/shared/widgets/app_gradient_action_card.dart';
 import 'package:unipp/shared/widgets/app_snackbar.dart';
+import 'package:unipp/core/theme/app_responsive.dart';
 
 class Create extends StatelessWidget {
   const Create({super.key});
@@ -27,8 +28,10 @@ class Create extends StatelessWidget {
     return Scaffold(
       backgroundColor: AppColors.white,
       body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+        child: Builder(builder: (context) {
+          final r = AppResponsive.of(context);
+          return SingleChildScrollView(
+          padding: EdgeInsets.symmetric(horizontal: r.screenPadding, vertical: r.scale(24)),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -92,7 +95,8 @@ class Create extends StatelessWidget {
               ),
             ],
           ),
-        ),
+        );
+        }),
       ),
     );
   }
@@ -223,16 +227,19 @@ class _PhotoComposerState extends State<_PhotoComposer> {
       ),
       body: Obx(() {
         final image = _fileCtrl.pickedImage.value;
-        return SingleChildScrollView(
-          padding: const EdgeInsets.all(16),
+        return Builder(builder: (context) {
+          final r = AppResponsive.of(context);
+          final previewSize = r.wp(52).clamp(160.0, 240.0); // ~52% of width, clamped
+          return SingleChildScrollView(
+          padding: EdgeInsets.all(r.screenPadding),
           child: Column(
             children: [
-              // Image preview (200x200)
+              // Image preview
               GestureDetector(
                 onTap: () => _fileCtrl.pickImage(widget.source),
                 child: Container(
-                  width: 200,
-                  height: 200,
+                  width: previewSize,
+                  height: previewSize,
                   decoration: BoxDecoration(
                     color: AppColors.avatarFallbackBg,
                     borderRadius: BorderRadius.circular(AppRadius.xl),
@@ -242,8 +249,8 @@ class _PhotoComposerState extends State<_PhotoComposer> {
                           borderRadius: BorderRadius.circular(AppRadius.xl),
                           child: Image.file(
                             File(image.path),
-                            width: 200,
-                            height: 200,
+                            width: previewSize,
+                            height: previewSize,
                             fit: BoxFit.cover,
                           ),
                         )
@@ -352,6 +359,7 @@ class _PhotoComposerState extends State<_PhotoComposer> {
             ],
           ),
         );
+        });
       }),
     );
   }

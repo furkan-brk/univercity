@@ -1,8 +1,10 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:unipp/core/theme/app_colors.dart';
 
 /// Unified avatar widget with consistent fallback behavior.
 ///
+/// Uses [CachedNetworkImage] for proper image caching and error handling.
 /// Displays network image when [url] is available, otherwise shows
 /// the first letter of [displayName] on a consistent background.
 class AppAvatar extends StatelessWidget {
@@ -22,20 +24,47 @@ class AppAvatar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bg = bgColor ?? AppColors.avatarFallbackBg;
-    return CircleAvatar(
-      radius: radius,
-      backgroundColor: bg,
-      backgroundImage: url != null ? NetworkImage(url!) : null,
-      child: url == null
-          ? Text(
-              displayName.isNotEmpty ? displayName[0].toUpperCase() : '?',
-              style: TextStyle(
-                color: Colors.white,
-                fontWeight: FontWeight.bold,
-                fontSize: radius * 0.7,
-              ),
-            )
-          : null,
+    final fallbackChild = Text(
+      displayName.isNotEmpty ? displayName[0].toUpperCase() : '?',
+      style: TextStyle(
+        color: Colors.white,
+        fontWeight: FontWeight.bold,
+        fontSize: radius * 0.7,
+      ),
+    );
+
+    if (url == null || url!.isEmpty) {
+      return CircleAvatar(
+        radius: radius,
+        backgroundColor: bg,
+        child: fallbackChild,
+      );
+    }
+
+    return CachedNetworkImage(
+      imageUrl: url!,
+      imageBuilder: (_, imageProvider) => CircleAvatar(
+        radius: radius,
+        backgroundColor: bg,
+        backgroundImage: imageProvider,
+      ),
+      placeholder: (_, __) => CircleAvatar(
+        radius: radius,
+        backgroundColor: bg,
+        child: SizedBox(
+          width: radius,
+          height: radius,
+          child: const CircularProgressIndicator(
+            strokeWidth: 2,
+            color: AppColors.iconLight,
+          ),
+        ),
+      ),
+      errorWidget: (_, __, ___) => CircleAvatar(
+        radius: radius,
+        backgroundColor: bg,
+        child: fallbackChild,
+      ),
     );
   }
 }

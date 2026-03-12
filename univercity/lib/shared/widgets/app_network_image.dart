@@ -1,11 +1,14 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:unipp/core/theme/app_colors.dart';
+import 'package:unipp/core/theme/app_responsive.dart';
 
 /// Standardized network image with consistent placeholder and error states.
 ///
 /// Wraps [CachedNetworkImage] so that every image in the app shows the same
 /// loading shimmer, error icon, and null-URL fallback.
+///
+/// Responsive — error icon size scales via [AppResponsive].
 ///
 /// ```dart
 /// AppNetworkImage(
@@ -41,6 +44,8 @@ class AppNetworkImage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final r = AppResponsive.of(context);
+
     final child = imageUrl != null
         ? CachedNetworkImage(
             imageUrl: imageUrl!,
@@ -48,9 +53,9 @@ class AppNetworkImage extends StatelessWidget {
             width: width,
             height: height,
             placeholder: (_, __) => _placeholder(),
-            errorWidget: (_, __, ___) => _errorFallback(),
+            errorWidget: (_, __, ___) => _errorFallback(r),
           )
-        : _errorFallback();
+        : _errorFallback(r);
 
     if (borderRadius != null) {
       return ClipRRect(borderRadius: borderRadius!, child: child);
@@ -66,16 +71,16 @@ class AppNetworkImage extends StatelessWidget {
     );
   }
 
-  Widget _errorFallback() {
+  Widget _errorFallback(AppResponsive r) {
     return Container(
       width: width,
       height: height,
       color: AppColors.inputFill,
-      child: const Center(
+      child: Center(
         child: Icon(
           Icons.broken_image_outlined,
           color: AppColors.iconLight,
-          size: 24,
+          size: r.scale(24),
         ),
       ),
     );

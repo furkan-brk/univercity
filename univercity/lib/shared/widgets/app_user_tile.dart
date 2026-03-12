@@ -1,25 +1,24 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:unipp/core/theme/app_colors.dart';
+import 'package:unipp/core/theme/app_responsive.dart';
+import 'package:unipp/core/theme/app_spacing.dart';
 import 'package:unipp/core/theme/app_text_styles.dart';
 import 'package:unipp/routes/app_routes.dart';
 import 'package:unipp/shared/widgets/app_avatar.dart';
-import 'package:unipp/shared/widgets/app_follow_button.dart';
-import 'package:unipp/shared/widgets/app_university_badge.dart';
 
 /// Unified user list tile used across activity suggestions, explore user results,
 /// profile follower/following lists, and anywhere a user row is displayed.
 ///
-/// Combines [AppAvatar], [AppUniversityBadge], and [AppFollowButton] into a
-/// single reusable widget with consistent styling.
+/// Responsive — avatar radius, icon sizes, and font sizes scale via
+/// [AppResponsive]. Works harmoniously with [AppAvatar] and [AppFollowButton].
 ///
 /// ```dart
 /// AppUserTile(
-///   displayName: 'Ahmet Yılmaz',
+///   displayName: 'Ahmet Yilmaz',
 ///   username: 'ahmet_yilmaz',
-///   universityName: 'İstanbul Üniversitesi',
+///   universityName: 'Istanbul Universitesi',
 ///   avatarUrl: 'https://...',
-///   onTap: () => Get.toNamed(AppRoutes.userProfile, arguments: 'ahmet_yilmaz'),
 ///   trailing: AppFollowButton(isFollowing: false, onTap: () {}),
 /// )
 /// ```
@@ -39,9 +38,6 @@ class AppUserTile extends StatelessWidget {
   /// Optional subtitle text displayed below display name (instead of university badge).
   final String? subtitle;
 
-  /// Avatar radius. Defaults to 24.
-  final double avatarRadius;
-
   /// Custom trailing widget (e.g. [AppFollowButton], time text, etc.).
   final Widget? trailing;
 
@@ -58,7 +54,6 @@ class AppUserTile extends StatelessWidget {
     this.universityName,
     this.avatarUrl,
     this.subtitle,
-    this.avatarRadius = 24,
     this.trailing,
     this.onTap,
     this.showUniversityBadge = true,
@@ -66,6 +61,9 @@ class AppUserTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final r = AppResponsive.of(context);
+    final avatarRadius = r.scale(24);
+
     return ListTile(
       onTap: onTap ??
           (username != null
@@ -79,21 +77,25 @@ class AppUserTile extends StatelessWidget {
       ),
       title: Text(
         displayName,
-        style: AppTextStyles.username,
+        style: AppTextStyles.username.copyWith(
+          fontSize: r.sp(AppTextStyles.username.fontSize ?? 14),
+        ),
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
       ),
-      subtitle: _buildSubtitle(),
+      subtitle: _buildSubtitle(r),
       trailing: trailing,
     );
   }
 
-  Widget? _buildSubtitle() {
+  Widget? _buildSubtitle(AppResponsive r) {
     // Custom subtitle takes priority
     if (subtitle != null) {
       return Text(
         subtitle!,
-        style: AppTextStyles.meta,
+        style: AppTextStyles.meta.copyWith(
+          fontSize: r.sp(AppTextStyles.meta.fontSize ?? 12),
+        ),
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
       );
@@ -104,12 +106,14 @@ class AppUserTile extends StatelessWidget {
       return Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(Icons.school, size: 12, color: AppColors.universityBlue),
-          const SizedBox(width: 4),
+          Icon(Icons.school, size: r.scale(12), color: AppColors.universityBlue),
+          SizedBox(width: r.scale(AppSpacing.xs)),
           Flexible(
             child: Text(
               universityName!,
-              style: AppTextStyles.universityLabel,
+              style: AppTextStyles.universityLabel.copyWith(
+                fontSize: r.sp(AppTextStyles.universityLabel.fontSize ?? 11),
+              ),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),

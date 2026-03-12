@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:unipp/core/theme/app_colors.dart';
 import 'package:unipp/core/theme/app_radius.dart';
+import 'package:unipp/core/theme/app_responsive.dart';
 import 'package:unipp/core/theme/app_text_styles.dart';
 
 /// Size variants for [AppUniversityBadge].
@@ -12,8 +13,7 @@ enum AppUniversityBadgeSize { compact, normal, large }
 
 /// Unified university badge shown on post cards, grid tiles, and user lists.
 ///
-/// Replaces `_UniBadge` (post_card), explore `_UserTile` trailing,
-/// and explore `_GridTile` overlay badge with a single parametric widget.
+/// Responsive — padding, icon sizes, and font sizes scale via [AppResponsive].
 class AppUniversityBadge extends StatelessWidget {
   /// University display name.
   final String name;
@@ -29,10 +29,12 @@ class AppUniversityBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final r = AppResponsive.of(context);
+
     return Container(
       padding: EdgeInsets.symmetric(
-        horizontal: _horizontalPadding,
-        vertical: _verticalPadding,
+        horizontal: r.scale(_horizontalPadding),
+        vertical: r.scale(_verticalPadding),
       ),
       decoration: BoxDecoration(
         color: _backgroundColor,
@@ -44,15 +46,17 @@ class AppUniversityBadge extends StatelessWidget {
           if (_showIcon) ...[
             Icon(
               Icons.school,
-              size: _iconSize,
+              size: r.scale(_iconSize),
               color: _foregroundColor,
             ),
-            SizedBox(width: _iconGap),
+            SizedBox(width: r.scale(_iconGap)),
           ],
           Flexible(
             child: Text(
               name,
-              style: _textStyle,
+              style: _textStyle.copyWith(
+                fontSize: r.sp(_textStyle.fontSize ?? 11),
+              ),
               overflow: TextOverflow.ellipsis,
               maxLines: 1,
             ),

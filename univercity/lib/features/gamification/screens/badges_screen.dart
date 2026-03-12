@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:shimmer/shimmer.dart';
 import 'package:unipp/core/theme/app_colors.dart';
 import 'package:unipp/core/theme/app_radius.dart';
+import 'package:unipp/core/theme/app_responsive.dart';
 import 'package:unipp/core/theme/app_text_styles.dart';
 import 'package:unipp/features/gamification/controllers/gamification_controller.dart';
 import 'package:unipp/features/gamification/models/gamification_model.dart';
@@ -56,13 +57,15 @@ class _BadgesScreenState extends State<BadgesScreen> {
 
         return RefreshIndicator(
           onRefresh: _controller.fetchBadges,
-          child: GridView.builder(
-            padding: const EdgeInsets.all(16),
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 3,
+          child: LayoutBuilder(builder: (context, _) {
+            final r = AppResponsive.of(context);
+            return GridView.builder(
+            padding: EdgeInsets.all(r.screenPadding),
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: r.gridColumns(minExtent: 110),
               childAspectRatio: 0.8,
-              crossAxisSpacing: 12,
-              mainAxisSpacing: 12,
+              crossAxisSpacing: r.scale(12),
+              mainAxisSpacing: r.scale(12),
             ),
             itemCount: _controller.badges.length,
             itemBuilder: (context, index) {
@@ -72,7 +75,8 @@ class _BadgesScreenState extends State<BadgesScreen> {
                 onTap: () => _showBadgeDetail(context, badge),
               );
             },
-          ),
+          );
+          }),
         );
       }),
     );
@@ -216,14 +220,16 @@ class _BadgesScreenState extends State<BadgesScreen> {
     return Shimmer.fromColors(
       baseColor: AppColors.shimmerBase,
       highlightColor: AppColors.shimmerHighlight,
-      child: GridView.builder(
+      child: LayoutBuilder(builder: (context, _) {
+        final r = AppResponsive.of(context);
+        return GridView.builder(
         physics: const NeverScrollableScrollPhysics(),
-        padding: const EdgeInsets.all(16),
-        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: 3,
+        padding: EdgeInsets.all(r.screenPadding),
+        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: r.gridColumns(minExtent: 110),
           childAspectRatio: 0.8,
-          crossAxisSpacing: 12,
-          mainAxisSpacing: 12,
+          crossAxisSpacing: r.scale(12),
+          mainAxisSpacing: r.scale(12),
         ),
         itemCount: 9,
         itemBuilder: (context, index) => Container(
@@ -232,7 +238,8 @@ class _BadgesScreenState extends State<BadgesScreen> {
             borderRadius: BorderRadius.circular(AppRadius.searchBar),
           ),
         ),
-      ),
+      );
+      }),
     );
   }
 

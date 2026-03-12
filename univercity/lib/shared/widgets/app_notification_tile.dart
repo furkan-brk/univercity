@@ -1,14 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:timeago/timeago.dart' as timeago;
 import 'package:unipp/core/theme/app_colors.dart';
+import 'package:unipp/core/theme/app_responsive.dart';
+import 'package:unipp/core/theme/app_spacing.dart';
 import 'package:unipp/core/theme/app_text_styles.dart';
 import 'package:unipp/features/activity/models/notification_model.dart';
 import 'package:unipp/shared/widgets/app_avatar.dart';
 
 /// Unified notification tile for the activity screen.
 ///
-/// Displays notification actor, message, timestamp, and trailing widget
-/// (follow-back button, unread dot, or thumbnail).
+/// Responsive — avatar radius, padding, icon sizes, and spacing scale
+/// via [AppResponsive]. Works harmoniously with [AppAvatar] and [AppFollowButton].
 ///
 /// ```dart
 /// AppNotificationTile(
@@ -40,10 +42,15 @@ class AppNotificationTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final r = AppResponsive.of(context);
+
     return InkWell(
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        padding: EdgeInsets.symmetric(
+          horizontal: r.screenPadding,
+          vertical: r.scale(AppSpacing.md),
+        ),
         decoration: BoxDecoration(
           color: notification.isRead
               ? AppColors.cardBg
@@ -55,42 +62,47 @@ class AppNotificationTile extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Avatar
+            // Avatar — radius scales with screen
             AppAvatar(
               url: notification.actorAvatar,
               displayName: notification.actorName,
-              radius: 24,
+              radius: r.scale(24),
               bgColor: _avatarColor(notification.type),
             ),
-            const SizedBox(width: 12),
+            SizedBox(width: r.scale(AppSpacing.md)),
             // Content
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _buildMessage(),
-                  const SizedBox(height: 4),
+                  _buildMessage(r),
+                  const SizedBox(height: AppSpacing.xs),
                   Text(
                     timeago.format(notification.createdAt, locale: locale),
                     style: AppTextStyles.timestamp.copyWith(
                       color: AppColors.hintText,
+                      fontSize: r.sp(AppTextStyles.timestamp.fontSize ?? 11),
                     ),
                   ),
                 ],
               ),
             ),
-            const SizedBox(width: 8),
+            SizedBox(width: r.scale(AppSpacing.sm)),
             // Trailing
-            trailing ?? _buildDefaultTrailing(),
+            trailing ?? _buildDefaultTrailing(r),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildMessage() {
-    const actorStyle = AppTextStyles.notifActor;
-    final bodyStyle = AppTextStyles.notifBody;
+  Widget _buildMessage(AppResponsive r) {
+    final actorStyle = AppTextStyles.notifActor.copyWith(
+      fontSize: r.sp(AppTextStyles.notifActor.fontSize ?? 13),
+    );
+    final bodyStyle = AppTextStyles.notifBody.copyWith(
+      fontSize: r.sp(AppTextStyles.notifBody.fontSize ?? 13),
+    );
 
     String icon;
     String message;
@@ -129,7 +141,7 @@ class AppNotificationTile extends StatelessWidget {
       overflow: TextOverflow.ellipsis,
       text: TextSpan(
         children: [
-          TextSpan(text: '$icon ', style: const TextStyle(fontSize: 14)),
+          TextSpan(text: '$icon ', style: TextStyle(fontSize: r.sp(14))),
           TextSpan(text: notification.actorName, style: actorStyle),
           TextSpan(text: message, style: bodyStyle),
         ],
@@ -137,12 +149,12 @@ class AppNotificationTile extends StatelessWidget {
     );
   }
 
-  Widget _buildDefaultTrailing() {
+  Widget _buildDefaultTrailing(AppResponsive r) {
     if (!notification.isRead) {
       return Container(
-        width: 8,
-        height: 8,
-        margin: const EdgeInsets.only(top: 6),
+        width: r.scale(8),
+        height: r.scale(8),
+        margin: EdgeInsets.only(top: r.scale(6)),
         decoration: const BoxDecoration(
           color: AppColors.followBlue,
           shape: BoxShape.circle,

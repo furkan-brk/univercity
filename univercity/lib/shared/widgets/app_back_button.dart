@@ -1,9 +1,11 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:unipp/core/theme/app_responsive.dart';
 
 /// Unified back button widget for consistent navigation across all screens.
-/// Uses CupertinoIcons.back (iOS-style chevron) as the standard icon.
+///
+/// Responsive — icon size scales via [AppResponsive].
 class AppBackButton extends StatelessWidget {
   final VoidCallback? onPressed;
 
@@ -11,8 +13,10 @@ class AppBackButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final r = AppResponsive.of(context);
+
     return IconButton(
-      icon: const Icon(CupertinoIcons.back, size: 20),
+      icon: Icon(CupertinoIcons.back, size: r.scale(20)),
       onPressed: onPressed ?? () => Get.back(),
     );
   }

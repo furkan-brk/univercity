@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:unipp/core/theme/app_colors.dart';
 import 'package:unipp/core/theme/app_radius.dart';
+import 'package:unipp/core/theme/app_responsive.dart';
+import 'package:unipp/core/theme/app_spacing.dart';
 import 'package:unipp/core/theme/app_text_styles.dart';
 
 /// Standard content type card for the create screen.
 ///
-/// Shows an icon, title, subtitle, and chevron trailing. Supports
-/// active/inactive states with different visual treatments.
+/// Responsive — icon sizes, font sizes, and margins scale via [AppResponsive].
 ///
 /// ```dart
 /// AppContentTypeCard(
@@ -39,9 +40,11 @@ class AppContentTypeCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final r = AppResponsive.of(context);
     final isActive = onTap != null;
+
     return Container(
-      margin: const EdgeInsets.only(bottom: 12),
+      margin: EdgeInsets.only(bottom: r.scale(AppSpacing.md)),
       decoration: BoxDecoration(
         border: Border.all(
             color:
@@ -53,18 +56,20 @@ class AppContentTypeCard extends StatelessWidget {
       ),
       child: ListTile(
         leading: Icon(icon,
-            color: isActive ? AppColors.followBlue : AppColors.hintText),
+            color: isActive ? AppColors.followBlue : AppColors.hintText,
+            size: r.scale(24)),
         title: Text(type,
             style: AppTextStyles.h5.copyWith(
-                fontSize: 15,
+                fontSize: r.sp(15),
                 color: isActive ? AppColors.darkText : AppColors.hintText)),
         subtitle: Text(subtitle,
             style: AppTextStyles.caption.copyWith(
+                fontSize: r.sp(AppTextStyles.caption.fontSize ?? 12),
                 color: isActive
                     ? AppColors.iconDefault
                     : AppColors.hintText)),
         trailing: Icon(Icons.arrow_forward_ios,
-            size: 14,
+            size: r.scale(14),
             color: isActive
                 ? AppColors.followBlue.withValues(alpha: 0.5)
                 : AppColors.iconLight),
