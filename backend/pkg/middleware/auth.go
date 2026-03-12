@@ -1,12 +1,12 @@
 package middleware
 
 import (
-	"os"
 	"strconv"
 	"strings"
 
 	"github.com/gofiber/fiber/v2"
 	"github.com/golang-jwt/jwt/v5"
+	jwtpkg "github.com/univercity/pkg/jwt"
 )
 
 // Claims is the shared JWT claims struct used across all services.
@@ -16,14 +16,6 @@ type Claims struct {
 	Role         string `json:"role"`
 	Username     string `json:"username"`
 	jwt.RegisteredClaims
-}
-
-func JWTSecret() []byte {
-	s := os.Getenv("JWT_SECRET")
-	if s == "" {
-		s = "changeme-in-production"
-	}
-	return []byte(s)
 }
 
 // AuthMiddleware validates Bearer JWT and stores user claims in context locals.
@@ -38,7 +30,7 @@ func AuthMiddleware(c *fiber.Ctx) error {
 		if _, ok := t.Method.(*jwt.SigningMethodHMAC); !ok {
 			return nil, fiber.ErrUnauthorized
 		}
-		return JWTSecret(), nil
+		return jwtpkg.Secret(), nil
 	})
 	if err != nil || !token.Valid {
 		return c.Status(401).JSON(fiber.Map{"error": "invalid token"})
@@ -57,7 +49,7 @@ func OptionalAuth(c *fiber.Ctx) error {
 	auth := c.Get("Authorization")
 	if tokenStr, ok := strings.CutPrefix(auth, "Bearer "); ok {
 		token, err := jwt.ParseWithClaims(tokenStr, &Claims{}, func(t *jwt.Token) (any, error) {
-			return JWTSecret(), nil
+			return jwtpkg.Secret(), nil
 		})
 		if err == nil && token.Valid {
 			claims := token.Claims.(*Claims)

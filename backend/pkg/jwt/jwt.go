@@ -19,10 +19,10 @@ type Claims struct {
 var ErrInvalidToken = errors.New("invalid token")
 var ErrExpiredToken = errors.New("token expired")
 
-func secret() []byte {
+func Secret() []byte {
 	s := os.Getenv("JWT_SECRET")
 	if s == "" {
-		s = "changeme-in-production"
+		s = "change-this-in-production"
 	}
 	return []byte(s)
 }
@@ -39,7 +39,7 @@ func Generate(userID, universityID, role, username string) (string, string, erro
 			IssuedAt:  jwt.NewNumericDate(time.Now()),
 		},
 	})
-	accessStr, err := access.SignedString(secret())
+	accessStr, err := access.SignedString(Secret())
 	if err != nil {
 		return "", "", err
 	}
@@ -50,7 +50,7 @@ func Generate(userID, universityID, role, username string) (string, string, erro
 		ExpiresAt: jwt.NewNumericDate(time.Now().Add(30 * 24 * time.Hour)),
 		IssuedAt:  jwt.NewNumericDate(time.Now()),
 	})
-	refreshStr, err := refresh.SignedString(secret())
+	refreshStr, err := refresh.SignedString(Secret())
 	if err != nil {
 		return "", "", err
 	}
@@ -63,7 +63,7 @@ func Validate(tokenStr string) (*Claims, error) {
 		if _, ok := t.Method.(*jwt.SigningMethodHMAC); !ok {
 			return nil, ErrInvalidToken
 		}
-		return secret(), nil
+		return Secret(), nil
 	})
 	if err != nil {
 		if errors.Is(err, jwt.ErrTokenExpired) {

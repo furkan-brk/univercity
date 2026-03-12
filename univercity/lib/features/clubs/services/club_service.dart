@@ -28,7 +28,7 @@ class ClubService {
     }
   }
 
-  Future<Club?> createClub({
+  Future<Club> createClub({
     required String name,
     required String description,
   }) async {
@@ -38,8 +38,11 @@ class ClubService {
         'description': description,
       });
       return Club.fromJson(response.data as Map<String, dynamic>);
-    } on DioException catch (_) {
-      return null;
+    } on DioException catch (e) {
+      final msg = e.response?.data is Map
+          ? (e.response!.data as Map)['error']?.toString() ?? 'Kulüp oluşturulamadı'
+          : 'Kulüp oluşturulamadı';
+      throw Exception(msg);
     }
   }
 
@@ -54,7 +57,7 @@ class ClubService {
 
   Future<bool> leaveClub(String id) async {
     try {
-      await _api.delete('/club/clubs/$id/leave');
+      await _api.delete('/club/clubs/$id/join');
       return true;
     } on DioException catch (_) {
       return false;

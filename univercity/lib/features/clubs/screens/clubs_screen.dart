@@ -18,9 +18,12 @@ class ClubsScreen extends StatelessWidget {
     final controller = Get.find<ClubController>();
 
     return Scaffold(
-      backgroundColor: AppColors.cardBg,
+      backgroundColor: AppColors.scaffoldBg,
       appBar: AppBar(
-        title: const Text('Kulupler'),
+        backgroundColor: AppColors.white,
+        foregroundColor: AppColors.darkText,
+        elevation: 0,
+        title: Text('Kulüpler', style: AppTextStyles.screenTitle),
         actions: [
           IconButton(
             icon: const Icon(Icons.add),

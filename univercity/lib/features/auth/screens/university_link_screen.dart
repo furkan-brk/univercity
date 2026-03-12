@@ -152,12 +152,16 @@ class _UniversityLinkScreenState extends State<UniversityLinkScreen> {
                           Icon(Icons.school,
                               size: 16, color: AppColors.universityBlue),
                           const SizedBox(width: 6),
-                          Text(
-                            _detectedUniversity!,
-                            style: const TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w600,
-                              color: AppColors.universityBlue,
+                          Flexible(
+                            child: Text(
+                              _detectedUniversity!,
+                              style: const TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w600,
+                                color: AppColors.universityBlue,
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                             ),
                           ),
                         ],
@@ -208,6 +212,9 @@ class _UniversityLinkScreenState extends State<UniversityLinkScreen> {
                                 fontSize: 13,
                                 color: AppColors.subtitleText,
                               ),
+                              textAlign: TextAlign.center,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
                             ),
                           ),
                         ],

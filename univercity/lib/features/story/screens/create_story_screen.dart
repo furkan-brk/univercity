@@ -8,6 +8,7 @@ import 'package:unipp/core/theme/app_colors.dart';
 import 'package:unipp/core/theme/app_radius.dart';
 import 'package:unipp/core/theme/app_text_styles.dart';
 import 'package:unipp/features/gamification/widgets/point_toast_widget.dart';
+import 'package:unipp/shared/widgets/app_snackbar.dart';
 import 'package:unipp/features/story/controllers/story_controller.dart';
 
 /// Full-screen story creation with camera/gallery picker, text overlay,
@@ -69,8 +70,7 @@ class _CreateStoryScreenState extends State<CreateStoryScreen> {
 
   Future<void> _publish() async {
     if (_imageFile == null && _textCtrl.text.trim().isEmpty) {
-      Get.snackbar('Uyari', 'Bir gorsel sec veya metin yaz',
-          snackPosition: SnackPosition.BOTTOM);
+      AppSnackbar.warning('Uyarı', message: 'Bir görsel seç veya metin yaz');
       return;
     }
 
@@ -105,16 +105,10 @@ class _CreateStoryScreenState extends State<CreateStoryScreen> {
         }
         Get.back();
       } else {
-        Get.snackbar('Hata', 'Dosya yuklenemedi',
-            backgroundColor: AppColors.errorLight,
-            colorText: AppColors.error,
-            snackPosition: SnackPosition.BOTTOM);
+        AppSnackbar.error('Hata', message: 'Dosya yüklenemedi');
       }
     } catch (e) {
-      Get.snackbar('Hata', 'Hikaye paylasilamadi: $e',
-          backgroundColor: AppColors.errorLight,
-          colorText: AppColors.error,
-          snackPosition: SnackPosition.BOTTOM);
+      AppSnackbar.error('Hata', message: 'Hikaye paylaşılamadı: $e');
     } finally {
       if (mounted) setState(() => _isUploading = false);
     }

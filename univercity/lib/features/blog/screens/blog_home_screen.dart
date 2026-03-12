@@ -41,17 +41,17 @@ class _BlogHomeState extends State<BlogHome> {
     return Scaffold(
       backgroundColor: AppColors.scaffoldBg,
       appBar: AppBar(
+        backgroundColor: AppColors.white,
+        foregroundColor: AppColors.darkText,
         elevation: 0,
-        backgroundColor: AppColors.cardBg,
-        surfaceTintColor: AppColors.cardBg,
-        iconTheme: const IconThemeData(color: AppColors.black),
+        surfaceTintColor: AppColors.white,
         leading: IconButton(
           onPressed: Get.back,
           icon: const Icon(CupertinoIcons.back),
         ),
         title: Text(
           'Blog',
-          style: AppTextStyles.navTitle.copyWith(color: AppColors.darkText),
+          style: AppTextStyles.screenTitle,
         ),
         actions: [
           IconButton(

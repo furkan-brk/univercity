@@ -7,6 +7,7 @@ import 'package:unipp/core/theme/app_radius.dart';
 import 'package:unipp/core/theme/app_text_styles.dart';
 import 'package:unipp/features/events/controllers/event_controller.dart';
 import 'package:unipp/features/events/widgets/location_picker_screen.dart';
+import 'package:unipp/shared/widgets/app_snackbar.dart';
 
 class CreateEventScreen extends StatefulWidget {
   const CreateEventScreen({super.key});
@@ -22,9 +23,7 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
   final _locationCtrl = TextEditingController();
   final _maxAttendeesCtrl = TextEditingController();
 
-  DateTime _startDate = DateTime.now().add(const Duration(days: 1));
-  DateTime _endDate = DateTime.now().add(const Duration(days: 1, hours: 2));
-  String _scope = 'in_university';
+  DateTime _eventDate = DateTime.now().add(const Duration(days: 1));
   LatLng? _pickedLatLng;
   bool _isSubmitting = false;
 
@@ -51,10 +50,10 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
     }
   }
 
-  Future<void> _pickStartDate() async {
+  Future<void> _pickEventDate() async {
     final date = await showDatePicker(
       context: context,
-      initialDate: _startDate,
+      initialDate: _eventDate,
       firstDate: DateTime.now(),
       lastDate: DateTime.now().add(const Duration(days: 365)),
     );
@@ -62,31 +61,11 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
     if (!mounted) return;
     final time = await showTimePicker(
       context: context,
-      initialTime: TimeOfDay.fromDateTime(_startDate),
+      initialTime: TimeOfDay.fromDateTime(_eventDate),
     );
     if (time == null) return;
     setState(() {
-      _startDate = DateTime(
-          date.year, date.month, date.day, time.hour, time.minute);
-    });
-  }
-
-  Future<void> _pickEndDate() async {
-    final date = await showDatePicker(
-      context: context,
-      initialDate: _endDate,
-      firstDate: _startDate,
-      lastDate: DateTime.now().add(const Duration(days: 365)),
-    );
-    if (date == null) return;
-    if (!mounted) return;
-    final time = await showTimePicker(
-      context: context,
-      initialTime: TimeOfDay.fromDateTime(_endDate),
-    );
-    if (time == null) return;
-    setState(() {
-      _endDate = DateTime(
+      _eventDate = DateTime(
           date.year, date.month, date.day, time.hour, time.minute);
     });
   }
@@ -98,31 +77,19 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
       final ctrl = Get.find<EventController>();
       await ctrl.createEvent(
         title: _titleCtrl.text.trim(),
-        description: _descCtrl.text.trim(),
+        eventDate: _eventDate,
+        description: _descCtrl.text.trim().isEmpty
+            ? null
+            : _descCtrl.text.trim(),
         location: _locationCtrl.text.trim().isEmpty
             ? null
             : _locationCtrl.text.trim(),
-        startDate: _startDate,
-        endDate: _endDate,
         maxAttendees: int.tryParse(_maxAttendeesCtrl.text.trim()),
-        scope: _scope,
       );
       Get.back();
-      Get.snackbar(
-        'Başarılı',
-        'Etkinlik oluşturuldu',
-        snackPosition: SnackPosition.BOTTOM,
-        backgroundColor: AppColors.success,
-        colorText: AppColors.white,
-      );
+      AppSnackbar.success('Başarılı', message: 'Etkinlik oluşturuldu');
     } catch (e) {
-      Get.snackbar(
-        'Hata',
-        'Etkinlik oluşturulamadı',
-        snackPosition: SnackPosition.BOTTOM,
-        backgroundColor: AppColors.error,
-        colorText: AppColors.white,
-      );
+      AppSnackbar.error('Hata', message: 'Etkinlik oluşturulamadı');
     } finally {
       if (mounted) setState(() => _isSubmitting = false);
     }
@@ -174,24 +141,10 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
             // Date & Time
             const _SectionLabel('Tarih ve Saat'),
             const SizedBox(height: 8),
-            Row(
-              children: [
-                Expanded(
-                  child: _DatePickerTile(
-                    label: 'Başlangıç',
-                    value: _formatDateTime(_startDate),
-                    onTap: _pickStartDate,
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: _DatePickerTile(
-                    label: 'Bitiş',
-                    value: _formatDateTime(_endDate),
-                    onTap: _pickEndDate,
-                  ),
-                ),
-              ],
+            _DatePickerTile(
+              label: 'Etkinlik Tarihi',
+              value: _formatDateTime(_eventDate),
+              onTap: _pickEventDate,
             ),
             const SizedBox(height: 20),
 
@@ -247,31 +200,7 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
             ),
             const SizedBox(height: 20),
 
-            // Scope
-            const _SectionLabel('Kapsam'),
-            const SizedBox(height: 8),
-            Row(
-              children: [
-                Expanded(
-                  child: _ScopeOption(
-                    label: 'Üniversite İçi',
-                    icon: Icons.school_outlined,
-                    isSelected: _scope == 'in_university',
-                    onTap: () => setState(() => _scope = 'in_university'),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: _ScopeOption(
-                    label: 'Üniversiteler Arası',
-                    icon: Icons.public_outlined,
-                    isSelected: _scope == 'between',
-                    onTap: () => setState(() => _scope = 'between'),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 32),
+            const SizedBox(height: 12),
 
             // Submit
             SizedBox(
@@ -279,8 +208,9 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
               height: 52,
               child: ElevatedButton(
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.followBlue,
+                  backgroundColor: AppColors.primary,
                   foregroundColor: AppColors.white,
+                  elevation: 0,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(AppRadius.searchBar),
                   ),
@@ -329,7 +259,11 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(AppRadius.input),
-        borderSide: const BorderSide(color: AppColors.followBlue),
+        borderSide: const BorderSide(color: AppColors.primary),
+      ),
+      errorBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(AppRadius.input),
+        borderSide: const BorderSide(color: AppColors.error),
       ),
       contentPadding:
           const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
@@ -406,50 +340,3 @@ class _DatePickerTile extends StatelessWidget {
   }
 }
 
-class _ScopeOption extends StatelessWidget {
-  final String label;
-  final IconData icon;
-  final bool isSelected;
-  final VoidCallback onTap;
-
-  const _ScopeOption({
-    required this.label,
-    required this.icon,
-    required this.isSelected,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
-        decoration: BoxDecoration(
-          color: isSelected ? AppColors.universityBlueBg.withValues(alpha: 0.4) : AppColors.sectionBg,
-          border: Border.all(
-            color: isSelected ? AppColors.followBlue : AppColors.cardBorder,
-            width: isSelected ? 2 : 1,
-          ),
-          borderRadius: BorderRadius.circular(AppRadius.input),
-        ),
-        child: Column(
-          children: [
-            Icon(icon,
-                color: isSelected ? AppColors.followBlue : AppColors.hintText),
-            const SizedBox(height: 6),
-            Text(
-              label,
-              textAlign: TextAlign.center,
-              style: AppTextStyles.caption.copyWith(
-                fontWeight: FontWeight.w600,
-                color: isSelected ? AppColors.followBlue : AppColors.iconDefault,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}

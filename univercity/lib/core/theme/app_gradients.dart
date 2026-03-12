@@ -33,6 +33,14 @@ abstract class AppGradients {
     end: Alignment.topLeft,
   );
 
+  // ── Leaderboard podium ─────────────────────────────────────────────────
+  /// Dark gradient for the top-3 podium section on the leaderboard.
+  static const darkPodium = LinearGradient(
+    colors: [Color(0xFF111111), Color(0xFF1E1E1E), Color(0xFF2A2A2A)],
+    begin: Alignment.topCenter,
+    end: Alignment.bottomCenter,
+  );
+
   // ── Post card overlays ──────────────────────────────────────────────────
   /// Bottom-to-top overlay for post cards (transparent → dark).
   static final postOverlay = LinearGradient(

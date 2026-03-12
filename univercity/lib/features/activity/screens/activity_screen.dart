@@ -8,9 +8,13 @@ import 'package:unipp/features/activity/controllers/activity_controller.dart';
 import 'package:unipp/features/activity/models/notification_model.dart';
 import 'package:unipp/features/gamification/controllers/gamification_controller.dart';
 import 'package:unipp/routes/app_routes.dart';
-import 'package:unipp/shared/widgets/app_avatar.dart';
 import 'package:unipp/shared/widgets/app_chip.dart';
 import 'package:unipp/shared/widgets/app_empty_state.dart';
+import 'package:unipp/shared/widgets/app_follow_button.dart';
+import 'package:unipp/shared/widgets/app_notification_tile.dart';
+import 'package:unipp/shared/widgets/app_section_header.dart';
+import 'package:unipp/shared/widgets/app_stat_card.dart';
+import 'package:unipp/shared/widgets/app_user_tile.dart';
 
 /// Nallagram-inspired Activity / Notifications screen.
 /// -- Gradient stat cards (New Followers pink, Unfollowed purple)
@@ -46,7 +50,7 @@ class Activity extends StatelessWidget {
                 ),
               ),
 
-              // -- Stat Cards -- 2x2 grid (Nallagram elevation:30 gradient) -----
+              // -- Stat Cards -- 2x2 grid (AppStatCard shared widget) -----------
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 4),
                 child: Column(
@@ -56,14 +60,14 @@ class Activity extends StatelessWidget {
                       children: [
                         Expanded(
                           child: ctrl != null
-                              ? Obx(() => _StatCard(
+                              ? Obx(() => AppStatCard(
                                     title: 'Yeni Takipci',
                                     subtitle: 'Son 7 gun',
                                     value: ctrl.newFollowers.toString(),
                                     gradient: AppGradients.instagram,
                                     shadowColor: AppColors.primary,
                                   ))
-                              : const _StatCard(
+                              : const AppStatCard(
                                   title: 'Yeni Takipci',
                                   subtitle: 'Son 7 gun',
                                   value: '--',
@@ -73,14 +77,14 @@ class Activity extends StatelessWidget {
                         ),
                         Expanded(
                           child: ctrl != null
-                              ? Obx(() => _StatCard(
+                              ? Obx(() => AppStatCard(
                                     title: 'Takip Birakti',
                                     subtitle: 'Son 7 gun',
                                     value: ctrl.unfollowed.toString(),
                                     gradient: AppGradients.purpleDark,
                                     shadowColor: AppColors.followBlue,
                                   ))
-                              : const _StatCard(
+                              : const AppStatCard(
                                   title: 'Takip Birakti',
                                   subtitle: 'Son 7 gun',
                                   value: '--',
@@ -97,24 +101,13 @@ class Activity extends StatelessWidget {
               ),
 
               // -- Suggestions section title ------------------------------------
-              const Padding(
-                padding: EdgeInsets.fromLTRB(16, 8, 16, 4),
-                child: Text(
-                  'Taniyor Olabilecegin Kisiler',
-                  style: AppTextStyles.sectionHeader,
-                ),
-              ),
+              const AppSectionHeader(title: 'Taniyor Olabilecegin Kisiler'),
 
-              // -- Suggestions ---------------------------------------------------
+              // -- Suggestions (AppUserTile shared widget) ----------------------
               if (ctrl != null)
                 Obx(() => Column(
                       children: ctrl.suggestions
-                          .map((u) => _SuggestionTile(
-                                username: u.username,
-                                displayName: u.displayName,
-                                universityName: u.universityName,
-                                avatarUrl: u.avatarUrl,
-                              ))
+                          .map((u) => _buildSuggestionTile(u))
                           .toList(),
                     ))
               else
@@ -196,7 +189,7 @@ class Activity extends StatelessWidget {
 
               const SizedBox(height: 8),
 
-              // -- Notification feed ---------------------------------------------
+              // -- Notification feed (AppNotificationTile shared widget) ---------
               if (ctrl != null)
                 Obx(() {
                   if (ctrl.notificationsLoading.value &&
@@ -229,9 +222,13 @@ class Activity extends StatelessWidget {
                   }
                   return Column(
                     children: ctrl.filteredNotifications
-                        .map((n) => _NotificationTile(
+                        .map((n) => AppNotificationTile(
                               notification: n,
                               onTap: () => _onNotificationTap(ctrl, n),
+                              trailing: n.type == NotificationType.follow
+                                  ? _FollowBackButtonWrapper(
+                                      actorId: n.actorId)
+                                  : null,
                             ))
                         .toList(),
                   );
@@ -242,6 +239,16 @@ class Activity extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+
+  /// Build a suggestion tile using the shared AppUserTile widget.
+  static Widget _buildSuggestionTile(dynamic u) {
+    return _SuggestionTileWrapper(
+      username: u.username,
+      displayName: u.displayName,
+      universityName: u.universityName,
+      avatarUrl: u.avatarUrl,
     );
   }
 
@@ -293,7 +300,7 @@ class Activity extends StatelessWidget {
     ('Emre Sahin', 'Ankara Universitesi'),
     ('Fatma Arslan', 'ITU'),
   ]
-      .map((e) => _SuggestionTile(
+      .map((e) => _SuggestionTileWrapper(
             username: e.$1.toLowerCase().replaceAll(' ', '_'),
             displayName: e.$1,
             universityName: e.$2,
@@ -302,235 +309,61 @@ class Activity extends StatelessWidget {
       .toList();
 }
 
-// -- Notification tile ----------------------------------------------------------
-class _NotificationTile extends StatelessWidget {
-  final AppNotification notification;
-  final VoidCallback onTap;
-
-  const _NotificationTile({
-    required this.notification,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        decoration: BoxDecoration(
-          color: notification.isRead ? AppColors.cardBg : AppColors.universityBlueBg,
-          border: const Border(
-            bottom: BorderSide(color: AppColors.inputFill, width: 0.5),
-          ),
-        ),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Avatar
-            AppAvatar(
-              url: notification.actorAvatar,
-              displayName: notification.actorName,
-              radius: 24,
-              bgColor: _avatarColor(notification.type),
-            ),
-            const SizedBox(width: 12),
-            // Content
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  _buildMessage(),
-                  const SizedBox(height: 4),
-                  Text(
-                    timeago.format(notification.createdAt, locale: 'tr'),
-                    style: AppTextStyles.timestamp.copyWith(
-                      color: AppColors.hintText,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(width: 8),
-            // Right side: unread dot or follow-back button or thumbnail
-            _buildTrailing(),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildMessage() {
-    const actorStyle = AppTextStyles.notifActor;
-    final bodyStyle = AppTextStyles.notifBody;
-
-    String icon;
-    String message;
-
-    switch (notification.type) {
-      case NotificationType.like:
-        icon = '\u{1F44D}';
-        message = ' gonderini begendi';
-        break;
-      case NotificationType.comment:
-        icon = '\u{1F4AC}';
-        message = notification.targetPreview != null
-            ? ' gonderine yorum yapti: ${notification.targetPreview}'
-            : ' gonderine yorum yapti';
-        break;
-      case NotificationType.follow:
-        icon = '\u{1F464}';
-        message = ' seni takip etmeye basladi';
-        break;
-      case NotificationType.mention:
-        icon = '\u{1F4CC}';
-        message = notification.targetPreview != null
-            ? ' senden bahsetti: ${notification.targetPreview}'
-            : ' senden bahsetti';
-        break;
-      case NotificationType.eventInvite:
-        icon = '\u{1F4C5}';
-        message = notification.targetPreview != null
-            ? ' seni etkinlige davet etti: ${notification.targetPreview}'
-            : ' seni etkinlige davet etti';
-        break;
-    }
-
-    return RichText(
-      maxLines: 2,
-      overflow: TextOverflow.ellipsis,
-      text: TextSpan(
-        children: [
-          TextSpan(text: '$icon ', style: const TextStyle(fontSize: 14)),
-          TextSpan(text: notification.actorName, style: actorStyle),
-          TextSpan(text: message, style: bodyStyle),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildTrailing() {
-    // Follow-back button for follow notifications
-    if (notification.type == NotificationType.follow) {
-      return _FollowBackButton(actorId: notification.actorId);
-    }
-
-    // Unread dot for unread notifications
-    if (!notification.isRead) {
-      return Container(
-        width: 8,
-        height: 8,
-        margin: const EdgeInsets.only(top: 6),
-        decoration: const BoxDecoration(
-          color: AppColors.followBlue,
-          shape: BoxShape.circle,
-        ),
-      );
-    }
-
-    return const SizedBox.shrink();
-  }
-
-  Color _avatarColor(NotificationType type) {
-    switch (type) {
-      case NotificationType.like:
-        return AppColors.notifLike;
-      case NotificationType.comment:
-        return AppColors.notifComment;
-      case NotificationType.follow:
-        return AppColors.notifFollow;
-      case NotificationType.mention:
-        return AppColors.notifMention;
-      case NotificationType.eventInvite:
-        return AppColors.notifEvent;
-    }
-  }
-}
-
-// -- Follow-back button (local state toggle) ------------------------------------
-class _FollowBackButton extends StatefulWidget {
+// -- Follow-back button wrapper (manages local follow state) -------------------
+class _FollowBackButtonWrapper extends StatefulWidget {
   final String actorId;
-
-  const _FollowBackButton({required this.actorId});
+  const _FollowBackButtonWrapper({required this.actorId});
 
   @override
-  State<_FollowBackButton> createState() => _FollowBackButtonState();
+  State<_FollowBackButtonWrapper> createState() =>
+      _FollowBackButtonWrapperState();
 }
 
-class _FollowBackButtonState extends State<_FollowBackButton> {
+class _FollowBackButtonWrapperState extends State<_FollowBackButtonWrapper> {
   bool _following = false;
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    return AppFollowButton(
+      isFollowing: _following,
       onTap: () => setState(() => _following = !_following),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-        decoration: BoxDecoration(
-          color: _following ? AppColors.inputFill : AppColors.followBlue,
-          borderRadius: BorderRadius.circular(20),
-        ),
-        child: Text(
-          _following ? 'Takip Ediliyor' : 'Takip Et',
-          style: AppTextStyles.followButton.copyWith(
-            color: _following ? AppColors.black : AppColors.white,
-          ),
-        ),
-      ),
+      compact: true,
     );
   }
 }
 
-// -- Gradient stat card ---------------------------------------------------------
-class _StatCard extends StatelessWidget {
-  final String title;
-  final String subtitle;
-  final String value;
-  final Gradient gradient;
-  final Color shadowColor;
+// -- Suggestion tile wrapper (manages local follow state) ----------------------
+class _SuggestionTileWrapper extends StatefulWidget {
+  final String username;
+  final String displayName;
+  final String? universityName;
+  final String? avatarUrl;
 
-  const _StatCard({
-    required this.title,
-    required this.subtitle,
-    required this.value,
-    required this.gradient,
-    required this.shadowColor,
+  const _SuggestionTileWrapper({
+    required this.username,
+    required this.displayName,
+    this.universityName,
+    this.avatarUrl,
   });
 
   @override
+  State<_SuggestionTileWrapper> createState() =>
+      _SuggestionTileWrapperState();
+}
+
+class _SuggestionTileWrapperState extends State<_SuggestionTileWrapper> {
+  bool _following = false;
+
+  @override
   Widget build(BuildContext context) {
-    return Card(
-      margin: const EdgeInsets.fromLTRB(10, 20, 8, 20),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-      elevation: 30,
-      shadowColor: shadowColor,
-      child: Container(
-        height: 101,
-        padding: const EdgeInsets.fromLTRB(15, 20, 30, 15),
-        decoration: BoxDecoration(
-          gradient: gradient,
-          borderRadius: BorderRadius.circular(20),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              title,
-              style: AppTextStyles.statCardTitle,
-            ),
-            const SizedBox(height: 4),
-            Text(
-              subtitle,
-              style: AppTextStyles.statCardSubtitle,
-            ),
-            const SizedBox(height: 10),
-            Text(
-              value,
-              style: AppTextStyles.statCardValue,
-            ),
-          ],
-        ),
+    return AppUserTile(
+      displayName: widget.displayName,
+      username: widget.username,
+      universityName: widget.universityName,
+      avatarUrl: widget.avatarUrl,
+      trailing: AppFollowButton(
+        isFollowing: _following,
+        onTap: () => setState(() => _following = !_following),
       ),
     );
   }
@@ -552,8 +385,26 @@ class _GamificationStatRow extends StatelessWidget {
     if (gCtrl == null) {
       return Row(
         children: [
-          Expanded(child: _buildStreakCard('--', '--')),
-          Expanded(child: _buildBadgesCard('--')),
+          Expanded(
+            child: AppStatCard(
+              title: 'Haftalik Seri',
+              subtitle: '--',
+              value: '--',
+              gradient: AppGradients.streak,
+              shadowColor: AppColors.trendingGreen,
+              icon: Icons.local_fire_department,
+            ),
+          ),
+          Expanded(
+            child: AppStatCard(
+              title: 'Kazanilan',
+              subtitle: 'Toplam rozet',
+              value: '--',
+              gradient: AppGradients.badges,
+              shadowColor: AppColors.trendingOrange,
+              icon: Icons.military_tech_rounded,
+            ),
+          ),
         ],
       );
     }
@@ -569,171 +420,33 @@ class _GamificationStatRow extends StatelessWidget {
 
       return Row(
         children: [
-          Expanded(child: _buildStreakCard(streakLabel, 'Aktif seri')),
+          Expanded(
+            child: AppStatCard(
+              title: 'Haftalik Seri',
+              subtitle: 'Aktif seri',
+              value: streakLabel,
+              gradient: AppGradients.streak,
+              shadowColor: AppColors.trendingGreen,
+              icon: Icons.local_fire_department,
+            ),
+          ),
           Expanded(
             child: GestureDetector(
               onTap: () => Get.toNamed(AppRoutes.badges),
-              child: _buildBadgesCard(
-                gCtrl.badgesLoading.value ? '...' : '$earnedCount rozet',
+              child: AppStatCard(
+                title: 'Kazanilan',
+                subtitle: 'Toplam rozet',
+                value: gCtrl.badgesLoading.value
+                    ? '...'
+                    : '$earnedCount rozet',
+                gradient: AppGradients.badges,
+                shadowColor: AppColors.trendingOrange,
+                icon: Icons.military_tech_rounded,
               ),
             ),
           ),
         ],
       );
     });
-  }
-
-  Widget _buildStreakCard(String value, String subtitle) {
-    return Card(
-      margin: const EdgeInsets.fromLTRB(10, 0, 8, 8),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-      elevation: 30,
-      shadowColor: Colors.teal,
-      child: Container(
-        height: 90,
-        padding: const EdgeInsets.fromLTRB(15, 16, 12, 14),
-        decoration: BoxDecoration(
-          gradient: AppGradients.streak,
-          borderRadius: BorderRadius.circular(20),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                const Icon(Icons.local_fire_department,
-                    color: AppColors.textOnPrimary, size: 14),
-                const SizedBox(width: 4),
-                Text(
-                  'Haftalik Seri',
-                  style: AppTextStyles.statCardTitle.copyWith(fontSize: 12),
-                ),
-              ],
-            ),
-            const SizedBox(height: 3),
-            Text(
-              subtitle,
-              style: AppTextStyles.statCardSubtitle,
-            ),
-            const Spacer(),
-            Text(
-              value,
-              style: AppTextStyles.statCardValueSm,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildBadgesCard(String value) {
-    return Card(
-      margin: const EdgeInsets.fromLTRB(8, 0, 10, 8),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-      elevation: 30,
-      shadowColor: Colors.amber,
-      child: Container(
-        height: 90,
-        padding: const EdgeInsets.fromLTRB(15, 16, 12, 14),
-        decoration: BoxDecoration(
-          gradient: AppGradients.badges,
-          borderRadius: BorderRadius.circular(20),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                const Icon(Icons.military_tech_rounded,
-                    color: AppColors.textOnPrimary, size: 14),
-                const SizedBox(width: 4),
-                Text(
-                  'Kazanilan',
-                  style: AppTextStyles.statCardTitle.copyWith(fontSize: 12),
-                ),
-              ],
-            ),
-            const SizedBox(height: 3),
-            const Text(
-              'Toplam rozet',
-              style: AppTextStyles.statCardSubtitle,
-            ),
-            const Spacer(),
-            Text(
-              value,
-              style: AppTextStyles.statCardValueSm,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-// -- Suggestion tile ------------------------------------------------------------
-class _SuggestionTile extends StatefulWidget {
-  final String username;
-  final String displayName;
-  final String? universityName;
-  final String? avatarUrl;
-
-  const _SuggestionTile({
-    required this.username,
-    required this.displayName,
-    this.universityName,
-    this.avatarUrl,
-  });
-
-  @override
-  State<_SuggestionTile> createState() => _SuggestionTileState();
-}
-
-class _SuggestionTileState extends State<_SuggestionTile> {
-  bool _following = false;
-
-  @override
-  Widget build(BuildContext context) {
-    return ListTile(
-      onTap: () =>
-          Get.toNamed(AppRoutes.userProfile, arguments: widget.username),
-      leading: AppAvatar(
-        url: widget.avatarUrl,
-        displayName: widget.displayName,
-        radius: 24,
-      ),
-      title: Text(
-        widget.displayName,
-        style: AppTextStyles.username,
-      ),
-      subtitle: widget.universityName != null
-          ? Row(
-              children: [
-                const Icon(Icons.school, size: 12, color: AppColors.universityBlue),
-                const SizedBox(width: 4),
-                Text(
-                  widget.universityName!,
-                  style: AppTextStyles.universityLabel,
-                ),
-              ],
-            )
-          : null,
-      trailing: GestureDetector(
-        onTap: () => setState(() => _following = !_following),
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 200),
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-          decoration: BoxDecoration(
-            color: _following ? AppColors.inputFill : AppColors.followBlue,
-            borderRadius: BorderRadius.circular(20),
-          ),
-          child: Text(
-            _following ? 'Takip Ediliyor' : 'Takip Et',
-            style: AppTextStyles.followButton.copyWith(
-              color: _following ? AppColors.black : AppColors.white,
-            ),
-          ),
-        ),
-      ),
-    );
   }
 }

@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart' hide Badge;
 import 'package:get/get.dart';
+import 'package:unipp/core/theme/app_colors.dart';
 import 'package:unipp/features/auth/controllers/auth_controller.dart';
 import 'package:unipp/features/gamification/models/gamification_model.dart';
 import 'package:unipp/features/gamification/services/gamification_service.dart';
+import 'package:unipp/shared/widgets/app_snackbar.dart';
 
 class GamificationController extends GetxController {
   final GamificationService _service = Get.find<GamificationService>();
@@ -45,16 +47,7 @@ class GamificationController extends GetxController {
       points.value = await _service.getMyPoints();
     } catch (e) {
       pointsError.value = 'Puanlar yüklenemedi. Tekrar deneyin.';
-      Get.snackbar(
-        'Bağlantı Hatası',
-        'Puan bilgisi yüklenemedi',
-        snackPosition: SnackPosition.BOTTOM,
-        backgroundColor: Colors.red.shade800,
-        colorText: Colors.white,
-        duration: const Duration(seconds: 3),
-        margin: const EdgeInsets.all(12),
-        borderRadius: 10,
-      );
+      AppSnackbar.error('Bağlantı Hatası', message: 'Puan bilgisi yüklenemedi');
     } finally {
       isLoading.value = false;
     }

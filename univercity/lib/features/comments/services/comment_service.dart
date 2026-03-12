@@ -13,7 +13,7 @@ class CommentService {
   }) async {
     try {
       final response = await _api.get(
-        '/posts/$postId/comments',
+        '/content/posts/$postId/comments',
         params: {'limit': limit, 'offset': offset},
       );
       final data = response.data as Map<String, dynamic>;
@@ -29,7 +29,7 @@ class CommentService {
   Future<Comment?> addComment(String postId, String content) async {
     try {
       final response = await _api.post(
-        '/posts/$postId/comments',
+        '/content/posts/$postId/comments',
         data: {'content': content},
       );
       return Comment.fromJson(response.data as Map<String, dynamic>);
@@ -40,7 +40,7 @@ class CommentService {
 
   Future<bool> likeComment(String postId, String commentId) async {
     try {
-      await _api.post('/posts/$postId/comments/$commentId/like');
+      await _api.post('/content/posts/$postId/comments/$commentId/like');
       return true;
     } on DioException catch (_) {
       return false;
@@ -49,7 +49,7 @@ class CommentService {
 
   Future<bool> deleteComment(String postId, String commentId) async {
     try {
-      await _api.delete('/posts/$postId/comments/$commentId');
+      await _api.delete('/content/posts/$postId/comments/$commentId');
       return true;
     } on DioException catch (_) {
       return false;

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:get/get.dart';
+import 'package:unipp/core/api/api_client.dart';
 import 'package:unipp/core/theme/app_colors.dart';
 import 'package:unipp/core/theme/app_radius.dart';
 import 'package:unipp/core/theme/app_text_styles.dart';
@@ -56,6 +58,81 @@ class _WelcomeState extends State<Welcome> with SingleTickerProviderStateMixin {
     });
   }
 
+  void _showServerDialog() {
+    final urlCtrl = TextEditingController(text: ApiClient.baseUrl);
+    Get.dialog(
+      AlertDialog(
+        shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppRadius.md)),
+        title: const Text('Sunucu Ayari'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(
+              controller: urlCtrl,
+              style: AppTextStyles.bodySm.copyWith(color: AppColors.darkText),
+              decoration: InputDecoration(
+                hintText: 'https://xxx.trycloudflare.com/api/v1',
+                fillColor: AppColors.sectionBg,
+                suffixIcon: IconButton(
+                  icon: const Icon(Icons.paste, size: 18),
+                  onPressed: () async {
+                    final data = await Clipboard.getData('text/plain');
+                    if (data?.text != null) {
+                      var url = data!.text!.trim();
+                      if (!url.contains('/api/')) {
+                        url = url.endsWith('/')
+                            ? '${url}api/v1'
+                            : '$url/api/v1';
+                      }
+                      urlCtrl.text = url;
+                    }
+                  },
+                ),
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'Fiziksel cihazda test icin Cloudflare\ntunnel URL\'ini yapistiriniz.',
+              style: AppTextStyles.caption.copyWith(
+                color: AppColors.subtitleText,
+                fontSize: 11,
+              ),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () {
+              ApiClient.clearBaseUrl();
+              Get.back();
+              Get.snackbar('Sifirlandi', 'Varsayilana donuldu. Uygulamayi yeniden baslatin.',
+                  snackPosition: SnackPosition.BOTTOM);
+            },
+            child: const Text('Sifirla'),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              final url = urlCtrl.text.trim();
+              if (url.isNotEmpty) {
+                ApiClient.setBaseUrl(url);
+                Get.back();
+                Get.snackbar(
+                  'Kaydedildi',
+                  'Uygulamayi yeniden baslatin.',
+                  snackPosition: SnackPosition.BOTTOM,
+                  backgroundColor: AppColors.success,
+                  colorText: AppColors.white,
+                );
+              }
+            },
+            child: const Text('Kaydet'),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   void dispose() {
     _sessionWorker.dispose();
@@ -89,165 +166,199 @@ class _WelcomeState extends State<Welcome> with SingleTickerProviderStateMixin {
             ),
           ),
 
-          SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 28.0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const SizedBox(height: 48),
+          // Server config button (top-right, subtle)
+          Positioned(
+            top: 50,
+            right: 16,
+            child: SafeArea(
+              child: GestureDetector(
+                onTap: _showServerDialog,
+                child: Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: AppColors.white.withValues(alpha: 0.08),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Icon(
+                    Icons.dns_outlined,
+                    color: AppColors.white.withValues(alpha: 0.4),
+                    size: 20,
+                  ),
+                ),
+              ),
+            ),
+          ),
 
-                  // Üst rozet — "Türkiye'nin üniversite platformu"
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                    decoration: BoxDecoration(
-                      color: AppColors.white.withValues(alpha: 0.1),
-                      borderRadius: BorderRadius.circular(AppRadius.chip),
-                      border: Border.all(color: AppColors.white.withValues(alpha: 0.15)),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
+          SafeArea(
+            child: LayoutBuilder(
+              builder: (context, constraints) => SingleChildScrollView(
+                padding: const EdgeInsets.symmetric(horizontal: 28.0),
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                  child: IntrinsicHeight(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const _PulseDot(),
-                        const SizedBox(width: 7),
+                        const SizedBox(height: 48),
+
+                        // Üst rozet — "Türkiye'nin üniversite platformu"
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                          decoration: BoxDecoration(
+                            color: AppColors.white.withValues(alpha: 0.1),
+                            borderRadius: BorderRadius.circular(AppRadius.chip),
+                            border: Border.all(color: AppColors.white.withValues(alpha: 0.15)),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const _PulseDot(),
+                              const SizedBox(width: 7),
+                              Flexible(
+                                child: Text(
+                                  'Türkiye\'nin üniversite platformu',
+                                  style: AppTextStyles.smallLabel.copyWith(
+                                    color: AppColors.authTextPrimary,
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w500,
+                                    letterSpacing: 0.2,
+                                  ),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+
+                        const SizedBox(height: 28),
+
+                        // Ana başlık
                         Text(
-                          'Türkiye\'nin üniversite platformu',
-                          style: AppTextStyles.smallLabel.copyWith(
-                            color: AppColors.authTextPrimary,
-                            fontSize: 12,
-                            fontWeight: FontWeight.w500,
-                            letterSpacing: 0.2,
+                          'Kampüsün\nsosyal sesi.',
+                          style: AppTextStyles.authHero.copyWith(
+                            height: 1.1,
+                            letterSpacing: -1.5,
+                          ),
+                        ),
+
+                        const SizedBox(height: 16),
+
+                        // Alt açıklama
+                        Text(
+                          'Üniversite doğrulu hesabınla kendi kampüsünden\nve diğer üniversitelerden içerikleri keşfet.',
+                          style: AppTextStyles.authBody.copyWith(
+                            color: AppColors.authTextSecondary,
+                            height: 1.55,
+                            letterSpacing: 0.1,
+                          ),
+                        ),
+
+                        const SizedBox(height: 40),
+
+                        // Özellik satırları
+                        const _FeatureRow(
+                          icon: Icons.school_rounded,
+                          iconColor: AppColors.universityAccent,
+                          label: 'IN UNI',
+                          description: 'Sadece kendi üniversitenden gelen içerikler',
+                        ),
+                        const SizedBox(height: 16),
+                        const _FeatureRow(
+                          icon: Icons.public_rounded,
+                          iconColor: AppColors.accent,
+                          label: 'BETWEEN',
+                          description: 'Tüm Türkiye üniversitelerinden gündem',
+                        ),
+                        const SizedBox(height: 16),
+                        const _FeatureRow(
+                          icon: Icons.groups_rounded,
+                          iconColor: AppColors.success,
+                          label: 'KULÜPLER & ETKİNLİKLER',
+                          description: 'Kulüplere katıl, etkinlikleri kaçırma',
+                        ),
+
+                        const Spacer(),
+
+                        // CTA butonları
+                        FadeTransition(
+                          opacity: _fadeAnim,
+                          child: SlideTransition(
+                            position: _slideAnim,
+                            child: Column(
+                              children: [
+                                // Birincil CTA — beyaz, güçlü
+                                SizedBox(
+                                  width: double.infinity,
+                                  height: 54,
+                                  child: ElevatedButton(
+                                    onPressed: _sessionChecked
+                                        ? () => Get.toNamed(
+                                              Routes.emailAuth,
+                                              arguments: {'mode': 'register'},
+                                            )
+                                        : null,
+                                    style: ElevatedButton.styleFrom(
+                                      backgroundColor: AppColors.white,
+                                      foregroundColor: AppColors.black,
+                                      disabledBackgroundColor: AppColors.glassWhiteLight,
+                                      elevation: 0,
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(AppRadius.searchBar),
+                                      ),
+                                    ),
+                                    child: !_sessionChecked
+                                        ? SizedBox(
+                                            width: 20,
+                                            height: 20,
+                                            child: CircularProgressIndicator(
+                                              strokeWidth: 2,
+                                              color: AppColors.black.withValues(alpha: 0.4),
+                                            ),
+                                          )
+                                        : Text(
+                                            'Ücretsiz Başla',
+                                            style: AppTextStyles.h5.copyWith(
+                                              fontWeight: FontWeight.w700,
+                                              color: null,
+                                              letterSpacing: 0.1,
+                                            ),
+                                          ),
+                                  ),
+                                ),
+                                const SizedBox(height: 14),
+                                // İkincil CTA — link stili, görsel hiyerarşide geri planda
+                                GestureDetector(
+                                  onTap: _sessionChecked
+                                      ? () => Get.toNamed(
+                                            Routes.emailAuth,
+                                            arguments: {'mode': 'login'},
+                                          )
+                                      : null,
+                                  child: Padding(
+                                    padding: const EdgeInsets.symmetric(vertical: 8),
+                                    child: Text(
+                                      'Zaten hesabım var  →',
+                                      style: AppTextStyles.authBody.copyWith(
+                                        color: _sessionChecked
+                                            ? AppColors.authTextSecondary
+                                            : AppColors.white.withValues(alpha: 0.25),
+                                        fontWeight: FontWeight.w500,
+                                        letterSpacing: 0.2,
+                                      ),
+                                      textAlign: TextAlign.center,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(height: 28),
+                              ],
+                            ),
                           ),
                         ),
                       ],
                     ),
                   ),
-
-                  const SizedBox(height: 28),
-
-                  // Ana başlık
-                  Text(
-                    'Kampüsün\nsosyal sesi.',
-                    style: AppTextStyles.authHero.copyWith(
-                      height: 1.1,
-                      letterSpacing: -1.5,
-                    ),
-                  ),
-
-                  const SizedBox(height: 16),
-
-                  // Alt açıklama
-                  Text(
-                    'Üniversite doğrulu hesabınla kendi kampüsünden\nve diğer üniversitelerden içerikleri keşfet.',
-                    style: AppTextStyles.authBody.copyWith(
-                      color: AppColors.authTextSecondary,
-                      height: 1.55,
-                      letterSpacing: 0.1,
-                    ),
-                  ),
-
-                  const SizedBox(height: 40),
-
-                  // Özellik satırları
-                  const _FeatureRow(
-                    icon: Icons.school_rounded,
-                    iconColor: AppColors.universityAccent,
-                    label: 'IN UNI',
-                    description: 'Sadece kendi üniversitenden gelen içerikler',
-                  ),
-                  const SizedBox(height: 16),
-                  const _FeatureRow(
-                    icon: Icons.public_rounded,
-                    iconColor: AppColors.accent,
-                    label: 'BETWEEN',
-                    description: 'Tüm Türkiye üniversitelerinden gündem',
-                  ),
-                  const SizedBox(height: 16),
-                  const _FeatureRow(
-                    icon: Icons.groups_rounded,
-                    iconColor: AppColors.success,
-                    label: 'KULÜPLER & ETKİNLİKLER',
-                    description: 'Kulüplere katıl, etkinlikleri kaçırma',
-                  ),
-
-                  const Spacer(),
-
-                  // CTA butonları
-                  FadeTransition(
-                    opacity: _fadeAnim,
-                    child: SlideTransition(
-                      position: _slideAnim,
-                      child: Column(
-                        children: [
-                          // Birincil CTA — beyaz, güçlü
-                          SizedBox(
-                            width: double.infinity,
-                            height: 54,
-                            child: ElevatedButton(
-                              onPressed: _sessionChecked
-                                  ? () => Get.toNamed(
-                                        Routes.emailAuth,
-                                        arguments: {'mode': 'register'},
-                                      )
-                                  : null,
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: AppColors.white,
-                                foregroundColor: AppColors.black,
-                                disabledBackgroundColor: AppColors.glassWhiteLight,
-                                elevation: 0,
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(AppRadius.searchBar),
-                                ),
-                              ),
-                              child: !_sessionChecked
-                                  ? SizedBox(
-                                      width: 20,
-                                      height: 20,
-                                      child: CircularProgressIndicator(
-                                        strokeWidth: 2,
-                                        color: AppColors.black.withValues(alpha: 0.4),
-                                      ),
-                                    )
-                                  : Text(
-                                      'Ücretsiz Başla',
-                                      style: AppTextStyles.h5.copyWith(
-                                        fontWeight: FontWeight.w700,
-                                        color: null,
-                                        letterSpacing: 0.1,
-                                      ),
-                                    ),
-                            ),
-                          ),
-                          const SizedBox(height: 14),
-                          // İkincil CTA — link stili, görsel hiyerarşide geri planda
-                          GestureDetector(
-                            onTap: _sessionChecked
-                                ? () => Get.toNamed(
-                                      Routes.emailAuth,
-                                      arguments: {'mode': 'login'},
-                                    )
-                                : null,
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(vertical: 8),
-                              child: Text(
-                                'Zaten hesabım var  →',
-                                style: AppTextStyles.authBody.copyWith(
-                                  color: _sessionChecked
-                                      ? AppColors.authTextSecondary
-                                      : AppColors.white.withValues(alpha: 0.25),
-                                  fontWeight: FontWeight.w500,
-                                  letterSpacing: 0.2,
-                                ),
-                                textAlign: TextAlign.center,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: 28),
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
+                ),
               ),
             ),
           ),

@@ -5,7 +5,6 @@ import (
 	"crypto/rand"
 	"fmt"
 	"math/big"
-	"os"
 	"strings"
 	"time"
 
@@ -13,6 +12,7 @@ import (
 	"github.com/golang-jwt/jwt/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/redis/go-redis/v9"
+	jwtpkg "github.com/univercity/pkg/jwt"
 	"github.com/univercity/services/auth/internal/domain"
 	"github.com/univercity/services/auth/internal/email"
 	"github.com/univercity/services/auth/internal/repository"
@@ -62,14 +62,6 @@ type jwtClaims struct {
 	jwt.RegisteredClaims
 }
 
-func jwtSecret() []byte {
-	s := os.Getenv("JWT_SECRET")
-	if s == "" {
-		s = "changeme-in-production"
-	}
-	return []byte(s)
-}
-
 func generateTokens(userID, universityID, role, username string) (access, refresh string, err error) {
 	accessToken := jwt.NewWithClaims(jwt.SigningMethodHS256, jwtClaims{
 		UserID:       userID,
@@ -81,7 +73,7 @@ func generateTokens(userID, universityID, role, username string) (access, refres
 			IssuedAt:  jwt.NewNumericDate(time.Now()),
 		},
 	})
-	access, err = accessToken.SignedString(jwtSecret())
+	access, err = accessToken.SignedString(jwtpkg.Secret())
 	if err != nil {
 		return
 	}
@@ -91,7 +83,7 @@ func generateTokens(userID, universityID, role, username string) (access, refres
 		ExpiresAt: jwt.NewNumericDate(time.Now().Add(30 * 24 * time.Hour)),
 		IssuedAt:  jwt.NewNumericDate(time.Now()),
 	})
-	refresh, err = refreshToken.SignedString(jwtSecret())
+	refresh, err = refreshToken.SignedString(jwtpkg.Secret())
 	return
 }
 
@@ -266,7 +258,7 @@ func (h *AuthHandler) RefreshToken(c *fiber.Ctx) error {
 		if _, ok := t.Method.(*jwt.SigningMethodHMAC); !ok {
 			return nil, fmt.Errorf("unexpected signing method")
 		}
-		return jwtSecret(), nil
+		return jwtpkg.Secret(), nil
 	})
 	if err != nil || !token.Valid {
 		return c.Status(401).JSON(fiber.Map{"error": "invalid or expired refresh token"})
@@ -316,7 +308,7 @@ func (h *AuthHandler) VerifyUniversityOTP(c *fiber.Ctx) error {
 		if _, ok := t.Method.(*jwt.SigningMethodHMAC); !ok {
 			return nil, fmt.Errorf("unexpected signing method")
 		}
-		return jwtSecret(), nil
+		return jwtpkg.Secret(), nil
 	})
 	if err != nil || !token.Valid {
 		return c.Status(401).JSON(fiber.Map{"error": "invalid token"})

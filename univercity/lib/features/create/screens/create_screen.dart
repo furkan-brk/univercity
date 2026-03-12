@@ -15,6 +15,9 @@ import 'package:unipp/features/feed/services/post_service.dart';
 import 'package:unipp/features/gamification/controllers/gamification_controller.dart';
 import 'package:unipp/core/api/upload_service.dart';
 import 'package:unipp/routes/app_routes.dart';
+import 'package:unipp/shared/widgets/app_content_type_card.dart';
+import 'package:unipp/shared/widgets/app_gradient_action_card.dart';
+import 'package:unipp/shared/widgets/app_snackbar.dart';
 
 class Create extends StatelessWidget {
   const Create({super.key});
@@ -31,28 +34,28 @@ class Create extends StatelessWidget {
             children: [
               const SizedBox(height: 16),
               Text(
-                'İçerik Oluştur',
+                'Icerik Olustur',
                 style: AppTextStyles.screenTitle,
               ),
               const SizedBox(height: 6),
               Text(
-                'Ne paylaşmak istiyorsun?',
+                'Ne paylasmak istiyorsun?',
                 style: AppTextStyles.body.copyWith(
                     color: AppColors.subtitleText),
               ),
               const SizedBox(height: 32),
 
               // ── Tweet ──────────────────────────────────────────────
-              _ContentTypeCard(
+              AppContentTypeCard(
                 type: 'Tweet',
                 icon: Icons.short_text,
-                subtitle: 'Kısa metin paylaş',
+                subtitle: 'Kisa metin paylas',
                 onTap: () => _openTweetComposer(context),
               ),
 
-              // ── Fotoğraf — Nallagram gradient button ──────────────
-              _GradientActionCard(
-                label: 'Fotoğraf Paylaş',
+              // ── Fotograf — Nallagram gradient button ──────────────
+              AppGradientActionCard(
+                label: 'Fotograf Paylas',
                 gradientColors: AppColors.instagramGradient,
                 icon: Icons.photo_outlined,
                 onGalleryTap: () => _openPhotoComposer(
@@ -62,20 +65,16 @@ class Create extends StatelessWidget {
               ),
 
               // ── Hikaye ─────────────────────────────────────────────
-              _GradientActionCard(
+              AppGradientActionCard(
                 label: 'Hikaye Paylas',
-                gradientColors: const [
-                  Color(0xFF833AB4),
-                  Color(0xFFFD1D1D),
-                  Color(0xFFFCB045),
-                ],
+                gradientColors: AppColors.instagramGradient,
                 icon: Icons.auto_stories,
                 onGalleryTap: () => Get.toNamed(AppRoutes.createStory),
                 onCameraTap: () => Get.toNamed(AppRoutes.createStory),
               ),
 
               // ── Blog ───────────────────────────────────────────────
-              _ContentTypeCard(
+              AppContentTypeCard(
                 type: 'Blog',
                 icon: Icons.article_outlined,
                 subtitle: 'Uzun icerik yaz ve paylas',
@@ -83,8 +82,8 @@ class Create extends StatelessWidget {
               ),
 
               // ── Video ─────────────────────────────────────────────
-              _GradientActionCard(
-                label: 'Video Paylaş',
+              AppGradientActionCard(
+                label: 'Video Paylas',
                 gradientColors: AppColors.purpleGradient,
                 icon: Icons.videocam_outlined,
                 comingSoon: true,
@@ -114,134 +113,6 @@ class Create extends StatelessWidget {
     if (fileCtrl.pickedImage.value != null) {
       await Get.to(() => _PhotoComposer(source: source));
     }
-  }
-}
-
-// ── Nallagram-style gradient action card ─────────────────────────────────────
-class _GradientActionCard extends StatelessWidget {
-  final String label;
-  final List<Color> gradientColors;
-  final IconData icon;
-  final VoidCallback? onGalleryTap;
-  final VoidCallback? onCameraTap;
-  final bool comingSoon;
-
-  const _GradientActionCard({
-    required this.label,
-    required this.gradientColors,
-    required this.icon,
-    required this.onGalleryTap,
-    required this.onCameraTap,
-    this.comingSoon = false,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      child: Row(
-        children: [
-          // Gallery button
-          Expanded(
-            child: Container(
-              decoration: BoxDecoration(
-                gradient: comingSoon
-                    ? LinearGradient(
-                        colors: gradientColors
-                            .map((c) => c.withValues(alpha: 0.35))
-                            .toList(),
-                        begin: Alignment.bottomRight,
-                        end: Alignment.topLeft,
-                      )
-                    : LinearGradient(
-                        colors: gradientColors,
-                        begin: Alignment.bottomRight,
-                        end: Alignment.topLeft,
-                      ),
-                borderRadius: BorderRadius.circular(AppRadius.md),
-              ),
-              child: TextButton.icon(
-                onPressed: comingSoon ? null : onGalleryTap,
-                icon: Icon(icon, color: AppColors.white, size: 18),
-                label: Text(
-                  comingSoon ? '$label (Yakında)' : label,
-                  style: AppTextStyles.buttonLabel.copyWith(
-                    color: AppColors.white,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ),
-            ),
-          ),
-          if (!comingSoon) ...[
-            const SizedBox(width: 8),
-            // Camera button
-            Container(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: gradientColors,
-                  begin: Alignment.bottomRight,
-                  end: Alignment.topLeft,
-                ),
-                borderRadius: BorderRadius.circular(AppRadius.md),
-              ),
-              child: IconButton(
-                onPressed: onCameraTap,
-                icon: const Icon(Icons.camera_alt,
-                    color: AppColors.white, size: 20),
-                tooltip: 'Kamera',
-              ),
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-}
-
-// ── Standard content type card ────────────────────────────────────────────────
-class _ContentTypeCard extends StatelessWidget {
-  final String type;
-  final IconData icon;
-  final String subtitle;
-  final VoidCallback? onTap;
-
-  const _ContentTypeCard({
-    required this.type,
-    required this.icon,
-    required this.subtitle,
-    this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final isActive = onTap != null;
-    return Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      decoration: BoxDecoration(
-        border: Border.all(
-            color: isActive ? AppColors.universityBlueBg : AppColors.cardBorder),
-        borderRadius: BorderRadius.circular(AppRadius.md),
-        color: isActive ? AppColors.universityBlueBg.withValues(alpha: 0.4) : AppColors.white,
-      ),
-      child: ListTile(
-        leading:
-            Icon(icon, color: isActive ? AppColors.followBlue : AppColors.hintText),
-        title: Text(type,
-            style: AppTextStyles.h5.copyWith(
-                fontSize: 15,
-                color: isActive ? AppColors.darkText : AppColors.hintText)),
-        subtitle: Text(subtitle,
-            style: AppTextStyles.caption.copyWith(
-                color: isActive
-                    ? AppColors.iconDefault
-                    : AppColors.hintText)),
-        trailing: Icon(Icons.arrow_forward_ios,
-            size: 14,
-            color: isActive ? AppColors.followBlue.withValues(alpha: 0.5) : AppColors.iconLight),
-        onTap: onTap,
-      ),
-    );
   }
 }
 
@@ -305,22 +176,10 @@ class _PhotoComposerState extends State<_PhotoComposer> {
         }
         _fileCtrl.clearImage();
         Get.back();
-        Get.snackbar(
-          'Paylaşıldı!',
-          'Fotoğrafın yayınlandı',
-          backgroundColor: AppColors.success.withValues(alpha: 0.2),
-          colorText: AppColors.verified,
-          snackPosition: SnackPosition.BOTTOM,
-        );
+        AppSnackbar.success('Paylaşıldı!', message: 'Fotoğrafın yayınlandı');
       }
     } catch (e) {
-      Get.snackbar(
-        'Hata',
-        'Gönderi yayınlanamadı: $e',
-        backgroundColor: AppColors.errorLight,
-        colorText: AppColors.error,
-        snackPosition: SnackPosition.BOTTOM,
-      );
+      AppSnackbar.error('Hata', message: 'Gönderi yayınlanamadı: $e');
     } finally {
       if (mounted) setState(() => _isPosting = false);
     }
@@ -335,7 +194,7 @@ class _PhotoComposerState extends State<_PhotoComposer> {
         elevation: 0,
         foregroundColor: AppColors.darkText,
         title: Text(
-          'Yeni Fotoğraf',
+          'Yeni Fotograf',
           style: AppTextStyles.h4.copyWith(fontSize: 18),
         ),
         actions: [
@@ -352,7 +211,7 @@ class _PhotoComposerState extends State<_PhotoComposer> {
                 : TextButton(
                     onPressed: _post,
                     child: Text(
-                      'Paylaş',
+                      'Paylas',
                       style: AppTextStyles.buttonLabel.copyWith(
                         fontWeight: FontWeight.bold,
                         fontSize: 15,
@@ -398,7 +257,7 @@ class _PhotoComposerState extends State<_PhotoComposer> {
                 controller: _captionCtrl,
                 maxLines: 3,
                 decoration: InputDecoration(
-                  hintText: 'Bir başlık yaz...',
+                  hintText: 'Bir baslik yaz...',
                   hintStyle: AppTextStyles.body.copyWith(
                       color: AppColors.hintText),
                   filled: true,
@@ -475,17 +334,15 @@ class _PhotoComposerState extends State<_PhotoComposer> {
                     DropdownButton<String>(
                       value: _scope,
                       underline: const SizedBox.shrink(),
-                      items: const [
+                      items: [
                         DropdownMenuItem(
                             value: 'in_university',
-                            child: Text('Üniversitemde',
-                                style: TextStyle(
-                                    fontFamily: 'Metropolis', fontSize: 13))),
+                            child: Text('Universitemde',
+                                style: AppTextStyles.bodySm)),
                         DropdownMenuItem(
                             value: 'between',
                             child: Text('Herkese',
-                                style: TextStyle(
-                                    fontFamily: 'Metropolis', fontSize: 13))),
+                                style: AppTextStyles.bodySm)),
                       ],
                       onChanged: (v) => setState(() => _scope = v!),
                     ),
@@ -500,7 +357,7 @@ class _PhotoComposerState extends State<_PhotoComposer> {
   }
 }
 
-// ── Tweet Composer (unchanged from before) ────────────────────────────────────
+// ── Tweet Composer ─────────────────────────────────────────────────────────────
 class _TweetComposer extends StatefulWidget {
   const _TweetComposer();
 
@@ -550,15 +407,9 @@ class _TweetComposerState extends State<_TweetComposer> {
         Get.find<GamificationController>().refreshPoints().ignore();
       }
       Get.back();
-      Get.snackbar('Paylaşıldı!', 'Gönderin yayınlandı',
-          backgroundColor: AppColors.success.withValues(alpha: 0.2),
-          colorText: AppColors.verified,
-          snackPosition: SnackPosition.BOTTOM);
+      AppSnackbar.success('Paylaşıldı!', message: 'Gönderin yayınlandı');
     } else {
-      Get.snackbar('Hata', 'Gönderi yayınlanamadı',
-          backgroundColor: AppColors.errorLight,
-          colorText: AppColors.error,
-          snackPosition: SnackPosition.BOTTOM);
+      AppSnackbar.error('Hata', message: 'Gönderi yayınlanamadı');
     }
   }
 
@@ -586,7 +437,7 @@ class _TweetComposerState extends State<_TweetComposer> {
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             child: Row(
               children: [
-                Text('Yeni Gönderi',
+                Text('Yeni Gonderi',
                     style: AppTextStyles.cardTitle),
                 const Spacer(),
                 ElevatedButton(
@@ -609,8 +460,8 @@ class _TweetComposerState extends State<_TweetComposer> {
                           height: 16,
                           child: CircularProgressIndicator(
                               strokeWidth: 2, color: AppColors.white))
-                      : const Text('Paylaş',
-                          style: TextStyle(fontFamily: 'Metropolis')),
+                      : Text('Paylas',
+                          style: AppTextStyles.buttonLabel),
                 ),
               ],
             ),
@@ -649,14 +500,13 @@ class _TweetComposerState extends State<_TweetComposer> {
                             autofocus: true,
                             maxLines: null,
                             maxLength: 500,
-                            decoration: const InputDecoration(
+                            decoration: InputDecoration(
                               hintText: 'Ne dusunuyorsun?',
-                              hintStyle: TextStyle(fontFamily: 'Metropolis'),
+                              hintStyle: AppTextStyles.body.copyWith(color: AppColors.hintText),
                               border: InputBorder.none,
                               counterText: '',
                             ),
-                            style: const TextStyle(
-                                fontFamily: 'Metropolis', fontSize: 16, height: 1.4),
+                            style: AppTextStyles.bodyLg.copyWith(height: 1.4),
                             onChanged: (_) => setState(() {}),
                           ),
                         ),
@@ -701,9 +551,9 @@ class _TweetComposerState extends State<_TweetComposer> {
           ),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            decoration: BoxDecoration(
+            decoration: const BoxDecoration(
               border:
-                  const Border(top: BorderSide(color: AppColors.divider)),
+                  Border(top: BorderSide(color: AppColors.divider)),
             ),
             child: Row(
               children: [
@@ -726,17 +576,15 @@ class _TweetComposerState extends State<_TweetComposer> {
                 DropdownButton<String>(
                   value: _scope,
                   underline: const SizedBox.shrink(),
-                  items: const [
+                  items: [
                     DropdownMenuItem(
                         value: 'in_university',
                         child: Text('Universitemde',
-                            style: TextStyle(
-                                fontFamily: 'Metropolis', fontSize: 13))),
+                            style: AppTextStyles.bodySm)),
                     DropdownMenuItem(
                         value: 'between',
                         child: Text('Herkese',
-                            style: TextStyle(
-                                fontFamily: 'Metropolis', fontSize: 13))),
+                            style: AppTextStyles.bodySm)),
                   ],
                   onChanged: (v) => setState(() => _scope = v!),
                 ),

@@ -29,6 +29,8 @@ import 'package:unipp/features/settings/screens/settings_screen.dart';
 import 'package:unipp/features/story/screens/story_screen.dart';
 import 'package:unipp/features/story/screens/create_story_screen.dart';
 import 'package:unipp/features/blog/screens/blog_editor_screen.dart';
+import 'package:unipp/features/explore/screens/university_detail_screen.dart';
+import 'package:unipp/features/settings/widgets/help_center_screen.dart';
 import 'package:unipp/nav.dart';
 import 'app_routes.dart';
 
@@ -159,6 +161,14 @@ class AppPages {
     GetPage(
       name: Routes.locationPicker,
       page: () => const LocationPickerScreen(),
+    ),
+    GetPage(
+      name: Routes.helpCenter,
+      page: () => const HelpCenterScreen(),
+    ),
+    GetPage(
+      name: Routes.universityDetail,
+      page: () => const UniversityDetailScreen(),
     ),
   ];
 }

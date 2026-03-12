@@ -5,6 +5,7 @@ import 'package:unipp/core/theme/app_radius.dart';
 import 'package:unipp/core/theme/app_text_styles.dart';
 import 'package:unipp/features/auth/controllers/auth_controller.dart';
 import 'package:unipp/features/profile/controllers/profile_controller.dart';
+import 'package:unipp/shared/widgets/app_snackbar.dart';
 
 class EditProfile extends StatefulWidget {
   const EditProfile({super.key});
@@ -42,21 +43,10 @@ class _EditProfileState extends State<EditProfile> {
     );
     if (success) {
       Get.back();
-      Get.snackbar(
-        'Başarılı',
-        'Profilin güncellendi',
-        backgroundColor: AppColors.success.withValues(alpha: 0.15),
-        colorText: AppColors.trendingGreen,
-        snackPosition: SnackPosition.BOTTOM,
-      );
+      AppSnackbar.success('Başarılı', message: 'Profilin güncellendi');
     } else {
-      Get.snackbar(
-        'Hata',
-        profileController.errorMessage.value ?? 'Güncelleme başarısız',
-        backgroundColor: AppColors.errorLight,
-        colorText: AppColors.error,
-        snackPosition: SnackPosition.BOTTOM,
-      );
+      AppSnackbar.error('Hata',
+          message: profileController.errorMessage.value ?? 'Güncelleme başarısız');
     }
   }
 
@@ -98,7 +88,7 @@ class _EditProfileState extends State<EditProfile> {
               decoration: InputDecoration(
                 hintText: 'Ad Soyad',
                 filled: true,
-                fillColor: AppColors.surfaceDim,
+                fillColor: AppColors.sectionBg,
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(AppRadius.input),
                   borderSide: const BorderSide(color: AppColors.borderLight),
@@ -122,7 +112,7 @@ class _EditProfileState extends State<EditProfile> {
               decoration: InputDecoration(
                 hintText: 'Kendini tanıt...',
                 filled: true,
-                fillColor: AppColors.surfaceDim,
+                fillColor: AppColors.sectionBg,
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(AppRadius.input),
                   borderSide: const BorderSide(color: AppColors.borderLight),

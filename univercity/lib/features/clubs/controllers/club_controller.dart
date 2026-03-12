@@ -1,6 +1,7 @@
 import 'package:get/get.dart';
 import 'package:unipp/features/clubs/models/club_model.dart';
 import 'package:unipp/features/clubs/services/club_service.dart';
+import 'package:unipp/shared/widgets/app_snackbar.dart';
 
 class ClubController extends GetxController {
   final ClubService _clubService = Get.find<ClubService>();
@@ -9,6 +10,7 @@ class ClubController extends GetxController {
   final selectedClub = Rxn<Club>();
   final members = <ClubMember>[].obs;
   final isLoading = false.obs;
+  final errorMessage = RxnString();
 
   @override
   void onInit() {
@@ -19,11 +21,13 @@ class ClubController extends GetxController {
   Future<void> fetchClubs({String? universityId}) async {
     if (isLoading.value) return;
     isLoading.value = true;
+    errorMessage.value = null;
     try {
       final result = await _clubService.getClubs(universityId: universityId);
       clubs.assignAll(result);
     } catch (e) {
-      Get.snackbar('Hata', 'Kulupler yuklenemedi');
+      errorMessage.value = 'Kulüpler yüklenemedi';
+      AppSnackbar.error('Kulüpler yüklenemedi');
     } finally {
       isLoading.value = false;
     }
@@ -39,7 +43,7 @@ class ClubController extends GetxController {
         members.assignAll(memberList);
       }
     } catch (e) {
-      Get.snackbar('Hata', 'Kulup detayi yuklenemedi');
+      AppSnackbar.error('Kulüp detayı yüklenemedi');
     } finally {
       isLoading.value = false;
     }
@@ -49,16 +53,18 @@ class ClubController extends GetxController {
     required String name,
     required String description,
   }) async {
-    final club = await _clubService.createClub(
-      name: name,
-      description: description,
-    );
-    if (club != null) {
+    try {
+      final club = await _clubService.createClub(
+        name: name,
+        description: description,
+      );
       clubs.insert(0, club);
       Get.back();
-      Get.snackbar('Basarili', 'Kulup olusturuldu');
-    } else {
-      Get.snackbar('Hata', 'Kulup olusturulamadi');
+      AppSnackbar.success('Kulüp oluşturuldu');
+    } catch (e) {
+      final msg = e.toString().replaceFirst('Exception: ', '');
+      AppSnackbar.error(msg);
+      rethrow;
     }
   }
 
@@ -67,9 +73,9 @@ class ClubController extends GetxController {
     if (success) {
       await fetchClub(id);
       await fetchClubs();
-      Get.snackbar('Basarili', 'Kulube katildiniz');
+      AppSnackbar.success('Kulübe katıldınız');
     } else {
-      Get.snackbar('Hata', 'Kulube katilamadi');
+      AppSnackbar.error('Kulübe katılamadı');
     }
   }
 
@@ -78,9 +84,9 @@ class ClubController extends GetxController {
     if (success) {
       await fetchClub(id);
       await fetchClubs();
-      Get.snackbar('Basarili', 'Kulupten ayrildiniz');
+      AppSnackbar.success('Kulüpten ayrıldınız');
     } else {
-      Get.snackbar('Hata', 'Kulupten ayrilamadi');
+      AppSnackbar.error('Kulüpten ayrılamadı');
     }
   }
 }

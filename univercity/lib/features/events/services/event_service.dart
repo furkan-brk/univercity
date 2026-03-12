@@ -7,16 +7,17 @@ class EventService {
   final ApiClient _api = Get.find<ApiClient>();
 
   Future<List<Event>> getEvents({
-    String scope = 'in_university',
+    String? universityId,
     int limit = 20,
     int offset = 0,
   }) async {
     try {
-      final response = await _api.get('/events', params: {
-        'scope': scope,
+      final params = <String, dynamic>{
         'limit': limit,
         'offset': offset,
-      });
+      };
+      if (universityId != null) params['university_id'] = universityId;
+      final response = await _api.get('/event/events', params: params);
       final data = response.data as Map<String, dynamic>;
       final list = data['events'] as List<dynamic>? ?? [];
       return list
@@ -29,7 +30,7 @@ class EventService {
 
   Future<Event?> getEvent(String id) async {
     try {
-      final response = await _api.get('/events/$id');
+      final response = await _api.get('/event/events/$id');
       return Event.fromJson(response.data as Map<String, dynamic>);
     } on DioException catch (_) {
       return null;
@@ -38,24 +39,20 @@ class EventService {
 
   Future<Event?> createEvent({
     required String title,
-    required String description,
-    required DateTime startDate,
-    required DateTime endDate,
+    required DateTime eventDate,
+    String? description,
     String? location,
-    String? imageUrl,
+    String? clubId,
     int? maxAttendees,
-    String scope = 'in_university',
   }) async {
     try {
-      final response = await _api.post('/events', data: {
+      final response = await _api.post('/event/events', data: {
         'title': title,
-        'description': description,
-        'start_date': startDate.toIso8601String(),
-        'end_date': endDate.toIso8601String(),
+        'event_date': eventDate.toIso8601String(),
+        if (description != null) 'description': description,
         if (location != null) 'location': location,
-        if (imageUrl != null) 'image_url': imageUrl,
+        if (clubId != null) 'club_id': clubId,
         if (maxAttendees != null) 'max_attendees': maxAttendees,
-        'scope': scope,
       });
       return Event.fromJson(response.data as Map<String, dynamic>);
     } on DioException catch (_) {
@@ -65,7 +62,7 @@ class EventService {
 
   Future<bool> attendEvent(String id) async {
     try {
-      await _api.post('/events/$id/attend');
+      await _api.post('/event/events/$id/attend');
       return true;
     } on DioException catch (_) {
       return false;
@@ -74,7 +71,7 @@ class EventService {
 
   Future<bool> cancelAttendance(String id) async {
     try {
-      await _api.delete('/events/$id/attend');
+      await _api.delete('/event/events/$id/attend');
       return true;
     } on DioException catch (_) {
       return false;

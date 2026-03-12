@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:hive_flutter/hive_flutter.dart';
+import 'package:unipp/core/api/api_client.dart';
 import 'package:unipp/core/di/initial_binding.dart';
 import 'package:unipp/core/theme/app_colors.dart';
 import 'package:unipp/core/theme/app_radius.dart';
@@ -11,6 +12,8 @@ import 'package:unipp/routes/app_routes.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Hive.initFlutter();
+  await Hive.openBox('settings');
+  ApiClient.loadPersistedUrl();
   runApp(const UniApp());
 }
 

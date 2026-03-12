@@ -20,9 +20,12 @@ class EventsScreen extends StatelessWidget {
     final controller = Get.find<EventController>();
 
     return Scaffold(
-      backgroundColor: AppColors.white,
+      backgroundColor: AppColors.scaffoldBg,
       appBar: AppBar(
-        title: const Text('Etkinlikler'),
+        backgroundColor: AppColors.white,
+        foregroundColor: AppColors.darkText,
+        elevation: 0,
+        title: Text('Etkinlikler', style: AppTextStyles.screenTitle),
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(48),
           child: Obx(() => Padding(
@@ -31,17 +34,10 @@ class EventsScreen extends StatelessWidget {
                 child: Row(
                   children: [
                     AppChip(
-                      label: 'Universitede',
+                      label: 'Tumunu Goster',
                       isSelected:
-                          controller.currentScope.value == 'in_university',
-                      onTap: () => controller.switchScope('in_university'),
-                    ),
-                    const SizedBox(width: 8),
-                    AppChip(
-                      label: 'Universite Arasi',
-                      isSelected:
-                          controller.currentScope.value == 'between',
-                      onTap: () => controller.switchScope('between'),
+                          controller.currentUniversityId.value == null,
+                      onTap: () => controller.filterByUniversity(null),
                     ),
                   ],
                 ),
@@ -93,11 +89,10 @@ class EventsScreen extends StatelessWidget {
             itemBuilder: (context, index) {
               if (index == controller.events.length) {
                 controller.fetchEvents();
-                return const Center(
-                    child: Padding(
+                return const Padding(
                   padding: EdgeInsets.all(16),
-                  child: CircularProgressIndicator(),
-                ));
+                  child: EventCardSkeleton(),
+                );
               }
               return _EventCard(event: controller.events[index]);
             },
@@ -142,15 +137,7 @@ class _EventCard extends StatelessWidget {
             ClipRRect(
               borderRadius:
                   const BorderRadius.vertical(top: Radius.circular(AppRadius.md)),
-              child: event.imageUrl != null
-                  ? Image.network(
-                      event.imageUrl!,
-                      height: 160,
-                      width: double.infinity,
-                      fit: BoxFit.cover,
-                      errorBuilder: (_, __, ___) => _GradientHeader(),
-                    )
-                  : _GradientHeader(),
+              child: _GradientHeader(),
             ),
             Padding(
               padding: const EdgeInsets.all(16),
@@ -165,23 +152,7 @@ class _EventCard extends StatelessWidget {
                           style: AppTextStyles.cardTitle,
                         ),
                       ),
-                      if (event.scope == EventScope.between)
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 8, vertical: 3),
-                          decoration: BoxDecoration(
-                            color: AppColors.accentLight,
-                            borderRadius: BorderRadius.circular(AppRadius.xs),
-                          ),
-                          child: Text(
-                            'Universite Arasi',
-                            style: AppTextStyles.smallLabel.copyWith(
-                              fontSize: 10,
-                              color: AppColors.accent,
-                            ),
-                          ),
-                        ),
-                    ],
+                      ],
                   ),
                   const SizedBox(height: 8),
                   Row(
@@ -190,7 +161,7 @@ class _EventCard extends StatelessWidget {
                           size: 14, color: AppColors.subtitleText),
                       const SizedBox(width: 4),
                       Text(
-                        _formatDate(event.startDate),
+                        _formatDate(event.eventDate),
                         style: AppTextStyles.cardSubtitle,
                       ),
                     ],
@@ -219,10 +190,11 @@ class _EventCard extends StatelessWidget {
                       Icon(Icons.people_outline,
                           size: 16, color: AppColors.hintText),
                       const SizedBox(width: 4),
-                      Text(
-                        '${event.attendeeCount} katilimci',
-                        style: AppTextStyles.meta,
-                      ),
+                      if (event.maxAttendees != null)
+                        Text(
+                          'Maks ${event.maxAttendees} kisi',
+                          style: AppTextStyles.meta,
+                        ),
                       const Spacer(),
                       GestureDetector(
                         onTap: () => controller.toggleAttendance(event),

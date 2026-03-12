@@ -141,9 +141,13 @@ class _OtpScreenState extends State<OtpScreen> {
               style: AppTextStyles.h1.copyWith(
                 color: AppColors.black,
               ),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
             ),
             const SizedBox(height: 8),
             RichText(
+              maxLines: 3,
+              overflow: TextOverflow.ellipsis,
               text: TextSpan(
                 style: TextStyle(fontSize: 14, color: AppColors.iconDefault),
                 children: [
@@ -165,12 +169,16 @@ class _OtpScreenState extends State<OtpScreen> {
                 children: [
                   Icon(Icons.school, size: 15, color: AppColors.universityBlue),
                   const SizedBox(width: 5),
-                  Text(
-                    _detectedUniversity!,
-                    style: const TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.universityBlue,
+                  Flexible(
+                    child: Text(
+                      _detectedUniversity!,
+                      style: const TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.universityBlue,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
                   ),
                 ],

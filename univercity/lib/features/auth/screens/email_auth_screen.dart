@@ -180,12 +180,16 @@ class _EmailAuthScreenState extends State<EmailAuthScreen> {
                 children: [
                   Icon(Icons.school, size: 16, color: AppColors.universityBlue),
                   const SizedBox(width: 6),
-                  Text(
-                    _detectedUniversity!,
-                    style: const TextStyle(
-                      fontSize: 14,
-                      color: AppColors.universityBlue,
-                      fontWeight: FontWeight.w600,
+                  Flexible(
+                    child: Text(
+                      _detectedUniversity!,
+                      style: const TextStyle(
+                        fontSize: 14,
+                        color: AppColors.universityBlue,
+                        fontWeight: FontWeight.w600,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
                   ),
                   const SizedBox(width: 4),
@@ -203,10 +207,14 @@ class _EmailAuthScreenState extends State<EmailAuthScreen> {
                   Icon(Icons.info_outline,
                       size: 16, color: AppColors.warningBorder),
                   const SizedBox(width: 6),
-                  Text(
-                    'Üniversiteniz listede yok - eklenebilir',
-                    style: AppTextStyles.bodySm.copyWith(
-                      color: AppColors.warningBorder,
+                  Flexible(
+                    child: Text(
+                      'Üniversiteniz listede yok - eklenebilir',
+                      style: AppTextStyles.bodySm.copyWith(
+                        color: AppColors.warningBorder,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
                   ),
                 ],

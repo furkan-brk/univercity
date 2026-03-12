@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:shimmer/shimmer.dart';
 import 'package:unipp/core/theme/app_colors.dart';
+import 'package:unipp/core/theme/app_gradients.dart';
 import 'package:unipp/core/theme/app_radius.dart';
 import 'package:unipp/core/theme/app_shadows.dart';
 import 'package:unipp/core/theme/app_text_styles.dart';
@@ -31,18 +32,16 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.cardBg,
+      backgroundColor: AppColors.scaffoldBg,
       appBar: AppBar(
-        backgroundColor: AppColors.cardBg,
+        backgroundColor: AppColors.white,
+        foregroundColor: AppColors.darkText,
         elevation: 0,
         leading: IconButton(
           icon: const Icon(CupertinoIcons.back, color: AppColors.darkText),
           onPressed: () => Get.back(),
         ),
-        title: Text(
-          'Sıralama',
-          style: AppTextStyles.h3.copyWith(fontWeight: FontWeight.w800),
-        ),
+        title: Text('Sıralama', style: AppTextStyles.screenTitle),
         centerTitle: true,
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(44),
@@ -117,11 +116,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 24, 16, 32),
       decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          colors: [Color(0xFF111111), Color(0xFF1E1E1E), Color(0xFF2A2A2A)],
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-        ),
+        gradient: AppGradients.darkPodium,
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
@@ -146,7 +141,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
             _PodiumItem(
               entry: third,
               height: 64,
-              medalColor: Colors.brown.shade300,
+              medalColor: AppColors.bronzeMedal,
               medalLabel: '3',
             ),
         ],
@@ -229,7 +224,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
     return Obx(() {
       final filter = _controller.leaderboardFilter.value;
       return Container(
-        color: AppColors.cardBg,
+        color: AppColors.white,
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -309,7 +304,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                 height: 16,
                 decoration: BoxDecoration(
                   color: AppColors.cardBg,
-                  borderRadius: BorderRadius.circular(4),
+                  borderRadius: BorderRadius.circular(AppRadius.xs),
                 ),
               ),
               const SizedBox(width: 10),
@@ -321,7 +316,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                   height: 14,
                   decoration: BoxDecoration(
                     color: AppColors.cardBg,
-                    borderRadius: BorderRadius.circular(4),
+                    borderRadius: BorderRadius.circular(AppRadius.xs),
                   ),
                 ),
               ),
@@ -331,7 +326,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                 height: 14,
                 decoration: BoxDecoration(
                   color: AppColors.cardBg,
-                  borderRadius: BorderRadius.circular(4),
+                  borderRadius: BorderRadius.circular(AppRadius.xs),
                 ),
               ),
             ],
@@ -391,7 +386,7 @@ class _PodiumItem extends StatelessWidget {
               decoration: BoxDecoration(
                 color: medalColor,
                 shape: BoxShape.circle,
-                border: Border.all(color: const Color(0xFF1E1E1E), width: 2),
+                border: Border.all(color: AppColors.secondary, width: 2),
               ),
               child: Text(
                 medalLabel,

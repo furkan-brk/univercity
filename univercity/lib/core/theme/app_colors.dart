@@ -105,6 +105,7 @@ abstract class AppColors {
   // ── Gamification / Rank ───────────────────────────────────────────────
   static const rankGoldBg = Color(0xFFFFE0B2); // orange.shade100
   static const rankGoldText = Color(0xFFE65100); // orange.shade700
+  static const bronzeMedal = Color(0xFFCD7F32); // 3rd place podium
   static const trendingOrange = Color(0xFFFF9800); // trending fire icon
   static const trendingGreen = Color(0xFF4CAF50); // trending up icon
 

@@ -29,6 +29,8 @@ abstract class Routes {
   static const blogView = '/blog-view';
   static const blogEditor = '/blog-editor';
   static const locationPicker = '/location-picker';
+  static const helpCenter = '/help-center';
+  static const universityDetail = '/university-detail';
 }
 
 // Convenience alias — Dart doesn't inherit static members,
@@ -64,4 +66,6 @@ abstract class AppRoutes {
   static const blogView = Routes.blogView;
   static const blogEditor = Routes.blogEditor;
   static const locationPicker = Routes.locationPicker;
+  static const helpCenter = Routes.helpCenter;
+  static const universityDetail = Routes.universityDetail;
 }

@@ -8,6 +8,7 @@ import 'package:unipp/core/theme/app_colors.dart';
 import 'package:unipp/core/theme/app_radius.dart';
 import 'package:unipp/core/theme/app_text_styles.dart';
 import 'package:unipp/features/blog/models/blog_model.dart';
+import 'package:unipp/shared/widgets/app_snackbar.dart';
 
 /// Blog editor screen with cover image, title, category, and rich body text.
 /// Inspired by Medium / Nallagram blog patterns.
@@ -60,14 +61,12 @@ class _BlogEditorScreenState extends State<BlogEditorScreen> {
     final body = _bodyCtrl.text.trim();
 
     if (title.isEmpty) {
-      Get.snackbar('Uyari', 'Baslik girmelisiniz',
-          snackPosition: SnackPosition.BOTTOM);
+      AppSnackbar.warning('Uyarı', message: 'Başlık girmelisiniz');
       _titleFocus.requestFocus();
       return;
     }
     if (body.isEmpty || body.length < 50) {
-      Get.snackbar('Uyari', 'Icerik en az 50 karakter olmalidir',
-          snackPosition: SnackPosition.BOTTOM);
+      AppSnackbar.warning('Uyarı', message: 'İçerik en az 50 karakter olmalıdır');
       _bodyFocus.requestFocus();
       return;
     }
@@ -97,18 +96,9 @@ class _BlogEditorScreenState extends State<BlogEditorScreen> {
       await Future.delayed(const Duration(milliseconds: 800)); // Simulate
 
       Get.back();
-      Get.snackbar(
-        'Yayinlandi!',
-        'Blog yazisiniz basariyla yayinlandi',
-        backgroundColor: AppColors.success.withValues(alpha: 0.2),
-        colorText: AppColors.success,
-        snackPosition: SnackPosition.BOTTOM,
-      );
+      AppSnackbar.success('Yayınlandı!', message: 'Blog yazınız başarıyla yayınlandı');
     } catch (e) {
-      Get.snackbar('Hata', 'Blog yayinlanamadi: $e',
-          backgroundColor: AppColors.errorLight,
-          colorText: AppColors.error,
-          snackPosition: SnackPosition.BOTTOM);
+      AppSnackbar.error('Hata', message: 'Blog yayınlanamadı: $e');
     } finally {
       if (mounted) setState(() => _isPublishing = false);
     }

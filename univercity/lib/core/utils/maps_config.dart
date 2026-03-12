@@ -3,6 +3,6 @@ class MapsConfig {
   MapsConfig._();
 
   /// Google Maps / Places / Geocoding API anahtarı.
-  /// Cloud Console'dan edinip buraya yapıştırın.
-  static const String apiKey = 'AIzaSyAmjFLqqxLFwxA3U_P-6NYixqiJb8h9Qw4';
+  /// flutter run --dart-define=GOOGLE_MAPS_API_KEY=YOUR_KEY
+  static const String apiKey = String.fromEnvironment('GOOGLE_MAPS_API_KEY');
 }

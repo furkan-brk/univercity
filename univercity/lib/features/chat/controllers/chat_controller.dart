@@ -14,6 +14,7 @@ class ChatController extends GetxController {
   final RxList<ChatMessage> messages = <ChatMessage>[].obs;
   final RxBool isLoading = false.obs;
   final RxBool isMessagesLoading = false.obs;
+  final RxBool isTyping = false.obs;
   final Rxn<String> error = Rxn<String>();
   final RxString searchQuery = ''.obs;
 

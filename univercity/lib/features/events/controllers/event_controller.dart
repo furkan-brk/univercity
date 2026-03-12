@@ -13,7 +13,7 @@ class EventController extends GetxController {
 
   final offset = 0.obs;
   final hasMore = true.obs;
-  final currentScope = 'in_university'.obs;
+  final currentUniversityId = RxnString();
 
   @override
   void onInit() {
@@ -34,7 +34,7 @@ class EventController extends GetxController {
     errorMessage.value = null;
     try {
       final results = await _eventService.getEvents(
-        scope: currentScope.value,
+        universityId: currentUniversityId.value,
         limit: 20,
         offset: offset.value,
       );
@@ -65,9 +65,6 @@ class EventController extends GetxController {
     if (success) {
       final updated = event.copyWith(
         isAttending: !event.isAttending,
-        attendeeCount: event.isAttending
-            ? event.attendeeCount - 1
-            : event.attendeeCount + 1,
       );
       if (index >= 0) events[index] = updated;
       if (selectedEvent.value?.id == event.id) {
@@ -80,29 +77,26 @@ class EventController extends GetxController {
     }
   }
 
-  void switchScope(String scope) {
-    if (currentScope.value == scope) return;
-    currentScope.value = scope;
+  void filterByUniversity(String? universityId) {
+    currentUniversityId.value = universityId;
     fetchEvents(refresh: true);
   }
 
   Future<void> createEvent({
     required String title,
-    required String description,
+    required DateTime eventDate,
+    String? description,
     String? location,
-    required DateTime startDate,
-    required DateTime endDate,
+    String? clubId,
     int? maxAttendees,
-    required String scope,
   }) async {
     await _eventService.createEvent(
       title: title,
+      eventDate: eventDate,
       description: description,
       location: location,
-      startDate: startDate,
-      endDate: endDate,
+      clubId: clubId,
       maxAttendees: maxAttendees,
-      scope: scope,
     );
     await fetchEvents(refresh: true);
   }

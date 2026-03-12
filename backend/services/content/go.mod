@@ -6,6 +6,7 @@ require (
 	github.com/gofiber/fiber/v2 v2.52.5
 	github.com/jackc/pgx/v5 v5.6.0
 	github.com/univercity/pkg/middleware v0.0.0
+	github.com/univercity/pkg/jwt v0.0.0
 )
 
 require (
@@ -30,3 +31,5 @@ require (
 )
 
 replace github.com/univercity/pkg/middleware => ../../pkg/middleware
+
+replace github.com/univercity/pkg/jwt => ../../pkg/jwt

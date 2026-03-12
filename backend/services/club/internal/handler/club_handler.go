@@ -35,7 +35,7 @@ func (h *ClubHandler) CreateClub(c *fiber.Ctx) error {
 
 	uniID := mw.CurrentUniversityID(c)
 	if uniID == "" {
-		return c.Status(400).JSON(fiber.Map{"error": "university_id required"})
+		return c.Status(400).JSON(fiber.Map{"error": "Kulüp oluşturmak için önce üniversitenizi bağlamalısınız"})
 	}
 
 	club, err := h.repo.Create(c.Context(), body.Name, body.Description, uniID, mw.CurrentUserID(c))

@@ -60,14 +60,7 @@ class _InUniversityFeed extends StatelessWidget {
                 (context, index) {
                   if (index >= controller.inUniFeed.length) {
                     controller.loadInUniFeed();
-                    return const Padding(
-                      padding: EdgeInsets.all(AppSpacing.lg),
-                      child: Center(
-                        child: CircularProgressIndicator(
-                          color: AppColors.primary,
-                        ),
-                      ),
-                    );
+                    return const PostCardSkeleton();
                   }
                   final post = controller.inUniFeed[index];
                   return PostCard(
@@ -139,14 +132,7 @@ class _BetweenFeedState extends State<_BetweenFeed> {
                 (context, index) {
                   if (index >= controller.betweenFeed.length) {
                     controller.loadBetweenFeed();
-                    return const Padding(
-                      padding: EdgeInsets.all(AppSpacing.lg),
-                      child: Center(
-                        child: CircularProgressIndicator(
-                          color: AppColors.primary,
-                        ),
-                      ),
-                    );
+                    return const PostCardSkeleton();
                   }
                   final post = controller.betweenFeed[index];
                   return PostCard(

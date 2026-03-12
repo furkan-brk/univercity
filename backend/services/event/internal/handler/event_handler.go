@@ -25,14 +25,12 @@ var OptionalAuth = mw.OptionalAuth
 // POST /event/events
 func (h *EventHandler) CreateEvent(c *fiber.Ctx) error {
 	var body struct {
-		Title        string     `json:"title"`
-		Description  *string    `json:"description"`
-		ClubID       *string    `json:"club_id"`
-		Location     *string    `json:"location"`
-		StartDate    time.Time  `json:"start_date"`
-		EndDate      *time.Time `json:"end_date"`
-		MaxAttendees *int       `json:"max_attendees"`
-		ImageURL     *string    `json:"image_url"`
+		Title        string  `json:"title"`
+		Description  *string `json:"description"`
+		ClubID       *string `json:"club_id"`
+		Location     *string `json:"location"`
+		EventDate    time.Time `json:"event_date"`
+		MaxAttendees *int    `json:"max_attendees"`
 	}
 	if err := c.BodyParser(&body); err != nil {
 		return c.Status(400).JSON(fiber.Map{"error": "invalid body"})
@@ -42,26 +40,26 @@ func (h *EventHandler) CreateEvent(c *fiber.Ctx) error {
 	}
 
 	uniID := mw.CurrentUniversityID(c)
-	if uniID == "" {
-		return c.Status(400).JSON(fiber.Map{"error": "university_id required"})
-	}
+	creatorID := mw.CurrentUserID(c)
 
 	e := &domain.Event{
 		Title:        body.Title,
 		Description:  body.Description,
-		UniversityID: uniID,
 		ClubID:       body.ClubID,
-		OrganizerID:  mw.CurrentUserID(c),
 		Location:     body.Location,
-		StartDate:    body.StartDate,
-		EndDate:      body.EndDate,
+		EventDate:    body.EventDate,
 		MaxAttendees: body.MaxAttendees,
-		ImageURL:     body.ImageURL,
+	}
+	if uniID != "" {
+		e.UniversityID = &uniID
+	}
+	if creatorID != "" {
+		e.CreatorID = &creatorID
 	}
 
 	created, err := h.repo.Create(c.Context(), e)
 	if err != nil {
-		return c.Status(500).JSON(fiber.Map{"error": "create event failed: " + err.Error()})
+		return c.Status(500).JSON(fiber.Map{"error": "create event failed"})
 	}
 	return c.Status(201).JSON(created)
 }

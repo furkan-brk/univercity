@@ -1,4 +1,3 @@
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:unipp/core/theme/app_colors.dart';
@@ -8,12 +7,15 @@ import 'package:unipp/core/theme/app_text_styles.dart';
 import 'package:unipp/features/explore/controllers/explore_controller.dart';
 import 'package:unipp/features/explore/services/explore_service.dart';
 import 'package:unipp/features/feed/models/post_model.dart';
-import 'package:unipp/routes/app_routes.dart';
 import 'package:unipp/shared/models/user_model.dart';
-import 'package:unipp/shared/widgets/app_avatar.dart';
 import 'package:unipp/shared/widgets/app_chip.dart';
 import 'package:unipp/shared/widgets/app_empty_state.dart';
+import 'package:unipp/shared/widgets/app_post_grid_tile.dart';
 import 'package:unipp/shared/widgets/app_search_bar.dart';
+import 'package:unipp/shared/widgets/app_section_header.dart';
+import 'package:unipp/shared/widgets/app_university_badge.dart';
+import 'package:unipp/shared/widgets/app_user_tile.dart';
+import 'package:unipp/shared/widgets/skeleton_loader.dart';
 
 /// Nallagram-inspired Explore screen with:
 /// - Debounced search bar
@@ -154,7 +156,7 @@ class _TabChips extends StatelessWidget {
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
-// TRENDING GRID — Instagram-style 3-column layout
+// TRENDING GRID — Instagram-style 3-column layout (uses AppPostGridTile)
 // ═══════════════════════════════════════════════════════════════════════════
 
 class _TrendingGrid extends StatelessWidget {
@@ -186,7 +188,7 @@ class _TrendingGrid extends StatelessWidget {
                 child: _TrendingTagStrip(tags: controller.trendingTags),
               ),
 
-            // 3-column grid
+            // 3-column grid using AppPostGridTile
             SliverPadding(
               padding: const EdgeInsets.all(2),
               sliver: SliverGrid(
@@ -196,7 +198,14 @@ class _TrendingGrid extends StatelessWidget {
                       return null;
                     }
                     final post = controller.trendingPosts[index];
-                    return _GridTile(post: post);
+                    return AppPostGridTile(
+                      id: post.id,
+                      mediaUrls: post.mediaUrls,
+                      content: post.content,
+                      likeCount: post.likeCount,
+                      universityName: post.universityName,
+                      isBetweenScope: post.scope == PostScope.between,
+                    );
                   },
                   childCount: controller.trendingPosts.length,
                 ),
@@ -234,108 +243,6 @@ class _TrendingGrid extends StatelessWidget {
         ),
       ),
     );
-  }
-}
-
-class _GridTile extends StatelessWidget {
-  final Post post;
-  const _GridTile({required this.post});
-
-  @override
-  Widget build(BuildContext context) {
-    final hasImage = post.mediaUrls.isNotEmpty;
-
-    return GestureDetector(
-      onTap: () => Get.toNamed(AppRoutes.postDetail, arguments: post.id),
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          // Image or text background
-          if (hasImage)
-            CachedNetworkImage(
-              imageUrl: post.mediaUrls.first,
-              fit: BoxFit.cover,
-              placeholder: (_, __) =>
-                  Container(color: AppColors.inputFill),
-              errorWidget: (_, __, ___) =>
-                  Container(color: AppColors.inputFill),
-            )
-          else
-            Container(
-              color: _textBgColor(post),
-              padding: const EdgeInsets.all(8),
-              child: Center(
-                child: Text(
-                  post.content ?? '',
-                  style: AppTextStyles.gridText,
-                  maxLines: 4,
-                  overflow: TextOverflow.ellipsis,
-                  textAlign: TextAlign.center,
-                ),
-              ),
-            ),
-
-          // Like count overlay (bottom-left)
-          if (hasImage && post.likeCount > 0)
-            Positioned(
-              bottom: 4,
-              left: 4,
-              child: Row(
-                children: [
-                  const Icon(Icons.favorite, color: AppColors.white, size: 12),
-                  const SizedBox(width: 2),
-                  Text(
-                    _compact(post.likeCount),
-                    style: AppTextStyles.gridOverlay.copyWith(
-                      shadows: [
-                        Shadow(blurRadius: 4, color: AppColors.black.withValues(alpha: 0.54)),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-
-          // Multi-image indicator
-          if (post.mediaUrls.length > 1)
-            const Positioned(
-              top: 6,
-              right: 6,
-              child: Icon(Icons.collections, color: AppColors.white, size: 14),
-            ),
-
-          // University badge for between-scope posts
-          if (post.scope == PostScope.between && post.universityName != null)
-            Positioned(
-              top: 4,
-              left: 4,
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-                decoration: BoxDecoration(
-                  color: AppColors.universityBlue.withValues(alpha: 0.8),
-                  borderRadius: BorderRadius.circular(4),
-                ),
-                child: Text(
-                  post.universityName!.length > 8
-                      ? '${post.universityName!.substring(0, 8)}...'
-                      : post.universityName!,
-                  style: AppTextStyles.badge,
-                ),
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-
-  Color _textBgColor(Post post) {
-    final colors = AppGradients.textPostBackgrounds;
-    return colors[post.id.hashCode.abs() % colors.length];
-  }
-
-  String _compact(int n) {
-    if (n >= 1000) return '${(n / 1000).toStringAsFixed(1)}k';
-    return '$n';
   }
 }
 
@@ -393,7 +300,7 @@ class _TrendingTagStrip extends StatelessWidget {
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
-// SEARCH RESULTS — combined users + posts
+// SEARCH RESULTS — combined users + posts (uses AppUserTile, AppPostGridTile)
 // ═══════════════════════════════════════════════════════════════════════════
 
 class _SearchResults extends StatelessWidget {
@@ -404,7 +311,10 @@ class _SearchResults extends StatelessWidget {
   Widget build(BuildContext context) {
     return Obx(() {
       if (controller.isSearching.value) {
-        return const Center(child: CircularProgressIndicator());
+        return ListView.builder(
+          itemCount: 5,
+          itemBuilder: (_, __) => const ListTileSkeleton(),
+        );
       }
 
       final users = controller.userResults;
@@ -419,10 +329,18 @@ class _SearchResults extends StatelessWidget {
 
       return ListView(
         children: [
-          // Users section
+          // Users section (AppSectionHeader + AppUserTile)
           if (users.isNotEmpty) ...[
-            _SectionHeader(title: 'Kisiler', count: users.length),
-            ...users.take(5).map((u) => _UserTile(user: u)),
+            AppSectionHeader(title: 'Kisiler', count: users.length),
+            ...users.take(5).map((u) => AppUserTile(
+                  displayName: u.displayName,
+                  username: u.username,
+                  subtitle: '@${u.username}',
+                  avatarUrl: u.avatarUrl,
+                  trailing: u.universityName != null
+                      ? AppUniversityBadge(name: u.universityName!)
+                      : null,
+                )),
             if (users.length > 5)
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -438,9 +356,9 @@ class _SearchResults extends StatelessWidget {
               ),
           ],
 
-          // Posts section
+          // Posts section (AppSectionHeader + AppPostGridTile)
           if (posts.isNotEmpty) ...[
-            _SectionHeader(title: 'Icerikler', count: posts.length),
+            AppSectionHeader(title: 'Icerikler', count: posts.length),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 2),
               child: GridView.builder(
@@ -453,7 +371,17 @@ class _SearchResults extends StatelessWidget {
                   crossAxisSpacing: 2,
                 ),
                 itemCount: posts.length,
-                itemBuilder: (context, i) => _GridTile(post: posts[i]),
+                itemBuilder: (context, i) {
+                  final post = posts[i];
+                  return AppPostGridTile(
+                    id: post.id,
+                    mediaUrls: post.mediaUrls,
+                    content: post.content,
+                    likeCount: post.likeCount,
+                    universityName: post.universityName,
+                    isBetweenScope: post.scope == PostScope.between,
+                  );
+                },
               ),
             ),
           ],
@@ -494,7 +422,10 @@ class _UniversityDiscovery extends StatelessWidget {
     return Obx(() {
       if (controller.universitiesLoading.value &&
           controller.universities.isEmpty) {
-        return const Center(child: CircularProgressIndicator());
+        return ListView.builder(
+          itemCount: 4,
+          itemBuilder: (_, __) => const ListTileSkeleton(),
+        );
       }
       if (controller.universities.isEmpty) {
         return AppEmptyState(
@@ -708,95 +639,6 @@ class _TagListTile extends StatelessWidget {
         trailing: const Icon(Icons.trending_up,
             color: AppColors.trendingGreen, size: 20),
         onTap: () => Get.find<ExploreController>().searchByTag(tag.name),
-      ),
-    );
-  }
-}
-
-// ═══════════════════════════════════════════════════════════════════════════
-// SHARED COMPONENTS
-// ═══════════════════════════════════════════════════════════════════════════
-
-class _UserTile extends StatelessWidget {
-  final AppUser user;
-  const _UserTile({required this.user});
-
-  @override
-  Widget build(BuildContext context) {
-    return ListTile(
-      onTap: () =>
-          Get.toNamed(AppRoutes.userProfile, arguments: user.username),
-      leading: AppAvatar(
-        url: user.avatarUrl,
-        displayName: user.displayName,
-        radius: 24,
-      ),
-      title: Text(
-        user.displayName,
-        style: AppTextStyles.buttonLabel.copyWith(fontSize: 14),
-      ),
-      subtitle: Text(
-        '@${user.username}',
-        style: AppTextStyles.meta,
-      ),
-      trailing: user.universityName != null
-          ? Container(
-              padding:
-                  const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-              decoration: BoxDecoration(
-                color: AppColors.universityBlueBg,
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(Icons.school,
-                      size: 12, color: AppColors.universityAccent),
-                  const SizedBox(width: 4),
-                  Text(
-                    user.universityName!,
-                    style: AppTextStyles.universityLabel,
-                  ),
-                ],
-              ),
-            )
-          : null,
-    );
-  }
-}
-
-class _SectionHeader extends StatelessWidget {
-  final String title;
-  final int count;
-  const _SectionHeader({required this.title, required this.count});
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-      child: Row(
-        children: [
-          Text(
-            title,
-            style: AppTextStyles.screenTitle.copyWith(fontSize: 16),
-          ),
-          const SizedBox(width: 8),
-          Container(
-            padding:
-                const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-            decoration: BoxDecoration(
-              color: AppColors.cardBorder,
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: Text(
-              '$count',
-              style: AppTextStyles.meta.copyWith(
-                fontWeight: FontWeight.w600,
-                fontSize: 11,
-              ),
-            ),
-          ),
-        ],
       ),
     );
   }

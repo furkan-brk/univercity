@@ -12,6 +12,7 @@ import 'package:unipp/shared/models/user_model.dart';
 import 'package:unipp/shared/widgets/app_avatar.dart';
 import 'package:unipp/shared/widgets/app_empty_state.dart';
 import 'package:unipp/shared/widgets/app_search_bar.dart';
+import 'package:unipp/shared/widgets/skeleton_loader.dart';
 
 class NewMessageChat extends StatefulWidget {
   const NewMessageChat({super.key});
@@ -106,7 +107,10 @@ class _NewMessageChatState extends State<NewMessageChat> {
 
   Widget _buildBody() {
     if (_isSearching) {
-      return const Center(child: CircularProgressIndicator());
+      return ListView.builder(
+        itemCount: 5,
+        itemBuilder: (_, __) => const ListTileSkeleton(),
+      );
     }
 
     if (_searchCtrl.text.trim().isEmpty) {

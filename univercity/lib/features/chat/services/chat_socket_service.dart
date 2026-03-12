@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io' show Platform;
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:get/get.dart';
 import 'package:web_socket_channel/web_socket_channel.dart';
@@ -18,19 +20,25 @@ import 'package:web_socket_channel/web_socket_channel.dart';
 /// socket.disconnect();
 /// ```
 class ChatSocketService extends GetxService {
-  static const String _baseWsUrl = String.fromEnvironment(
-    'WS_BASE_URL',
-    defaultValue: 'ws://10.0.2.2:8000/api/v1',
-  );
+  static const String _envWsUrl = String.fromEnvironment('WS_BASE_URL');
+
+  static String get _baseWsUrl {
+    if (_envWsUrl.isNotEmpty) return _envWsUrl;
+    if (!kIsWeb && Platform.isAndroid) {
+      return 'ws://10.0.2.2:8000/api/v1';
+    }
+    return 'ws://localhost:8000/api/v1';
+  }
 
   final FlutterSecureStorage _storage = const FlutterSecureStorage();
 
   WebSocketChannel? _channel;
-  StreamController<Map<String, dynamic>>? _controller;
+  StreamSubscription? _channelSubscription;
+  final StreamController<Map<String, dynamic>> _controller =
+      StreamController<Map<String, dynamic>>.broadcast();
 
   /// Stream of incoming WS events: `{ event: String, data: Map }`
-  Stream<Map<String, dynamic>> get messageStream =>
-      _controller?.stream ?? const Stream.empty();
+  Stream<Map<String, dynamic>> get messageStream => _controller.stream;
 
   final isConnected = false.obs;
 
@@ -44,15 +52,14 @@ class ChatSocketService extends GetxService {
     try {
       final uri = Uri.parse('$_baseWsUrl/chat/ws?token=$token');
       _channel = WebSocketChannel.connect(uri);
-      _controller = StreamController<Map<String, dynamic>>.broadcast();
 
       isConnected.value = true;
 
-      _channel!.stream.listen(
+      _channelSubscription = _channel!.stream.listen(
         (raw) {
           try {
             final data = jsonDecode(raw as String) as Map<String, dynamic>;
-            _controller?.add(data);
+            _controller.add(data);
           } catch (_) {
             // Ignore malformed frames
           }
@@ -69,18 +76,19 @@ class ChatSocketService extends GetxService {
     }
   }
 
-  /// Disconnects and cleans up resources.
+  /// Disconnects the WebSocket but keeps the stream controller alive.
   void disconnect() {
+    _channelSubscription?.cancel();
+    _channelSubscription = null;
     _channel?.sink.close();
-    _controller?.close();
     _channel = null;
-    _controller = null;
     isConnected.value = false;
   }
 
   @override
   void onClose() {
     disconnect();
+    _controller.close();
     super.onClose();
   }
 }

@@ -1,12 +1,16 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:get/get.dart';
+import 'package:unipp/core/api/api_client.dart';
 import 'package:unipp/core/theme/app_colors.dart';
 import 'package:unipp/core/theme/app_radius.dart';
 import 'package:unipp/core/theme/app_text_styles.dart';
 import 'package:unipp/features/auth/controllers/auth_controller.dart';
 import 'package:unipp/features/settings/controllers/settings_controller.dart';
+import 'package:unipp/features/settings/widgets/language_selector_dialog.dart';
+import 'package:unipp/features/settings/widgets/theme_selector_dialog.dart';
 import 'package:unipp/routes/app_routes.dart';
 import 'package:unipp/shared/widgets/app_avatar.dart';
 
@@ -140,7 +144,7 @@ class AppSettings extends StatelessWidget {
               style: AppTextStyles.bodySm.copyWith(
                   color: AppColors.subtitleText),
             ),
-            onTap: () {},
+            onTap: () => ThemeSelectorDialog.show(),
           ),
           _SettingsTile(
             icon: FontAwesomeIcons.globe,
@@ -150,7 +154,7 @@ class AppSettings extends StatelessWidget {
               style: AppTextStyles.bodySm.copyWith(
                   color: AppColors.subtitleText),
             ),
-            onTap: () {},
+            onTap: () => LanguageSelectorDialog.show(),
           ),
 
           const SizedBox(height: 12),
@@ -160,12 +164,35 @@ class AppSettings extends StatelessWidget {
           _SettingsTile(
             icon: FontAwesomeIcons.circleQuestion,
             label: 'Yardim Merkezi',
-            onTap: () {},
+            onTap: () => Get.toNamed(Routes.helpCenter),
           ),
           _SettingsTile(
             icon: FontAwesomeIcons.commentDots,
             label: 'Geri Bildirim',
             onTap: () {},
+          ),
+
+          const SizedBox(height: 12),
+
+          // ── Geliştirici ────────────────────────────────────────────────
+          _SectionHeader('Gelistirici'),
+          _SettingsTile(
+            icon: FontAwesomeIcons.server,
+            label: 'API URL',
+            trailing: SizedBox(
+              width: 160,
+              child: Text(
+                ApiClient.baseUrl,
+                style: AppTextStyles.caption.copyWith(
+                  color: AppColors.subtitleText,
+                  fontSize: 11,
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.end,
+              ),
+            ),
+            onTap: () => _showApiUrlDialog(),
           ),
 
           const SizedBox(height: 24),
@@ -205,6 +232,94 @@ class AppSettings extends StatelessWidget {
         ],
       ),
     ));
+  }
+
+  void _showApiUrlDialog() {
+    final controller = TextEditingController(text: ApiClient.baseUrl);
+    Get.dialog(
+      AlertDialog(
+        shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppRadius.md)),
+        title: Text('API URL', style: AppTextStyles.h4),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(
+              controller: controller,
+              style: AppTextStyles.bodySm,
+              decoration: InputDecoration(
+                hintText: 'https://xxx.trycloudflare.com/api/v1',
+                hintStyle:
+                    AppTextStyles.caption.copyWith(color: AppColors.hintText),
+                suffixIcon: IconButton(
+                  icon: const Icon(Icons.paste, size: 18),
+                  onPressed: () async {
+                    final data = await Clipboard.getData('text/plain');
+                    if (data?.text != null) {
+                      var url = data!.text!.trim();
+                      // Auto-append /api/v1 if user pastes just the domain
+                      if (!url.contains('/api/')) {
+                        url = url.endsWith('/') ? '${url}api/v1' : '$url/api/v1';
+                      }
+                      controller.text = url;
+                    }
+                  },
+                ),
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'Cloudflare tunnel URL\'ini buraya yapistirin.\nUygulama yeniden baslatilinca aktif olur.',
+              style: AppTextStyles.caption
+                  .copyWith(color: AppColors.subtitleText, fontSize: 11),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () {
+              ApiClient.clearBaseUrl();
+              Get.back();
+              Get.snackbar(
+                'Sifirlandi',
+                'Varsayilan URL\'e donuldu. Uygulamayi yeniden baslatin.',
+                snackPosition: SnackPosition.BOTTOM,
+              );
+            },
+            child: Text('Sifirla',
+                style: AppTextStyles.buttonLabel
+                    .copyWith(color: AppColors.subtitleText)),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.followBlue,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(AppRadius.xs + 2),
+              ),
+            ),
+            onPressed: () {
+              final url = controller.text.trim();
+              if (url.isNotEmpty) {
+                ApiClient.setBaseUrl(url);
+                Get.back();
+                Get.snackbar(
+                  'Kaydedildi',
+                  'Yeni URL: $url\nUygulamayi yeniden baslatin.',
+                  snackPosition: SnackPosition.BOTTOM,
+                  backgroundColor: AppColors.success,
+                  colorText: AppColors.white,
+                );
+              }
+            },
+            child: Text('Kaydet',
+                style: AppTextStyles.buttonLabel.copyWith(
+                  color: AppColors.textOnPrimary,
+                  fontWeight: FontWeight.w600,
+                )),
+          ),
+        ],
+      ),
+    );
   }
 
   void _confirmLogout(BuildContext context) {

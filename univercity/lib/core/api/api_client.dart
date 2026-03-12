@@ -1,28 +1,95 @@
+import 'dart:async';
+import 'dart:io' show Platform;
+
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:get/get.dart' show Get, GetNavigation;
+import 'package:hive/hive.dart';
 import 'package:unipp/core/utils/app_logger.dart';
 
 class ApiClient {
   // API Base URL Configuration:
-  // Cloudflare Tunnel: flutter run --dart-define=API_BASE_URL=https://your-tunnel.trycloudflare.com/api/v1
+  // Cloudflare Tunnel: flutter run --dart-define=API_BASE_URL=https://xxx.trycloudflare.com/api/v1
   // Local network:     flutter run --dart-define=API_BASE_URL=http://192.168.x.x:8000/api/v1
-  // Android emulator:  flutter run (uses default below)
-  // iOS simulator:     flutter run --dart-define=API_BASE_URL=http://localhost:8000/api/v1
-  static const String _baseUrl = String.fromEnvironment(
-    'API_BASE_URL',
-    defaultValue: 'http://10.0.2.2:8000/api/v1',
-  );
+  // Android emulator:  Uses 10.0.2.2 automatically
+  // iOS simulator:     Uses localhost automatically
+  // Desktop/Web:       Uses localhost automatically
+  //
+  // OR set at runtime via: ApiClient.setBaseUrl("https://xxx.trycloudflare.com/api/v1")
+  static const String _envUrl = String.fromEnvironment('API_BASE_URL');
+
+  /// Runtime-overridable base URL (set via dev settings or persisted in Hive)
+  static String? _runtimeUrl;
+
+  static String get baseUrl {
+    // 1. Runtime override (from dev settings / Hive)
+    if (_runtimeUrl != null && _runtimeUrl!.isNotEmpty) return _runtimeUrl!;
+    // 2. Compile-time override (--dart-define)
+    if (_envUrl.isNotEmpty) return _envUrl;
+    // 3. Auto-detect platform
+    if (!kIsWeb && Platform.isAndroid) {
+      return 'http://10.0.2.2:8000/api/v1';
+    }
+    return 'http://localhost:8000/api/v1';
+  }
+
+  /// Change the API base URL at runtime. Persists to Hive for next app launch.
+  static void setBaseUrl(String url) {
+    _runtimeUrl = url;
+    try {
+      final box = Hive.box('settings');
+      box.put('api_base_url', url);
+    } catch (_) {
+      // Hive not initialized yet, runtime-only
+    }
+  }
+
+  /// Load persisted base URL from Hive (call once at app startup)
+  static void loadPersistedUrl() {
+    try {
+      final box = Hive.box('settings');
+      final saved = box.get('api_base_url') as String?;
+      if (saved != null && saved.isNotEmpty) {
+        _runtimeUrl = saved;
+      }
+    } catch (_) {
+      // Box not open yet
+    }
+  }
+
+  /// Clear the runtime override (revert to auto-detect)
+  static void clearBaseUrl() {
+    _runtimeUrl = null;
+    try {
+      final box = Hive.box('settings');
+      box.delete('api_base_url');
+    } catch (_) {}
+  }
 
   late final Dio _dio;
+  late final Dio _refreshDio; // Separate Dio for token refresh (no interceptors)
   final FlutterSecureStorage _storage = const FlutterSecureStorage();
+  Completer<bool>? _refreshCompleter;
 
   ApiClient() {
-    AppLogger.api('Base URL: $_baseUrl');
+    AppLogger.api('Base URL: $baseUrl');
 
     _dio = Dio(BaseOptions(
-      baseUrl: _baseUrl,
+      baseUrl: baseUrl,
       connectTimeout: const Duration(seconds: 10),
       receiveTimeout: const Duration(seconds: 30),
+      headers: {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+      },
+    ));
+
+    // Separate Dio instance for refresh — avoids infinite loop
+    _refreshDio = Dio(BaseOptions(
+      baseUrl: baseUrl,
+      connectTimeout: const Duration(seconds: 10),
+      receiveTimeout: const Duration(seconds: 15),
       headers: {
         'Content-Type': 'application/json',
         'Accept': 'application/json',
@@ -51,6 +118,10 @@ class ApiClient {
             error.requestOptions.headers['Authorization'] = 'Bearer $token';
             final response = await _dio.fetch(error.requestOptions);
             return handler.resolve(response);
+          } else {
+            // Refresh failed — clear tokens and redirect to login
+            await _storage.deleteAll();
+            await Get.offAllNamed('/welcome');
           }
         }
         return handler.next(error);
@@ -59,17 +130,30 @@ class ApiClient {
   }
 
   Future<bool> _refreshToken() async {
+    // If already refreshing, wait for the same result (dedup concurrent 401s)
+    if (_refreshCompleter != null) {
+      return _refreshCompleter!.future;
+    }
+    _refreshCompleter = Completer<bool>();
     try {
       final refreshToken = await _storage.read(key: 'refresh_token');
-      if (refreshToken == null) return false;
-      final response = await _dio.post(
+      if (refreshToken == null) {
+        _refreshCompleter!.complete(false);
+        return false;
+      }
+      // Use _refreshDio (no interceptors) to avoid infinite 401 loop
+      final response = await _refreshDio.post(
         '/auth/refresh',
         data: {'refresh_token': refreshToken},
       );
       await _storage.write(key: 'access_token', value: response.data['access_token']);
+      _refreshCompleter!.complete(true);
       return true;
     } catch (_) {
+      _refreshCompleter!.complete(false);
       return false;
+    } finally {
+      _refreshCompleter = null;
     }
   }
 

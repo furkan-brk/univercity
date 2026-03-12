@@ -1,6 +1,7 @@
 # UX Consistency Auditor — Memory Index
 
 ## Project Context
+- [Full UX Consistency Audit (2026-03-12)](./project_full_ux_audit.md) — 66 issues across 10 areas (31 HIGH, 28 MEDIUM, 7 LOW). Top fixes: StatCard elevation:30, back button icons, form input tokens, AppEmptyState adoption, AppBar title styles.
 - [Auth Flow UX Audit (2026-03-12)](./project_auth_flow_audit.md) — 4 critical issues: session redirect, login/register OTP merge, Worker disposal, UniversityLink no-back
 - [Navigation & Tab Patterns (2026-03-12)](./project_nav_patterns.md) — IndexedStack missing, dead DM button, tab AppBar inconsistency
 

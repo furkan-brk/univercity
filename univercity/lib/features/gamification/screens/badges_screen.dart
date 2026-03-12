@@ -27,18 +27,16 @@ class _BadgesScreenState extends State<BadgesScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.cardBg,
+      backgroundColor: AppColors.scaffoldBg,
       appBar: AppBar(
-        backgroundColor: AppColors.cardBg,
+        backgroundColor: AppColors.white,
+        foregroundColor: AppColors.darkText,
         elevation: 0,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back, color: AppColors.darkText),
           onPressed: () => Get.back(),
         ),
-        title: Text(
-          'Rozetler',
-          style: AppTextStyles.h4,
-        ),
+        title: Text('Rozetler', style: AppTextStyles.screenTitle),
         centerTitle: true,
       ),
       body: Obx(() {

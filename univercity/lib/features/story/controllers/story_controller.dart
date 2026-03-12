@@ -1,6 +1,7 @@
 import 'package:get/get.dart';
 import 'package:unipp/features/story/models/story_model.dart';
 import 'package:unipp/features/story/services/story_service.dart';
+import 'package:unipp/shared/widgets/app_snackbar.dart';
 
 class StoryController extends GetxController {
   final StoryService _storyService = Get.find<StoryService>();
@@ -21,7 +22,7 @@ class StoryController extends GetxController {
       final result = await _storyService.getActiveStories();
       stories.assignAll(result);
     } catch (e) {
-      Get.snackbar('Hata', 'Hikayeler yuklenemedi');
+      AppSnackbar.error('Hata', message: 'Hikayeler yüklenemedi');
     } finally {
       isLoading.value = false;
     }
@@ -37,9 +38,9 @@ class StoryController extends GetxController {
     );
     if (story != null) {
       stories.insert(0, story);
-      Get.snackbar('Basarili', 'Hikaye paylasild');
+      AppSnackbar.success('Başarılı', message: 'Hikaye paylaşıldı');
     } else {
-      Get.snackbar('Hata', 'Hikaye paylasilamadi');
+      AppSnackbar.error('Hata', message: 'Hikaye paylaşılamadı');
     }
   }
 
