@@ -61,6 +61,13 @@ class AuthService {
 
       final data = response.data as Map<String, dynamic>;
 
+      if (data['user'] == null || data['access_token'] == null || data['refresh_token'] == null) {
+        return const AuthResult(
+          success: false,
+          error: 'Sunucudan eksik veri geldi',
+        );
+      }
+
       // Enrich user data with university info
       final userJson = Map<String, dynamic>.from(data['user'] as Map);
       final domain = extractUniversityDomain(email);

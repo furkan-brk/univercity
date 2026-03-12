@@ -45,7 +45,7 @@ class Post {
   bool get isFeatured => isOrganicFeatured || isManualFeatured;
 
   factory Post.fromJson(Map<String, dynamic> json) => Post(
-        id: json['id'] as String? ?? json['_id'] as String,
+        id: json['id'] as String? ?? json['_id'] as String? ?? '',
         authorId: json['author_id'] as String,
         authorUsername: json['author_username'] as String? ?? '',
         authorAvatarUrl: json['author_avatar_url'] as String?,

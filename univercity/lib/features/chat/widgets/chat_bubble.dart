@@ -39,7 +39,6 @@ class _ChatBubbleState extends State<ChatBubble> {
 
   @override
   void initState() {
-    // TODO: implement initState
     super.initState();
     _checkImageUrl();
   }
