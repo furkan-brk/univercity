@@ -6,7 +6,11 @@ class Post {
   final String authorId;
   final String authorUsername;
   final String? authorAvatarUrl;
+  /// Yazarın gamification seviyesi (newcomer / active / popular / leader).
+  /// Backend'den gelmezse 'newcomer' varsayılır.
+  final String? authorLevel;
   final String? universityId;
+  final String? universityName;
   final PostType type;
   final String? content;
   final List<String> mediaUrls;
@@ -19,6 +23,9 @@ class Post {
   final PostScope scope;
   final bool isOrganicFeatured;
   final bool isManualFeatured;
+  final double? latitude;
+  final double? longitude;
+  final String? locationName;
   final DateTime createdAt;
 
   const Post({
@@ -26,7 +33,9 @@ class Post {
     required this.authorId,
     required this.authorUsername,
     this.authorAvatarUrl,
+    this.authorLevel,
     this.universityId,
+    this.universityName,
     required this.type,
     this.content,
     this.mediaUrls = const [],
@@ -39,17 +48,23 @@ class Post {
     this.scope = PostScope.inUniversity,
     this.isOrganicFeatured = false,
     this.isManualFeatured = false,
+    this.latitude,
+    this.longitude,
+    this.locationName,
     required this.createdAt,
   });
 
   bool get isFeatured => isOrganicFeatured || isManualFeatured;
+  bool get hasLocation => latitude != null && longitude != null;
 
   factory Post.fromJson(Map<String, dynamic> json) => Post(
         id: json['id'] as String? ?? json['_id'] as String? ?? '',
-        authorId: json['author_id'] as String,
+        authorId: json['author_id'] as String? ?? '',
         authorUsername: json['author_username'] as String? ?? '',
         authorAvatarUrl: json['author_avatar_url'] as String?,
+        authorLevel: json['author_level'] as String?,
         universityId: json['university_id'] as String?,
+        universityName: json['university_name'] as String?,
         type: _typeFromString(json['type'] as String? ?? 'tweet'),
         content: json['content'] as String?,
         mediaUrls: (json['media_urls'] as List<dynamic>?)?.cast<String>() ?? [],
@@ -62,7 +77,12 @@ class Post {
         scope: _scopeFromString(json['scope'] as String? ?? 'in_university'),
         isOrganicFeatured: json['is_organic_featured'] as bool? ?? false,
         isManualFeatured: json['is_manual_featured'] as bool? ?? false,
-        createdAt: DateTime.parse(json['created_at'] as String),
+        latitude: (json['latitude'] as num?)?.toDouble(),
+        longitude: (json['longitude'] as num?)?.toDouble(),
+        locationName: json['location_name'] as String?,
+        createdAt: json['created_at'] != null
+            ? DateTime.parse(json['created_at'] as String)
+            : DateTime.now(),
       );
 
   static PostType _typeFromString(String s) {

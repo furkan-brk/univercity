@@ -154,6 +154,23 @@ services:
       postgres:
         condition: service_healthy
 
+  chat-service:
+    build:
+      context: ./backend
+      dockerfile: services/chat/Dockerfile
+    environment:
+      PORT: "8004"
+      PG_HOST: postgres
+      PG_USER: univercity
+      PG_PASSWORD: univercity
+      PG_DB: univercity
+      JWT_SECRET: ${JWT_SECRET:-change-this-in-production}
+    ports:
+      - "8004:8004"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
   gateway:
     build:
       context: ./backend
@@ -166,6 +183,7 @@ services:
       - auth-service
       - user-service
       - content-service
+      - chat-service
       - club-service
       - event-service
 

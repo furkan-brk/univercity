@@ -179,3 +179,21 @@ func (r *PostRepo) LikePost(ctx context.Context, postID, userID string) (liked b
 	r.db.QueryRow(ctx, `SELECT like_count FROM posts WHERE id=$1`, postID).Scan(&count)
 	return
 }
+
+// SavePost toggles save and returns new save count.
+func (r *PostRepo) SavePost(ctx context.Context, postID, userID string) (saved bool, count int, err error) {
+	_, insertErr := r.db.Exec(ctx, `
+		INSERT INTO post_saves (post_id, user_id) VALUES ($1, $2)
+	`, postID, userID)
+
+	if insertErr != nil {
+		r.db.Exec(ctx, `DELETE FROM post_saves WHERE post_id=$1 AND user_id=$2`, postID, userID)
+		r.db.Exec(ctx, `UPDATE posts SET save_count = save_count - 1 WHERE id=$1 AND save_count > 0`, postID)
+		saved = false
+	} else {
+		r.db.Exec(ctx, `UPDATE posts SET save_count = save_count + 1 WHERE id=$1`, postID)
+		saved = true
+	}
+	r.db.QueryRow(ctx, `SELECT save_count FROM posts WHERE id=$1`, postID).Scan(&count)
+	return
+}

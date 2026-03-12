@@ -14,6 +14,7 @@ var serviceMap = map[string]string{
 	"auth":    "http://auth-service:8001",
 	"user":    "http://user-service:8002",
 	"content": "http://content-service:8003",
+	"chat":    "http://chat-service:8004",
 	"club":    "http://club-service:8005",
 	"event":   "http://event-service:8006",
 }

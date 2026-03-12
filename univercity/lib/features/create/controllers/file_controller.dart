@@ -1,11 +1,11 @@
 import 'dart:io';
-import 'dart:developer' as dev;
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:unipp/core/utils/app_logger.dart';
 
 class FileController extends GetxController {
   final pickedImage = Rxn<XFile>();
@@ -22,7 +22,7 @@ class FileController extends GetxController {
         pickedImage.value = image;
       }
     } on PlatformException catch (e) {
-      dev.log('Failed to pick Image: $e');
+      AppLogger.error('Failed to pick Image', e);
     }
   }
 
@@ -43,7 +43,7 @@ class FileController extends GetxController {
         pickedFileAsFile.value = File(first.path.toString());
       }
     } on PlatformException catch (e) {
-      dev.log('Failed to pick file: $e');
+      AppLogger.error('Failed to pick file', e);
     }
   }
 

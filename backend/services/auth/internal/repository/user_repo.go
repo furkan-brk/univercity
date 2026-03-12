@@ -76,6 +76,22 @@ func (r *UserRepo) UpsertUser(ctx context.Context, email, username, displayName 
 	return &u, nil
 }
 
+// GetByID returns a user by their UUID.
+func (r *UserRepo) GetByID(ctx context.Context, userID string) (*User, error) {
+	var u User
+	err := r.db.QueryRow(ctx, `
+		SELECT id, email, uni_email, uni_email_verified, username, display_name, university_id, role
+		FROM users WHERE id = $1
+	`, userID).Scan(
+		&u.ID, &u.Email, &u.UniEmail, &u.UniEmailVerified,
+		&u.Username, &u.DisplayName, &u.UniversityID, &u.Role,
+	)
+	if err != nil {
+		return nil, err
+	}
+	return &u, nil
+}
+
 // UpdateUniversityLink links an edu.tr email to an existing user (for Gmail users).
 func (r *UserRepo) UpdateUniversityLink(ctx context.Context, userID, uniEmail string, universityID *string) error {
 	_, err := r.db.Exec(ctx, `

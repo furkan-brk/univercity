@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:unipp/core/theme/app_colors.dart';
+import 'package:unipp/core/theme/app_text_styles.dart';
+import 'package:unipp/features/gamification/widgets/level_ring_avatar.dart';
 import 'package:unipp/features/story/controllers/story_controller.dart';
 import 'package:unipp/features/story/models/story_model.dart';
 import 'package:timeago/timeago.dart' as timeago;
@@ -81,15 +84,15 @@ class _StoryPageViewState extends State<StoryPageView> {
   Widget build(BuildContext context) {
     if (_authorStories.isEmpty) {
       return const Scaffold(
-        backgroundColor: Colors.black,
+        backgroundColor: AppColors.black,
         body: Center(
-          child: Text('Hikaye yok', style: TextStyle(color: Colors.white)),
+          child: Text('Hikaye yok', style: TextStyle(color: AppColors.white)),
         ),
       );
     }
 
     return Scaffold(
-      backgroundColor: Colors.black,
+      backgroundColor: AppColors.black,
       body: PageView.builder(
         controller: _pageController,
         itemCount: _authorStories.length,
@@ -122,12 +125,12 @@ class _StoryPageViewState extends State<StoryPageView> {
                   imageUrl: story.mediaUrl,
                   fit: BoxFit.cover,
                   placeholder: (_, __) => const Center(
-                    child: CircularProgressIndicator(color: Colors.white),
+                    child: CircularProgressIndicator(color: AppColors.white),
                   ),
                   errorWidget: (_, __, ___) => Container(
-                    color: Colors.grey.shade900,
-                    child: const Icon(Icons.broken_image,
-                        color: Colors.white54, size: 48),
+                    color: AppColors.secondaryLight,
+                    child: Icon(Icons.broken_image,
+                        color: AppColors.white.withValues(alpha: 0.54), size: 48),
                   ),
                 ),
 
@@ -138,11 +141,11 @@ class _StoryPageViewState extends State<StoryPageView> {
                   right: 0,
                   height: 160,
                   child: Container(
-                    decoration: const BoxDecoration(
+                    decoration: BoxDecoration(
                       gradient: LinearGradient(
                         begin: Alignment.topCenter,
                         end: Alignment.bottomCenter,
-                        colors: [Colors.black54, Colors.transparent],
+                        colors: [AppColors.black.withValues(alpha: 0.54), Colors.transparent],
                       ),
                     ),
                   ),
@@ -162,8 +165,8 @@ class _StoryPageViewState extends State<StoryPageView> {
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(2),
                             color: i <= _currentStoryIndex
-                                ? Colors.white
-                                : Colors.white38,
+                                ? AppColors.white
+                                : AppColors.white.withValues(alpha: 0.38),
                           ),
                         ),
                       );
@@ -178,21 +181,12 @@ class _StoryPageViewState extends State<StoryPageView> {
                   right: 12,
                   child: Row(
                     children: [
-                      CircleAvatar(
+                      LevelRingAvatar(
                         radius: 16,
-                        backgroundColor: Colors.grey.shade700,
-                        backgroundImage: story.authorAvatarUrl != null
-                            ? NetworkImage(story.authorAvatarUrl!)
-                            : null,
-                        child: story.authorAvatarUrl == null
-                            ? Text(
-                                story.authorUsername.isNotEmpty
-                                    ? story.authorUsername[0].toUpperCase()
-                                    : '?',
-                                style: const TextStyle(
-                                    color: Colors.white, fontSize: 14),
-                              )
-                            : null,
+                        level: story.authorLevel,
+                        displayName: story.authorUsername,
+                        imageUrl: story.authorAvatarUrl,
+                        glowEnabled: true,
                       ),
                       const SizedBox(width: 8),
                       Expanded(
@@ -201,22 +195,20 @@ class _StoryPageViewState extends State<StoryPageView> {
                           children: [
                             Text(
                               story.authorUsername,
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontWeight: FontWeight.w600,
-                                fontSize: 14,
+                              style: AppTextStyles.h6.copyWith(
+                                color: AppColors.textOnDark,
                               ),
                             ),
                             Text(
                               timeago.format(story.createdAt, locale: 'tr'),
-                              style: const TextStyle(
-                                  color: Colors.white70, fontSize: 11),
+                              style: AppTextStyles.timestamp.copyWith(
+                                  color: AppColors.textOnDarkMuted),
                             ),
                           ],
                         ),
                       ),
                       IconButton(
-                        icon: const Icon(Icons.close, color: Colors.white),
+                        icon: const Icon(Icons.close, color: AppColors.textOnDark),
                         onPressed: () => Get.back(),
                       ),
                     ],
@@ -230,12 +222,12 @@ class _StoryPageViewState extends State<StoryPageView> {
                   child: Row(
                     children: [
                       const Icon(Icons.visibility,
-                          color: Colors.white70, size: 16),
+                          color: AppColors.textOnDarkMuted, size: 16),
                       const SizedBox(width: 4),
                       Text(
                         '${story.viewCount}',
-                        style: const TextStyle(
-                            color: Colors.white70, fontSize: 13),
+                        style: AppTextStyles.bodySm.copyWith(
+                            color: AppColors.textOnDarkMuted),
                       ),
                     ],
                   ),

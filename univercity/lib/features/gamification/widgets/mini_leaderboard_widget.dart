@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:unipp/core/theme/app_colors.dart';
+import 'package:unipp/core/theme/app_radius.dart';
+import 'package:unipp/core/theme/app_text_styles.dart';
 import 'package:unipp/features/gamification/controllers/gamification_controller.dart';
 import 'package:unipp/features/gamification/models/gamification_model.dart';
 import 'package:unipp/routes/app_routes.dart';
@@ -20,11 +23,11 @@ class MiniLeaderboardWidget extends StatelessWidget {
         margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(14),
+          color: AppColors.cardBg,
+          borderRadius: BorderRadius.circular(AppRadius.searchBar),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: 0.05),
+              color: AppColors.shadowLight,
               blurRadius: 10,
               offset: const Offset(0, 2),
             ),
@@ -36,27 +39,24 @@ class MiniLeaderboardWidget extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Row(
+                Row(
                   children: [
-                    Icon(Icons.emoji_events, size: 18, color: Colors.amber),
-                    SizedBox(width: 6),
+                    const Icon(Icons.emoji_events_rounded,
+                        size: 18, color: AppColors.warning),
+                    const SizedBox(width: 6),
                     Text(
-                      'Siralama',
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w700,
-                      ),
+                      'Sıralama',
+                      style: AppTextStyles.h6,
                     ),
                   ],
                 ),
                 GestureDetector(
                   onTap: () => Get.toNamed(AppRoutes.leaderboard),
                   child: Text(
-                    'Tumunu Gor',
-                    style: TextStyle(
-                      fontSize: 12,
+                    'Tümünü Gör',
+                    style: AppTextStyles.caption.copyWith(
                       fontWeight: FontWeight.w600,
-                      color: Colors.blue.shade600,
+                      color: AppColors.darkText,
                     ),
                   ),
                 ),
@@ -78,13 +78,13 @@ class _MiniEntry extends StatelessWidget {
   Color get _rankColor {
     switch (entry.rank) {
       case 1:
-        return Colors.amber;
+        return AppColors.warning;
       case 2:
-        return Colors.grey.shade400;
+        return AppColors.hintText;
       case 3:
-        return Colors.brown.shade300;
+        return AppColors.rankGoldText;
       default:
-        return Colors.grey;
+        return AppColors.subtitleText;
     }
   }
 
@@ -111,7 +111,7 @@ class _MiniEntry extends StatelessWidget {
           const SizedBox(width: 8),
           CircleAvatar(
             radius: 14,
-            backgroundColor: Colors.grey.shade200,
+            backgroundColor: AppColors.avatarFallbackBg,
             backgroundImage:
                 entry.avatarUrl != null ? NetworkImage(entry.avatarUrl!) : null,
             child: entry.avatarUrl == null
@@ -119,7 +119,7 @@ class _MiniEntry extends StatelessWidget {
                     entry.username.isNotEmpty
                         ? entry.username[0].toUpperCase()
                         : '?',
-                    style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600),
+                    style: AppTextStyles.smallLabel,
                   )
                 : null,
           ),
@@ -127,14 +127,14 @@ class _MiniEntry extends StatelessWidget {
           Expanded(
             child: Text(
               entry.username,
-              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500),
+              style: AppTextStyles.bodySm.copyWith(
+                  fontWeight: FontWeight.w500),
               overflow: TextOverflow.ellipsis,
             ),
           ),
           Text(
             '${entry.totalPoints}',
-            style: TextStyle(
-              fontSize: 13,
+            style: AppTextStyles.bodySm.copyWith(
               fontWeight: FontWeight.w700,
               color: entry.levelColor,
             ),

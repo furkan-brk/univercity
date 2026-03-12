@@ -3,6 +3,7 @@ package handler
 import (
 	"github.com/gofiber/fiber/v2"
 	"github.com/jackc/pgx/v5/pgxpool"
+	mw "github.com/univercity/pkg/middleware"
 	"github.com/univercity/services/content/internal/repository"
 )
 
@@ -30,7 +31,7 @@ func (h *StoryHandler) CreateStory(c *fiber.Ctx) error {
 		body.Type = "image"
 	}
 
-	story, err := h.repo.CreateStory(c.Context(), currentUserID(c), currentUniversityID(c), body.MediaURL, body.Type)
+	story, err := h.repo.CreateStory(c.Context(), mw.CurrentUserID(c), mw.CurrentUniversityID(c), body.MediaURL, body.Type)
 	if err != nil {
 		return c.Status(500).JSON(fiber.Map{"error": "create story failed: " + err.Error()})
 	}
@@ -39,8 +40,8 @@ func (h *StoryHandler) CreateStory(c *fiber.Ctx) error {
 
 // GET /content/stories?university_id=...
 func (h *StoryHandler) GetActiveStories(c *fiber.Ctx) error {
-	uniID := c.Query("university_id", currentUniversityID(c))
-	viewerID := currentUserID(c)
+	uniID := c.Query("university_id", mw.CurrentUniversityID(c))
+	viewerID := mw.CurrentUserID(c)
 
 	stories, err := h.repo.GetActiveStories(c.Context(), uniID, viewerID)
 	if err != nil {
@@ -52,7 +53,7 @@ func (h *StoryHandler) GetActiveStories(c *fiber.Ctx) error {
 // GET /content/stories/:id
 func (h *StoryHandler) GetStory(c *fiber.Ctx) error {
 	storyID := c.Params("id")
-	viewerID := currentUserID(c)
+	viewerID := mw.CurrentUserID(c)
 
 	story, err := h.repo.GetByID(c.Context(), storyID, viewerID)
 	if err != nil {
@@ -64,7 +65,7 @@ func (h *StoryHandler) GetStory(c *fiber.Ctx) error {
 // POST /content/stories/:id/view
 func (h *StoryHandler) ViewStory(c *fiber.Ctx) error {
 	storyID := c.Params("id")
-	userID := currentUserID(c)
+	userID := mw.CurrentUserID(c)
 
 	if err := h.repo.ViewStory(c.Context(), storyID, userID); err != nil {
 		return c.Status(500).JSON(fiber.Map{"error": "view failed"})

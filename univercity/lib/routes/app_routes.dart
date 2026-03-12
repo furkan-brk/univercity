@@ -18,8 +18,17 @@ abstract class Routes {
   static const createClub = '/create-club';
   static const events = '/events';
   static const eventDetail = '/event-detail';
+  static const createEvent = '/create-event';
   static const leaderboard = '/leaderboard';
   static const badges = '/badges';
+  static const settings = '/settings';
+  static const story = '/story';
+  static const createStory = '/create-story';
+  static const newMessage = '/new-message';
+  static const calls = '/calls';
+  static const blogView = '/blog-view';
+  static const blogEditor = '/blog-editor';
+  static const locationPicker = '/location-picker';
 }
 
 // Convenience alias — Dart doesn't inherit static members,
@@ -44,6 +53,15 @@ abstract class AppRoutes {
   static const createClub = Routes.createClub;
   static const events = Routes.events;
   static const eventDetail = Routes.eventDetail;
+  static const createEvent = Routes.createEvent;
   static const leaderboard = Routes.leaderboard;
   static const badges = Routes.badges;
+  static const settings = Routes.settings;
+  static const story = Routes.story;
+  static const createStory = Routes.createStory;
+  static const newMessage = Routes.newMessage;
+  static const calls = Routes.calls;
+  static const blogView = Routes.blogView;
+  static const blogEditor = Routes.blogEditor;
+  static const locationPicker = Routes.locationPicker;
 }

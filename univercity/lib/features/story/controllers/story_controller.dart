@@ -54,6 +54,7 @@ class StoryController extends GetxController {
           authorId: old.authorId,
           authorUsername: old.authorUsername,
           authorAvatarUrl: old.authorAvatarUrl,
+          authorLevel: old.authorLevel,
           universityId: old.universityId,
           mediaUrl: old.mediaUrl,
           type: old.type,

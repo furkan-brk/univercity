@@ -12,6 +12,7 @@ import 'package:unipp/features/clubs/screens/clubs_screen.dart';
 import 'package:unipp/features/clubs/screens/create_club_screen.dart';
 import 'package:unipp/features/comments/screens/comments_screen.dart';
 import 'package:unipp/features/create/screens/create_screen.dart';
+import 'package:unipp/features/events/screens/create_event_screen.dart';
 import 'package:unipp/features/events/screens/event_detail_screen.dart';
 import 'package:unipp/features/events/screens/events_screen.dart';
 import 'package:unipp/features/feed/screens/post_detail_screen.dart';
@@ -20,6 +21,14 @@ import 'package:unipp/features/gamification/screens/leaderboard_screen.dart';
 import 'package:unipp/features/profile/screens/edit_profile_screen.dart';
 import 'package:unipp/features/profile/screens/profile_screen.dart';
 import 'package:unipp/features/profile/screens/user_profile_screen.dart';
+import 'package:unipp/features/blog/screens/blog_view_screen.dart';
+import 'package:unipp/features/chat/screens/calls_screen.dart';
+import 'package:unipp/features/chat/screens/new_message_screen.dart';
+import 'package:unipp/features/create/screens/location_picker_screen.dart';
+import 'package:unipp/features/settings/screens/settings_screen.dart';
+import 'package:unipp/features/story/screens/story_screen.dart';
+import 'package:unipp/features/story/screens/create_story_screen.dart';
+import 'package:unipp/features/blog/screens/blog_editor_screen.dart';
 import 'package:unipp/nav.dart';
 import 'app_routes.dart';
 
@@ -77,7 +86,7 @@ class AppPages {
     ),
     GetPage(
       name: Routes.comments,
-      page: () => CommentsPage(postId: Get.arguments as String? ?? ''),
+      page: () => CommentsPage(postId: Get.arguments is String ? Get.arguments as String : ''),
     ),
     GetPage(
       name: Routes.chat,
@@ -108,12 +117,48 @@ class AppPages {
       page: () => const EventDetailScreen(),
     ),
     GetPage(
+      name: Routes.createEvent,
+      page: () => const CreateEventScreen(),
+    ),
+    GetPage(
       name: Routes.leaderboard,
       page: () => const LeaderboardScreen(),
     ),
     GetPage(
       name: Routes.badges,
       page: () => const BadgesScreen(),
+    ),
+    GetPage(
+      name: Routes.settings,
+      page: () => const AppSettings(),
+    ),
+    GetPage(
+      name: Routes.story,
+      page: () => const StoryPageView(),
+    ),
+    GetPage(
+      name: Routes.createStory,
+      page: () => const CreateStoryScreen(),
+    ),
+    GetPage(
+      name: Routes.blogView,
+      page: () => const BlogViewScreen(),
+    ),
+    GetPage(
+      name: Routes.blogEditor,
+      page: () => const BlogEditorScreen(),
+    ),
+    GetPage(
+      name: Routes.newMessage,
+      page: () => const NewMessageChat(),
+    ),
+    GetPage(
+      name: Routes.calls,
+      page: () => const CallsChat(),
+    ),
+    GetPage(
+      name: Routes.locationPicker,
+      page: () => const LocationPickerScreen(),
     ),
   ];
 }

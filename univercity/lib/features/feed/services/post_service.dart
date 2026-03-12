@@ -66,14 +66,25 @@ class PostService {
     String type = 'tweet',
     String scope = 'in_university',
     List<String> tags = const [],
+    double? latitude,
+    double? longitude,
+    String? locationName,
+    String? imageUrl,
   }) async {
     try {
-      final response = await _api.post('/content/posts', data: {
+      final body = <String, dynamic>{
         'content': content,
         'type': type,
         'scope': scope,
         'tags': tags,
-      });
+      };
+      if (imageUrl != null) body['image_url'] = imageUrl;
+      if (latitude != null && longitude != null) {
+        body['latitude'] = latitude;
+        body['longitude'] = longitude;
+        if (locationName != null) body['location_name'] = locationName;
+      }
+      final response = await _api.post('/content/posts', data: body);
       return Post.fromJson(response.data as Map<String, dynamic>);
     } on DioException catch (_) {
       return null;

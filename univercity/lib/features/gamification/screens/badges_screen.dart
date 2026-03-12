@@ -1,7 +1,12 @@
 import 'package:flutter/material.dart' hide Badge;
 import 'package:get/get.dart';
+import 'package:shimmer/shimmer.dart';
+import 'package:unipp/core/theme/app_colors.dart';
+import 'package:unipp/core/theme/app_radius.dart';
+import 'package:unipp/core/theme/app_text_styles.dart';
 import 'package:unipp/features/gamification/controllers/gamification_controller.dart';
 import 'package:unipp/features/gamification/models/gamification_model.dart';
+import 'package:unipp/shared/widgets/app_empty_state.dart';
 
 class BadgesScreen extends StatefulWidget {
   const BadgesScreen({super.key});
@@ -22,25 +27,29 @@ class _BadgesScreenState extends State<BadgesScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.cardBg,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: AppColors.cardBg,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.black),
+          icon: const Icon(Icons.arrow_back, color: AppColors.darkText),
           onPressed: () => Get.back(),
         ),
-        title: const Text(
+        title: Text(
           'Rozetler',
-          style: TextStyle(
-            color: Colors.black,
-            fontSize: 18,
-            fontWeight: FontWeight.w700,
-          ),
+          style: AppTextStyles.h4,
         ),
         centerTitle: true,
       ),
       body: Obx(() {
+        // ── Error state ──────────────────────────────────────────────
+        if (_controller.badgesError.value != null) {
+          return _buildError(
+            _controller.badgesError.value!,
+            onRetry: _controller.fetchBadges,
+          );
+        }
+
         if (_controller.badgesLoading.value) {
           return _buildShimmer();
         }
@@ -77,7 +86,8 @@ class _BadgesScreenState extends State<BadgesScreen> {
     showDialog(
       context: context,
       builder: (context) => Dialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppRadius.chip)),
         child: Padding(
           padding: const EdgeInsets.all(24),
           child: Column(
@@ -87,29 +97,29 @@ class _BadgesScreenState extends State<BadgesScreen> {
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
                   color: badge.isEarned
-                      ? Colors.amber.withValues(alpha: 0.15)
-                      : Colors.grey.shade100,
+                      ? AppColors.warning.withValues(alpha: 0.15)
+                      : AppColors.shimmerBase,
                   shape: BoxShape.circle,
                 ),
                 child: Icon(
                   badge.displayIcon,
                   size: 40,
-                  color: badge.isEarned ? Colors.amber : Colors.grey.shade400,
+                  color: badge.isEarned
+                      ? AppColors.warning
+                      : AppColors.hintText,
                 ),
               ),
               const SizedBox(height: 16),
               Text(
                 badge.name,
-                style: const TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w700,
-                ),
+                style: AppTextStyles.h4,
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 8),
               Text(
                 badge.description,
-                style: TextStyle(fontSize: 13, color: Colors.grey.shade600),
+                style: AppTextStyles.bodySm.copyWith(
+                    color: AppColors.iconDefault),
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 16),
@@ -118,19 +128,18 @@ class _BadgesScreenState extends State<BadgesScreen> {
                   borderRadius: BorderRadius.circular(6),
                   child: LinearProgressIndicator(
                     value: badge.progressRatio,
-                    backgroundColor: Colors.grey.shade200,
+                    backgroundColor: AppColors.disabledBg,
                     valueColor:
-                        const AlwaysStoppedAnimation(Colors.amber),
+                        const AlwaysStoppedAnimation(AppColors.warning),
                     minHeight: 8,
                   ),
                 ),
                 const SizedBox(height: 8),
                 Text(
                   '${badge.currentProgress} / ${badge.criteriaValue}',
-                  style: TextStyle(
-                    fontSize: 13,
+                  style: AppTextStyles.bodySm.copyWith(
                     fontWeight: FontWeight.w600,
-                    color: Colors.grey.shade600,
+                    color: AppColors.iconDefault,
                   ),
                 ),
               ] else ...[
@@ -138,22 +147,22 @@ class _BadgesScreenState extends State<BadgesScreen> {
                   padding:
                       const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
                   decoration: BoxDecoration(
-                    color: Colors.green.shade50,
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: Colors.green.shade200),
+                    color: AppColors.success.withValues(alpha: 0.15),
+                    borderRadius: BorderRadius.circular(AppRadius.pill),
+                    border: Border.all(
+                        color: AppColors.success.withValues(alpha: 0.4)),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Icon(Icons.check_circle,
-                          size: 16, color: Colors.green.shade600),
+                          size: 16, color: AppColors.verified),
                       const SizedBox(width: 6),
                       Text(
-                        'Kazanildi!',
-                        style: TextStyle(
-                          fontSize: 13,
+                        'Kazanıldı!',
+                        style: AppTextStyles.bodySm.copyWith(
                           fontWeight: FontWeight.w600,
-                          color: Colors.green.shade600,
+                          color: AppColors.verified,
                         ),
                       ),
                     ],
@@ -162,7 +171,7 @@ class _BadgesScreenState extends State<BadgesScreen> {
               ],
               const SizedBox(height: 16),
               TextButton(
-                onPressed: () => Navigator.of(context).pop(),
+                onPressed: () => Get.back(),
                 child: const Text('Kapat'),
               ),
             ],
@@ -172,43 +181,71 @@ class _BadgesScreenState extends State<BadgesScreen> {
     );
   }
 
-  Widget _buildShimmer() {
-    return GridView.builder(
-      padding: const EdgeInsets.all(16),
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 3,
-        childAspectRatio: 0.8,
-        crossAxisSpacing: 12,
-        mainAxisSpacing: 12,
+  // ── Error widget ───────────────────────────────────────────────────────
+  Widget _buildError(String message, {required VoidCallback onRetry}) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(32),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const Icon(Icons.wifi_off_rounded,
+                size: 48, color: AppColors.iconLight),
+            const SizedBox(height: 16),
+            Text(
+              message,
+              style: AppTextStyles.bodyMd.copyWith(
+                  color: AppColors.iconDefault),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 16),
+            OutlinedButton.icon(
+              onPressed: onRetry,
+              icon: const Icon(Icons.refresh, size: 18),
+              label: const Text('Tekrar Dene'),
+              style: OutlinedButton.styleFrom(
+                shape: RoundedRectangleBorder(
+                    borderRadius:
+                        BorderRadius.circular(AppRadius.xs + 2)),
+              ),
+            ),
+          ],
+        ),
       ),
-      itemCount: 9,
-      itemBuilder: (context, index) => Container(
-        decoration: BoxDecoration(
-          color: Colors.grey.shade100,
-          borderRadius: BorderRadius.circular(14),
+    );
+  }
+
+  // ── Shimmer loading ────────────────────────────────────────────────────
+  Widget _buildShimmer() {
+    return Shimmer.fromColors(
+      baseColor: AppColors.shimmerBase,
+      highlightColor: AppColors.shimmerHighlight,
+      child: GridView.builder(
+        physics: const NeverScrollableScrollPhysics(),
+        padding: const EdgeInsets.all(16),
+        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: 3,
+          childAspectRatio: 0.8,
+          crossAxisSpacing: 12,
+          mainAxisSpacing: 12,
+        ),
+        itemCount: 9,
+        itemBuilder: (context, index) => Container(
+          decoration: BoxDecoration(
+            color: AppColors.cardBg,
+            borderRadius: BorderRadius.circular(AppRadius.searchBar),
+          ),
         ),
       ),
     );
   }
 
   Widget _buildEmpty() {
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(Icons.military_tech_outlined,
-              size: 56, color: Colors.grey.shade300),
-          const SizedBox(height: 12),
-          Text(
-            'Henuz rozet yok',
-            style: TextStyle(fontSize: 15, color: Colors.grey.shade400),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            'Aktivitelerinle rozetler kazan!',
-            style: TextStyle(fontSize: 13, color: Colors.grey.shade400),
-          ),
-        ],
+    return const Center(
+      child: AppEmptyState(
+        icon: Icons.military_tech_outlined,
+        title: 'Henüz rozet yok',
+        subtitle: 'Aktivitelerinle rozetler kazan!',
       ),
     );
   }
@@ -224,75 +261,85 @@ class _BadgeCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: onTap,
-      child: Container(
-        decoration: BoxDecoration(
-          color: badge.isEarned ? Colors.white : Colors.grey.shade50,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(
-            color: badge.isEarned
-                ? Colors.amber.withValues(alpha: 0.4)
-                : Colors.grey.shade200,
+      child: Opacity(
+        // Kazanılmamış rozetler belirgin şekilde soluk görünür
+        opacity: badge.isEarned ? 1.0 : 0.45,
+        child: Container(
+          decoration: BoxDecoration(
+            color: badge.isEarned ? AppColors.cardBg : AppColors.shimmerBase,
+            borderRadius: BorderRadius.circular(AppRadius.searchBar),
+            border: Border.all(
+              color: badge.isEarned
+                  ? AppColors.warning.withValues(alpha: 0.5)
+                  : AppColors.disabledBg,
+              width: badge.isEarned ? 1.5 : 1.0,
+            ),
+            boxShadow: badge.isEarned
+                ? [
+                    BoxShadow(
+                      color: AppColors.warning.withValues(alpha: 0.35),
+                      blurRadius: 16,
+                      spreadRadius: 2,
+                      offset: const Offset(0, 2),
+                    ),
+                  ]
+                : null,
           ),
-          boxShadow: badge.isEarned
-              ? [
-                  BoxShadow(
-                    color: Colors.amber.withValues(alpha: 0.1),
-                    blurRadius: 8,
-                    offset: const Offset(0, 2),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Stack(
+                alignment: Alignment.center,
+                children: [
+                  Icon(
+                    badge.displayIcon,
+                    size: 32,
+                    color: badge.isEarned
+                        ? AppColors.warning
+                        : AppColors.subtitleText,
                   ),
-                ]
-              : null,
-        ),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Stack(
-              alignment: Alignment.center,
-              children: [
-                Icon(
-                  badge.displayIcon,
-                  size: 32,
-                  color: badge.isEarned
-                      ? Colors.amber
-                      : Colors.grey.shade300,
-                ),
-                if (!badge.isEarned)
-                  Icon(Icons.lock, size: 16, color: Colors.grey.shade400),
-              ],
-            ),
-            const SizedBox(height: 8),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 4),
-              child: Text(
-                badge.name,
-                style: TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w600,
-                  color:
-                      badge.isEarned ? Colors.black : Colors.grey.shade400,
-                ),
-                textAlign: TextAlign.center,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
+                  if (!badge.isEarned)
+                    Positioned(
+                      right: 0,
+                      bottom: 0,
+                      child: Icon(Icons.lock_rounded,
+                          size: 14, color: AppColors.iconDefault),
+                    ),
+                ],
               ),
-            ),
-            if (!badge.isEarned) ...[
-              const SizedBox(height: 4),
+              const SizedBox(height: 8),
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 8),
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(3),
-                  child: LinearProgressIndicator(
-                    value: badge.progressRatio,
-                    backgroundColor: Colors.grey.shade200,
-                    valueColor:
-                        const AlwaysStoppedAnimation(Colors.amber),
-                    minHeight: 3,
+                padding: const EdgeInsets.symmetric(horizontal: 4),
+                child: Text(
+                  badge.name,
+                  style: AppTextStyles.smallLabel.copyWith(
+                    color: badge.isEarned
+                        ? AppColors.darkText
+                        : AppColors.iconDefault,
                   ),
+                  textAlign: TextAlign.center,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
                 ),
               ),
+              if (!badge.isEarned) ...[
+                const SizedBox(height: 4),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(3),
+                    child: LinearProgressIndicator(
+                      value: badge.progressRatio,
+                      backgroundColor: AppColors.disabledBg,
+                      valueColor:
+                          const AlwaysStoppedAnimation(AppColors.warning),
+                      minHeight: 3,
+                    ),
+                  ),
+                ),
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );

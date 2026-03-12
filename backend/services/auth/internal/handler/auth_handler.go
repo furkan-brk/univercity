@@ -252,6 +252,126 @@ func (h *AuthHandler) LinkUniversityEmail(c *fiber.Ctx) error {
 	return c.JSON(resp)
 }
 
+// POST /auth/refresh
+func (h *AuthHandler) RefreshToken(c *fiber.Ctx) error {
+	var body struct {
+		RefreshToken string `json:"refresh_token"`
+	}
+	if err := c.BodyParser(&body); err != nil || body.RefreshToken == "" {
+		return c.Status(400).JSON(fiber.Map{"error": "refresh_token required"})
+	}
+
+	// Parse refresh token (standard claims only, no custom fields)
+	token, err := jwt.Parse(body.RefreshToken, func(t *jwt.Token) (any, error) {
+		if _, ok := t.Method.(*jwt.SigningMethodHMAC); !ok {
+			return nil, fmt.Errorf("unexpected signing method")
+		}
+		return jwtSecret(), nil
+	})
+	if err != nil || !token.Valid {
+		return c.Status(401).JSON(fiber.Map{"error": "invalid or expired refresh token"})
+	}
+
+	claims, ok := token.Claims.(jwt.MapClaims)
+	if !ok {
+		return c.Status(401).JSON(fiber.Map{"error": "invalid token claims"})
+	}
+
+	userID, ok := claims["sub"].(string)
+	if !ok || userID == "" {
+		return c.Status(401).JSON(fiber.Map{"error": "invalid token subject"})
+	}
+
+	// Fetch user from DB to get latest role and university
+	user, err := h.userRepo.GetByID(c.Context(), userID)
+	if err != nil || user == nil {
+		return c.Status(401).JSON(fiber.Map{"error": "user not found"})
+	}
+
+	uniIDStr := ""
+	if user.UniversityID != nil {
+		uniIDStr = *user.UniversityID
+	}
+
+	access, refresh, err := generateTokens(user.ID, uniIDStr, user.Role, user.Username)
+	if err != nil {
+		return c.Status(500).JSON(fiber.Map{"error": "token generation failed"})
+	}
+
+	return c.JSON(fiber.Map{
+		"access_token":  access,
+		"refresh_token": refresh,
+	})
+}
+
+// POST /auth/verify-university-otp  (requires Bearer token)
+func (h *AuthHandler) VerifyUniversityOTP(c *fiber.Ctx) error {
+	// Get user from JWT
+	auth := c.Get("Authorization")
+	if !strings.HasPrefix(auth, "Bearer ") {
+		return c.Status(401).JSON(fiber.Map{"error": "unauthorized"})
+	}
+	tokenStr := strings.TrimPrefix(auth, "Bearer ")
+	token, err := jwt.ParseWithClaims(tokenStr, &jwtClaims{}, func(t *jwt.Token) (any, error) {
+		if _, ok := t.Method.(*jwt.SigningMethodHMAC); !ok {
+			return nil, fmt.Errorf("unexpected signing method")
+		}
+		return jwtSecret(), nil
+	})
+	if err != nil || !token.Valid {
+		return c.Status(401).JSON(fiber.Map{"error": "invalid token"})
+	}
+	claims := token.Claims.(*jwtClaims)
+	userID := claims.UserID
+
+	var body struct {
+		UniEmail string `json:"uni_email"`
+		OTP      string `json:"otp"`
+	}
+	if err := c.BodyParser(&body); err != nil {
+		return c.Status(400).JSON(fiber.Map{"error": "invalid body"})
+	}
+	uniEmail := strings.ToLower(strings.TrimSpace(body.UniEmail))
+	if !domain.IsEduTR(uniEmail) {
+		return c.Status(400).JSON(fiber.Map{"error": "Geçerli bir .edu.tr adresi giriniz"})
+	}
+
+	ok, err := h.verifyAndDeleteOTP(c.Context(), uniEmail, body.OTP)
+	if err != nil {
+		return c.Status(500).JSON(fiber.Map{"error": "otp verification failed"})
+	}
+	if !ok {
+		return c.Status(400).JSON(fiber.Map{"error": "Geçersiz veya süresi dolmuş OTP"})
+	}
+
+	uniDomain, _ := domain.UniversityDomainFromEmail(uniEmail)
+	universityID, err := h.userRepo.GetUniversityIDByDomain(c.Context(), uniDomain)
+	if err != nil {
+		return c.Status(500).JSON(fiber.Map{"error": "university lookup failed"})
+	}
+
+	if err := h.userRepo.UpdateUniversityLink(c.Context(), userID, uniEmail, universityID); err != nil {
+		return c.Status(500).JSON(fiber.Map{"error": "university link failed"})
+	}
+
+	// Generate new tokens with updated university info
+	uniIDStr := ""
+	if universityID != nil {
+		uniIDStr = *universityID
+	}
+	access, refresh, err := generateTokens(userID, uniIDStr, claims.Role, claims.Username)
+	if err != nil {
+		return c.Status(500).JSON(fiber.Map{"error": "token generation failed"})
+	}
+
+	return c.JSON(fiber.Map{
+		"message":           "Üniversite bağlandı",
+		"university_domain": uniDomain,
+		"access_token":      access,
+		"refresh_token":     refresh,
+	})
+}
+
 func generateOTP() (string, error) {
 	max := big.NewInt(999999)
 	n, err := rand.Int(rand.Reader, max)

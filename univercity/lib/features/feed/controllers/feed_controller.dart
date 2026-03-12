@@ -1,6 +1,7 @@
 import 'package:get/get.dart';
 import 'package:unipp/features/feed/models/post_model.dart';
 import 'package:unipp/features/feed/services/post_service.dart';
+import 'package:unipp/features/gamification/controllers/gamification_controller.dart';
 
 class FeedController extends GetxController {
   final PostService _postService = Get.find<PostService>();
@@ -18,6 +19,9 @@ class FeedController extends GetxController {
   final betweenHasMore = true.obs;
 
   final errorMessage = RxnString();
+
+  /// Combined view of all loaded posts (used by PostCard for reactive lookup)
+  List<Post> get posts => [...inUniFeed, ...betweenFeed];
 
   @override
   void onInit() {
@@ -88,52 +92,83 @@ class FeedController extends GetxController {
     final index = inUniFeed.indexWhere((p) => p.id == post.id);
     final betweenIndex = betweenFeed.indexWhere((p) => p.id == post.id);
 
-    final result = await _postService.likePost(post.id);
+    // Optimistic UI: toggle immediately
+    final optimisticLiked = !post.isLiked;
+    final optimisticCount = optimisticLiked
+        ? post.likeCount + 1
+        : (post.likeCount - 1).clamp(0, 999999);
 
-    // Update in the correct list
-    if (index >= 0) {
-      inUniFeed[index] = Post(
-        id: post.id,
-        authorId: post.authorId,
-        authorUsername: post.authorUsername,
-        authorAvatarUrl: post.authorAvatarUrl,
-        universityId: post.universityId,
-        type: post.type,
-        content: post.content,
-        mediaUrls: post.mediaUrls,
-        tags: post.tags,
-        likeCount: result.likeCount,
-        commentCount: post.commentCount,
-        saveCount: post.saveCount,
-        isLiked: result.liked,
-        isSaved: post.isSaved,
-        scope: post.scope,
-        isOrganicFeatured: post.isOrganicFeatured,
-        isManualFeatured: post.isManualFeatured,
-        createdAt: post.createdAt,
-      );
+    void applyUpdate(bool liked, int likeCount) {
+      if (index >= 0) {
+        inUniFeed[index] = Post(
+          id: post.id,
+          authorId: post.authorId,
+          authorUsername: post.authorUsername,
+          authorAvatarUrl: post.authorAvatarUrl,
+          authorLevel: post.authorLevel,
+          universityId: post.universityId,
+          universityName: post.universityName,
+          type: post.type,
+          content: post.content,
+          mediaUrls: post.mediaUrls,
+          tags: post.tags,
+          likeCount: likeCount,
+          commentCount: post.commentCount,
+          saveCount: post.saveCount,
+          isLiked: liked,
+          isSaved: post.isSaved,
+          scope: post.scope,
+          isOrganicFeatured: post.isOrganicFeatured,
+          isManualFeatured: post.isManualFeatured,
+          latitude: post.latitude,
+          longitude: post.longitude,
+          locationName: post.locationName,
+          createdAt: post.createdAt,
+        );
+      }
+      if (betweenIndex >= 0) {
+        betweenFeed[betweenIndex] = Post(
+          id: post.id,
+          authorId: post.authorId,
+          authorUsername: post.authorUsername,
+          authorAvatarUrl: post.authorAvatarUrl,
+          authorLevel: post.authorLevel,
+          universityId: post.universityId,
+          universityName: post.universityName,
+          type: post.type,
+          content: post.content,
+          mediaUrls: post.mediaUrls,
+          tags: post.tags,
+          likeCount: likeCount,
+          commentCount: post.commentCount,
+          saveCount: post.saveCount,
+          isLiked: liked,
+          isSaved: post.isSaved,
+          scope: post.scope,
+          isOrganicFeatured: post.isOrganicFeatured,
+          isManualFeatured: post.isManualFeatured,
+          latitude: post.latitude,
+          longitude: post.longitude,
+          locationName: post.locationName,
+          createdAt: post.createdAt,
+        );
+      }
     }
-    if (betweenIndex >= 0) {
-      betweenFeed[betweenIndex] = Post(
-        id: post.id,
-        authorId: post.authorId,
-        authorUsername: post.authorUsername,
-        authorAvatarUrl: post.authorAvatarUrl,
-        universityId: post.universityId,
-        type: post.type,
-        content: post.content,
-        mediaUrls: post.mediaUrls,
-        tags: post.tags,
-        likeCount: result.likeCount,
-        commentCount: post.commentCount,
-        saveCount: post.saveCount,
-        isLiked: result.liked,
-        isSaved: post.isSaved,
-        scope: post.scope,
-        isOrganicFeatured: post.isOrganicFeatured,
-        isManualFeatured: post.isManualFeatured,
-        createdAt: post.createdAt,
-      );
+
+    // Apply optimistic update immediately
+    applyUpdate(optimisticLiked, optimisticCount);
+
+    try {
+      final result = await _postService.likePost(post.id);
+      // Reconcile with server response
+      applyUpdate(result.liked, result.likeCount);
+      // XP hook: refresh points after like action (fire-and-forget)
+      if (Get.isRegistered<GamificationController>()) {
+        Get.find<GamificationController>().refreshPoints().ignore();
+      }
+    } catch (_) {
+      // Revert optimistic update on failure
+      applyUpdate(post.isLiked, post.likeCount);
     }
   }
 

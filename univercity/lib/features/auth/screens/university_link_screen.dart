@@ -1,5 +1,9 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:unipp/core/theme/app_colors.dart';
+import 'package:unipp/core/theme/app_radius.dart';
+import 'package:unipp/core/theme/app_text_styles.dart';
 import 'package:unipp/features/auth/controllers/auth_controller.dart';
 import 'package:unipp/routes/app_routes.dart';
 import 'package:unipp/shared/models/user_model.dart';
@@ -15,6 +19,8 @@ class UniversityLinkScreen extends StatefulWidget {
 class _UniversityLinkScreenState extends State<UniversityLinkScreen> {
   final _uniEmailController = TextEditingController();
   late final AuthController _authController;
+  late final Worker _otpWorker;
+  late final Worker _errorWorker;
   String? _detectedUniversity;
 
   @override
@@ -25,12 +31,13 @@ class _UniversityLinkScreenState extends State<UniversityLinkScreen> {
   }
 
   void _setupListeners() {
-    ever(_authController.otpSentEmail, (email) {
+    _otpWorker = ever(_authController.otpSentEmail, (email) {
       if (email != null && email == _uniEmailController.text.trim()) {
         Get.toNamed(
           Routes.otp,
           arguments: {
             'email': email,
+            'mode': 'register', // uni link her zaman yeni doğrulama
             'detected_university': _authController.detectedUniversity.value,
             'is_edu_email': _authController.isEduEmail.value,
           },
@@ -38,13 +45,16 @@ class _UniversityLinkScreenState extends State<UniversityLinkScreen> {
       }
     });
 
-    ever(_authController.errorMessage, (error) {
+    _errorWorker = ever(_authController.errorMessage, (error) {
       if (error != null) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(error),
-            backgroundColor: Colors.red.shade700,
-          ),
+        Get.snackbar(
+          'Hata',
+          error,
+          backgroundColor: AppColors.error,
+          colorText: AppColors.white,
+          snackPosition: SnackPosition.BOTTOM,
+          duration: const Duration(seconds: 3),
+          margin: const EdgeInsets.all(12),
         );
         _authController.clearError();
       }
@@ -53,6 +63,8 @@ class _UniversityLinkScreenState extends State<UniversityLinkScreen> {
 
   @override
   void dispose() {
+    _otpWorker.dispose();
+    _errorWorker.dispose();
     _uniEmailController.dispose();
     super.dispose();
   }
@@ -70,7 +82,16 @@ class _UniversityLinkScreenState extends State<UniversityLinkScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.white,
+      appBar: AppBar(
+        backgroundColor: AppColors.white,
+        elevation: 0,
+        foregroundColor: AppColors.black,
+        leading: IconButton(
+          icon: const Icon(CupertinoIcons.back),
+          onPressed: () => Get.back(),
+        ),
+      ),
       body: SafeArea(
         child: LayoutBuilder(
           builder: (context, constraints) => SingleChildScrollView(
@@ -82,21 +103,17 @@ class _UniversityLinkScreenState extends State<UniversityLinkScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     const SizedBox(height: 48),
-                    const Text(
+                    Text(
                       'Üniversiteni bağla',
-                      style: TextStyle(
-                        fontSize: 28,
-                        fontWeight: FontWeight.w800,
-                        color: Colors.black,
+                      style: AppTextStyles.h1.copyWith(
+                        color: AppColors.black,
                       ),
                     ),
                     const SizedBox(height: 10),
                     Text(
                       'Üniversite içeriklerine erişmek ve "In University" akışını görmek için .edu.tr mailinle doğrulama yapman gerekiyor.',
-                      style: TextStyle(
-                        fontSize: 14,
-                        color: Colors.grey.shade600,
-                        height: 1.5,
+                      style: AppTextStyles.bodyMd.copyWith(
+                        color: AppColors.iconDefault,
                       ),
                     ),
                     const SizedBox(height: 36),
@@ -107,24 +124,24 @@ class _UniversityLinkScreenState extends State<UniversityLinkScreen> {
                       autocorrect: false,
                       decoration: InputDecoration(
                         hintText: 'örn. 22soft1038@isik.edu.tr',
-                        hintStyle: TextStyle(color: Colors.grey.shade400),
+                        hintStyle: TextStyle(color: AppColors.hintText),
                         border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                          borderSide: BorderSide(color: Colors.grey.shade300),
+                          borderRadius: BorderRadius.circular(AppRadius.input),
+                          borderSide: BorderSide(color: AppColors.iconLight),
                         ),
                         enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                          borderSide: BorderSide(color: Colors.grey.shade300),
+                          borderRadius: BorderRadius.circular(AppRadius.input),
+                          borderSide: BorderSide(color: AppColors.iconLight),
                         ),
                         focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: BorderRadius.circular(AppRadius.input),
                           borderSide:
-                              const BorderSide(color: Colors.black, width: 1.5),
+                              const BorderSide(color: AppColors.black, width: 1.5),
                         ),
                         contentPadding: const EdgeInsets.symmetric(
                             horizontal: 16, vertical: 16),
                         suffixIcon: _isValidEduEmail
-                            ? const Icon(Icons.verified, color: Colors.green)
+                            ? const Icon(Icons.verified, color: AppColors.verified)
                             : null,
                       ),
                     ),
@@ -133,14 +150,14 @@ class _UniversityLinkScreenState extends State<UniversityLinkScreen> {
                       Row(
                         children: [
                           Icon(Icons.school,
-                              size: 16, color: Colors.blue.shade600),
+                              size: 16, color: AppColors.universityBlue),
                           const SizedBox(width: 6),
                           Text(
                             _detectedUniversity!,
-                            style: TextStyle(
+                            style: const TextStyle(
                               fontSize: 14,
                               fontWeight: FontWeight.w600,
-                              color: Colors.blue.shade700,
+                              color: AppColors.universityBlue,
                             ),
                           ),
                         ],
@@ -160,11 +177,11 @@ class _UniversityLinkScreenState extends State<UniversityLinkScreen> {
                                       _uniEmailController.text.trim())
                                   : null,
                               style: ElevatedButton.styleFrom(
-                                backgroundColor: Colors.black,
-                                foregroundColor: Colors.white,
-                                disabledBackgroundColor: Colors.grey.shade300,
+                                backgroundColor: AppColors.black,
+                                foregroundColor: AppColors.white,
+                                disabledBackgroundColor: AppColors.disabledBg,
                                 shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(14),
+                                  borderRadius: BorderRadius.circular(AppRadius.searchBar),
                                 ),
                               ),
                               child: isLoading
@@ -172,13 +189,11 @@ class _UniversityLinkScreenState extends State<UniversityLinkScreen> {
                                       width: 20,
                                       height: 20,
                                       child: CircularProgressIndicator(
-                                          strokeWidth: 2, color: Colors.white),
+                                          strokeWidth: 2, color: AppColors.white),
                                     )
-                                  : const Text(
+                                  : Text(
                                       'Doğrulama Kodu Gönder',
-                                      style: TextStyle(
-                                          fontSize: 16,
-                                          fontWeight: FontWeight.w600),
+                                      style: AppTextStyles.h5,
                                     ),
                             ),
                           ),
@@ -191,7 +206,7 @@ class _UniversityLinkScreenState extends State<UniversityLinkScreen> {
                               'Şimdi değil (sadece Between Universities görünür)',
                               style: TextStyle(
                                 fontSize: 13,
-                                color: Colors.grey.shade500,
+                                color: AppColors.subtitleText,
                               ),
                             ),
                           ),

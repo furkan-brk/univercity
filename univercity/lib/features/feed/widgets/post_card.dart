@@ -1,6 +1,30 @@
-import 'package:flutter/material.dart';
-import 'package:unipp/features/feed/models/post_model.dart';
+import 'dart:ui';
 
+import 'package:cached_network_image/cached_network_image.dart';
+import 'package:flutter/material.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:get/get.dart';
+import 'package:like_button/like_button.dart';
+import 'package:unipp/core/theme/app_animations.dart';
+import 'package:unipp/core/theme/app_colors.dart';
+import 'package:unipp/core/theme/app_gradients.dart';
+import 'package:unipp/core/theme/app_radius.dart';
+import 'package:unipp/core/theme/app_shadows.dart';
+import 'package:unipp/core/theme/app_spacing.dart';
+import 'package:unipp/core/theme/app_text_styles.dart';
+import 'package:unipp/features/feed/controllers/feed_controller.dart';
+import 'package:unipp/features/feed/models/post_model.dart';
+import 'package:unipp/features/gamification/widgets/level_ring_avatar.dart';
+import 'package:unipp/features/gamification/widgets/point_toast_widget.dart';
+import 'package:unipp/routes/app_routes.dart';
+
+/// Nallagram-inspired full-bleed post card.
+/// – 450px tall rounded card with CachedNetworkImage
+/// – Top gradient overlay for author info
+/// – Bottom frosted-glass action buttons (like / comment / bookmark)
+/// – Text-only posts use inputFill background with centered content
+/// – Double-tap to like with heart animation
+/// – [showUniversity]: inter-university mode badge
 class PostCard extends StatelessWidget {
   final Post post;
   final VoidCallback? onLike;
@@ -15,101 +39,182 @@ class PostCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.grey.shade100),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.04),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
+    final hasImage = post.mediaUrls.isNotEmpty;
+
+    return Padding(
+      padding: const EdgeInsets.only(
+        left: AppSpacing.lg,
+        right: AppSpacing.lg,
+        bottom: AppSpacing.xl,
       ),
-      child: Padding(
-        padding: const EdgeInsets.all(14),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _AuthorRow(post: post, showUniversity: showUniversity),
-            if (post.content != null && post.content!.isNotEmpty) ...[
-              const SizedBox(height: 12),
-              Text(
-                post.content!,
-                style: const TextStyle(fontSize: 14, height: 1.4),
-              ),
-            ],
-            if (post.mediaUrls.isNotEmpty) ...[
-              const SizedBox(height: 12),
-              _MediaGrid(urls: post.mediaUrls),
-            ],
-            if (post.tags.isNotEmpty) ...[
-              const SizedBox(height: 8),
-              Wrap(
-                spacing: 4,
-                children: post.tags.map((tag) => _TagChip(tag: tag)).toList(),
-              ),
-            ],
-            const SizedBox(height: 12),
-            _ActionRow(post: post, onLike: onLike),
-          ],
+      child: Container(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(AppRadius.xl),
+          boxShadow: AppShadows.lg,
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(AppRadius.xl),
+          child: SizedBox(
+            height: 450,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                // ── Base image / text background ────────────────────────
+                hasImage
+                    ? CachedNetworkImage(
+                        imageUrl: post.mediaUrls.first,
+                        fit: BoxFit.cover,
+                        placeholder: (_, __) => Container(
+                          color: AppColors.inputFill,
+                          child: const Center(
+                            child: CircularProgressIndicator(
+                              color: AppColors.primaryLight,
+                              strokeWidth: 2,
+                            ),
+                          ),
+                        ),
+                        errorWidget: (_, __, ___) => Container(
+                          color: AppColors.inputFill,
+                          child: const Icon(Icons.broken_image,
+                              color: AppColors.textTertiary, size: 40),
+                        ),
+                      )
+                    : _TextPostBackground(post: post),
+
+                // ── Gradient overlay (double-tap to like) ───────────────
+                GestureDetector(
+                  onDoubleTap: onLike,
+                  child: Container(
+                    decoration: BoxDecoration(
+                      gradient: AppGradients.postOverlay,
+                    ),
+                  ),
+                ),
+
+                // ── Author info (top) ───────────────────────────────────
+                Positioned(
+                  top: AppSpacing.md,
+                  left: AppSpacing.md,
+                  right: AppSpacing.md,
+                  child: _AuthorHeader(
+                    post: post,
+                    showUniversity: showUniversity,
+                  ),
+                ),
+
+                // ── Action buttons (bottom) ─────────────────────────────
+                Positioned(
+                  bottom: AppSpacing.lg,
+                  left: AppSpacing.xl,
+                  right: AppSpacing.xl,
+                  child: _ActionBar(post: post, onLike: onLike),
+                ),
+              ],
+            ),
+          ),
         ),
       ),
     );
   }
 }
 
-class _AuthorRow extends StatelessWidget {
+// ── Text post background ─────────────────────────────────────────────────────
+class _TextPostBackground extends StatelessWidget {
   final Post post;
-  final bool showUniversity;
-  const _AuthorRow({required this.post, required this.showUniversity});
+  const _TextPostBackground({required this.post});
 
   @override
   Widget build(BuildContext context) {
-    final timeAgo = _formatTime(post.createdAt);
+    return Container(
+      color: AppColors.inputFill,
+      child: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(28),
+          child: Text(
+            post.content ?? '',
+            style: AppTextStyles.bodyLg.copyWith(
+              fontSize: 18,
+              fontWeight: FontWeight.w500,
+              color: AppColors.bodyText,
+            ),
+            textAlign: TextAlign.center,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// ── Author header ────────────────────────────────────────────────────────────
+class _AuthorHeader extends StatelessWidget {
+  final Post post;
+  final bool showUniversity;
+  const _AuthorHeader({required this.post, required this.showUniversity});
+
+  @override
+  Widget build(BuildContext context) {
     return Row(
       children: [
-        CircleAvatar(
-          radius: 18,
-          backgroundColor: Colors.grey.shade200,
-          backgroundImage: post.authorAvatarUrl != null
-              ? NetworkImage(post.authorAvatarUrl!)
-              : null,
-          child: post.authorAvatarUrl == null
-              ? Text(
-                  post.authorUsername.isNotEmpty
-                      ? post.authorUsername[0].toUpperCase()
-                      : '?',
-                  style: const TextStyle(
-                      fontWeight: FontWeight.w600, fontSize: 14),
-                )
-              : null,
+        LevelRingAvatar(
+          imageUrl: post.authorAvatarUrl,
+          displayName: post.authorUsername,
+          level: post.authorLevel ?? 'newcomer',
+          radius: 20,
+          onTap: () =>
+              Get.toNamed(AppRoutes.userProfile, arguments: post.authorUsername),
         ),
-        const SizedBox(width: 10),
+        const SizedBox(width: AppSpacing.sm),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
             children: [
-              Text(
-                '@${post.authorUsername}',
-                style: const TextStyle(
-                    fontWeight: FontWeight.w600, fontSize: 13),
+              Row(
+                children: [
+                  Flexible(
+                    child: Text(
+                      '@${post.authorUsername}',
+                      style: AppTextStyles.username
+                          .copyWith(color: AppColors.textOnDark),
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  if (showUniversity && post.universityName != null) ...[
+                    const SizedBox(width: 6),
+                    _UniBadge(name: post.universityName!),
+                  ],
+                ],
               ),
-              Text(
-                timeAgo,
-                style:
-                    TextStyle(fontSize: 11, color: Colors.grey.shade500),
+              const SizedBox(height: 2),
+              Row(
+                children: [
+                  Text(
+                    _formatTime(post.createdAt),
+                    style: AppTextStyles.timestamp
+                        .copyWith(color: AppColors.textOnDarkMuted),
+                  ),
+                  if (post.hasLocation && post.locationName != null) ...[
+                    const SizedBox(width: AppSpacing.sm),
+                    const Icon(Icons.location_on,
+                        size: 12, color: AppColors.textOnDarkMuted),
+                    const SizedBox(width: 2),
+                    Flexible(
+                      child: Text(
+                        post.locationName!,
+                        style: AppTextStyles.bubbleTime
+                            .copyWith(color: AppColors.textOnDarkMuted),
+                        overflow: TextOverflow.ellipsis,
+                        maxLines: 1,
+                      ),
+                    ),
+                  ],
+                ],
               ),
             ],
           ),
         ),
-        if (post.type != PostType.tweet)
-          _TypeBadge(type: post.type),
-        const SizedBox(width: 8),
-        Icon(Icons.more_horiz, color: Colors.grey.shade400),
+        const Icon(Icons.more_vert, color: AppColors.textOnDarkMuted,
+            semanticLabel: 'Daha fazla seçenek'),
       ],
     );
   }
@@ -123,131 +228,192 @@ class _AuthorRow extends StatelessWidget {
   }
 }
 
-class _TypeBadge extends StatelessWidget {
-  final PostType type;
-  const _TypeBadge({required this.type});
-
-  @override
-  Widget build(BuildContext context) {
-    final label = switch (type) {
-      PostType.photo => 'Fotoğraf',
-      PostType.video => 'Video',
-      PostType.blog => 'Blog',
-      PostType.tweet => '',
-    };
-    if (label.isEmpty) return const SizedBox.shrink();
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-      decoration: BoxDecoration(
-        color: Colors.blue.shade50,
-        borderRadius: BorderRadius.circular(4),
-      ),
-      child: Text(label,
-          style: TextStyle(
-              fontSize: 10,
-              color: Colors.blue.shade700,
-              fontWeight: FontWeight.w600)),
-    );
-  }
-}
-
-class _MediaGrid extends StatelessWidget {
-  final List<String> urls;
-  const _MediaGrid({required this.urls});
-
-  @override
-  Widget build(BuildContext context) {
-    if (urls.length == 1) {
-      return ClipRRect(
-        borderRadius: BorderRadius.circular(8),
-        child: Image.network(
-          urls.first,
-          width: double.infinity,
-          height: 200,
-          fit: BoxFit.cover,
-          errorBuilder: (_, __, ___) => Container(
-            height: 200,
-            color: Colors.grey.shade100,
-            child: Icon(Icons.broken_image, color: Colors.grey.shade400),
-          ),
-        ),
-      );
-    }
-    return GridView.count(
-      crossAxisCount: 2,
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      mainAxisSpacing: 4,
-      crossAxisSpacing: 4,
-      children: urls
-          .take(4)
-          .map((url) => ClipRRect(
-                borderRadius: BorderRadius.circular(6),
-                child: Image.network(url, fit: BoxFit.cover),
-              ))
-          .toList(),
-    );
-  }
-}
-
-class _TagChip extends StatelessWidget {
-  final String tag;
-  const _TagChip({required this.tag});
+class _UniBadge extends StatelessWidget {
+  final String name;
+  const _UniBadge({required this.name});
 
   @override
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
       decoration: BoxDecoration(
-        color: Colors.grey.shade100,
-        borderRadius: BorderRadius.circular(4),
+        color: AppColors.accent.withValues(alpha: 0.85),
+        borderRadius: BorderRadius.circular(AppRadius.xs),
       ),
-      child: Text('#$tag',
-          style: TextStyle(fontSize: 11, color: Colors.blue.shade600)),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(Icons.school, color: AppColors.textOnPrimary, size: 10),
+          const SizedBox(width: 3),
+          Text(name, style: AppTextStyles.badge),
+        ],
+      ),
     );
   }
 }
 
-class _ActionRow extends StatelessWidget {
+// ── Action bar (frosted glass) ───────────────────────────────────────────────
+class _ActionBar extends StatelessWidget {
   final Post post;
   final VoidCallback? onLike;
-  const _ActionRow({required this.post, this.onLike});
+  const _ActionBar({required this.post, this.onLike});
 
   @override
   Widget build(BuildContext context) {
     return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        GestureDetector(
-          onTap: onLike,
-          child: Row(children: [
-            Icon(
-              post.isLiked ? Icons.favorite : Icons.favorite_border,
-              size: 20,
-              color: post.isLiked ? Colors.red : Colors.grey.shade600,
+        Row(
+          children: [
+            // Like button (frosted glass pill)
+            _FrostedLikeButton(post: post, onLike: onLike),
+            const SizedBox(width: AppSpacing.md),
+            // Comment button — toast is triggered by comment submission, not tap
+            _GlassIconButton(
+              icon: FontAwesomeIcons.solidCommentDots,
+              onTap: () => Get.toNamed(AppRoutes.comments, arguments: post.id),
             ),
-            if (post.likeCount > 0) ...[
-              const SizedBox(width: 4),
-              Text('${post.likeCount}',
-                  style: TextStyle(
-                      fontSize: 12, color: Colors.grey.shade600)),
-            ],
-          ]),
-        ),
-        const SizedBox(width: 16),
-        Row(children: [
-          Icon(Icons.chat_bubble_outline,
-              size: 20, color: Colors.grey.shade600),
-          if (post.commentCount > 0) ...[
-            const SizedBox(width: 4),
-            Text('${post.commentCount}',
-                style: TextStyle(
-                    fontSize: 12, color: Colors.grey.shade600)),
           ],
-        ]),
-        const SizedBox(width: 16),
-        Icon(Icons.bookmark_border,
-            size: 20, color: Colors.grey.shade600),
+        ),
+        // Bookmark
+        Semantics(
+          label: 'Kaydet',
+          button: true,
+          child: LikeButton(
+            likeBuilder: (isLiked) => FaIcon(
+              isLiked
+                  ? FontAwesomeIcons.solidBookmark
+                  : FontAwesomeIcons.bookmark,
+              color: AppColors.textOnPrimary,
+              size: 20,
+            ),
+          ),
+        ),
       ],
+    );
+  }
+}
+
+class _FrostedLikeButton extends StatelessWidget {
+  final Post post;
+  final VoidCallback? onLike;
+  const _FrostedLikeButton({required this.post, this.onLike});
+
+  @override
+  Widget build(BuildContext context) {
+    Widget child;
+    try {
+      final ctrl = Get.find<FeedController>();
+      // BUG #2 FIX: Use Builder to get fresh context inside Obx
+      child = Obx(() {
+        final current =
+            ctrl.posts.firstWhereOrNull((p) => p.id == post.id) ?? post;
+        return Builder(
+          builder: (innerContext) => _LikePill(
+            post: current,
+            onTap: () {
+              ctrl.toggleLike(current);
+              if (!current.isLiked) {
+                PointToastWidget.show(
+                  innerContext,
+                  label: '+5 puan',
+                  icon: Icons.favorite_rounded,
+                  color: AppColors.primary,
+                );
+              }
+            },
+          ),
+        );
+      });
+    } catch (_) {
+      child = _LikePill(post: post, onTap: onLike);
+    }
+
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(AppRadius.full),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+        child: child,
+      ),
+    );
+  }
+}
+
+class _LikePill extends StatelessWidget {
+  final Post post;
+  final VoidCallback? onTap;
+  const _LikePill({required this.post, this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      label: post.isLiked ? 'Beğenildi' : 'Beğen',
+      button: true,
+      child: GestureDetector(
+        onTap: onTap,
+        child: AnimatedContainer(
+          duration: AppAnimations.normal,
+          curve: AppAnimations.curve,
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+          decoration: BoxDecoration(
+            color: post.isLiked
+                ? AppColors.primary
+                : AppColors.glassWhite,
+            borderRadius: BorderRadius.circular(AppRadius.full),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const FaIcon(
+                FontAwesomeIcons.solidHeart,
+                color: AppColors.textOnPrimary,
+                size: 18,
+              ),
+              if (post.likeCount > 0) ...[
+                const SizedBox(width: 6),
+                Text(
+                  '${post.likeCount}',
+                  style: AppTextStyles.caption.copyWith(
+                    color: AppColors.textOnPrimary,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _GlassIconButton extends StatelessWidget {
+  final IconData icon;
+  final VoidCallback onTap;
+  const _GlassIconButton({required this.icon, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(AppRadius.full),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+        child: Semantics(
+          label: 'Yorum yap',
+          button: true,
+          child: GestureDetector(
+            onTap: onTap,
+            child: Container(
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: AppColors.glassWhite,
+                borderRadius: BorderRadius.circular(AppRadius.full),
+              ),
+              child: FaIcon(icon, color: AppColors.textOnPrimary, size: 18),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

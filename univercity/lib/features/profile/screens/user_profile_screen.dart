@@ -1,8 +1,24 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:get/get.dart';
+import 'package:unipp/core/theme/app_colors.dart';
+import 'package:unipp/core/theme/app_gradients.dart';
+import 'package:unipp/core/theme/app_radius.dart';
+import 'package:unipp/core/theme/app_spacing.dart';
+import 'package:unipp/core/theme/app_text_styles.dart';
 import 'package:unipp/features/feed/widgets/post_card.dart';
 import 'package:unipp/features/profile/controllers/profile_controller.dart';
+import 'package:unipp/shared/widgets/app_avatar.dart';
+import 'package:unipp/shared/widgets/app_empty_state.dart';
+import 'package:unipp/shared/widgets/app_university_badge.dart';
 
+/// Nallagram-inspired cinematic user profile.
+/// – expandedHeight: 200 SliverAppBar with dark gradient overlay
+/// – Avatar with pink→orange gradient ring (story_widget.dart pattern)
+/// – Follow button: pink→redAccent→orange gradient pill
+/// – Stats in subtle card containers
+/// – University badge with AppColors.universityAccent
+/// – HapticFeedback.lightImpact() on follow toggle
 class UserProfileScreen extends StatefulWidget {
   const UserProfileScreen({super.key});
 
@@ -25,139 +41,209 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
     final controller = Get.find<ProfileController>();
 
     return Scaffold(
-      backgroundColor: Colors.white,
-      appBar: AppBar(
-        title: Text('@$_username'),
-        backgroundColor: Colors.white,
-        foregroundColor: Colors.black,
-        elevation: 0,
-      ),
+      backgroundColor: AppColors.cardBg,
       body: Obx(() {
         if (controller.viewedUserLoading.value) {
           return const Center(child: CircularProgressIndicator());
         }
         final user = controller.viewedUser.value;
         if (user == null) {
-          return Center(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(Icons.person_off,
-                    size: 48, color: Colors.grey.shade300),
-                const SizedBox(height: 12),
-                Text('Kullanıcı bulunamadı',
-                    style: TextStyle(color: Colors.grey.shade500)),
-              ],
-            ),
+          return CustomScrollView(
+            slivers: [
+              SliverAppBar(
+                backgroundColor: AppColors.cardBg,
+                foregroundColor: AppColors.darkText,
+                title: Text('@$_username'),
+                elevation: 0,
+              ),
+              const SliverFillRemaining(
+                child: AppEmptyState(
+                  icon: Icons.person_off,
+                  title: 'Kullanıcı bulunamadı',
+                ),
+              ),
+            ],
           );
         }
+
         return CustomScrollView(
           slivers: [
+            // ── Cinematic SliverAppBar ───────────────────────────────
+            SliverAppBar(
+              expandedHeight: 200,
+              pinned: true,
+              backgroundColor: AppColors.secondary,
+              foregroundColor: AppColors.textOnDark,
+              title: Text(
+                '@$_username',
+                style: AppTextStyles.h5.copyWith(color: AppColors.textOnDark),
+              ),
+              flexibleSpace: FlexibleSpaceBar(
+                background: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    // Dark gradient background
+                    Container(
+                      decoration: const BoxDecoration(
+                        gradient: LinearGradient(
+                          colors: [
+                            AppColors.secondary,
+                            AppColors.secondaryLight,
+                            AppColors.accent,
+                          ],
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                        ),
+                      ),
+                    ),
+                    // Top dark overlay
+                    Container(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [
+                            AppColors.black.withValues(alpha: 0.55),
+                            AppColors.black.withValues(alpha: 0.0),
+                          ],
+                        ),
+                      ),
+                    ),
+                    // Centred avatar with gradient ring
+                    Center(
+                      child: _GradientRingAvatar(
+                        radius: 48,
+                        avatarUrl: user.avatarUrl,
+                        displayName: user.displayName,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+
+            // ── Profile info ─────────────────────────────────────────
             SliverToBoxAdapter(
-              child: Padding(
-                padding: const EdgeInsets.all(20),
+              child: Container(
+                color: AppColors.cardBg,
+                padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.xl, AppSpacing.lg, AppSpacing.xl, 0),
                 child: Column(
                   children: [
-                    CircleAvatar(
-                      radius: 40,
-                      backgroundColor: Colors.grey.shade200,
-                      backgroundImage: user.avatarUrl != null
-                          ? NetworkImage(user.avatarUrl!)
-                          : null,
-                      child: user.avatarUrl == null
-                          ? Text(
-                              user.displayName.isNotEmpty
-                                  ? user.displayName[0].toUpperCase()
-                                  : '?',
-                              style: const TextStyle(
-                                  fontSize: 32,
-                                  fontWeight: FontWeight.w700),
-                            )
-                          : null,
+                    Text(
+                      user.displayName,
+                      style: AppTextStyles.h3.copyWith(
+                          fontWeight: FontWeight.w800),
                     ),
-                    const SizedBox(height: 10),
-                    Text(user.displayName,
-                        style: const TextStyle(
-                            fontSize: 18, fontWeight: FontWeight.w700)),
-                    Text('@${user.username}',
-                        style: TextStyle(
-                            fontSize: 14, color: Colors.grey.shade500)),
+                    AppSpacing.vXxs,
+                    Text(
+                      '@${user.username}',
+                      style: AppTextStyles.bodySm.copyWith(
+                          color: AppColors.subtitleText),
+                    ),
                     if (user.bio != null && user.bio!.isNotEmpty) ...[
-                      const SizedBox(height: 6),
-                      Text(user.bio!,
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                              fontSize: 13,
-                              color: Colors.grey.shade700)),
-                    ],
-                    if (user.universityName != null) ...[
-                      const SizedBox(height: 4),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(Icons.school,
-                              size: 14, color: Colors.blue.shade400),
-                          const SizedBox(width: 4),
-                          Text(user.universityName!,
-                              style: TextStyle(
-                                  fontSize: 13,
-                                  color: Colors.blue.shade600)),
-                        ],
+                      AppSpacing.vSm,
+                      Text(
+                        user.bio!,
+                        textAlign: TextAlign.center,
+                        style: AppTextStyles.bodySm.copyWith(
+                          color: AppColors.iconDefault,
+                        ),
                       ),
                     ],
-                    const SizedBox(height: 16),
+                    if (user.universityName != null) ...[
+                      AppSpacing.vMd,
+                      AppUniversityBadge(
+                        name: user.universityName!,
+                        size: AppUniversityBadgeSize.large,
+                      ),
+                    ],
+                    AppSpacing.vXl,
+                    // Stats row — subtle card containers
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                       children: [
-                        _Stat(
+                        _StatCard(
                             label: 'Takipçi',
                             value: '${user.followers}'),
-                        _Stat(
+                        _StatCard(
                             label: 'Takip',
                             value: '${user.following}'),
-                        _Stat(
+                        _StatCard(
                             label: 'Post',
                             value:
                                 '${controller.viewedUserPosts.length}'),
                       ],
                     ),
-                    const SizedBox(height: 16),
+                    AppSpacing.vLg,
+                    // Follow button — gradient pill
                     Obx(() => SizedBox(
                           width: double.infinity,
-                          child: OutlinedButton(
-                            onPressed: () =>
-                                controller.toggleFollow(user.id),
-                            style: OutlinedButton.styleFrom(
-                              backgroundColor: controller.isFollowing.value
-                                  ? Colors.grey.shade100
-                                  : Colors.blue,
-                              foregroundColor: controller.isFollowing.value
-                                  ? Colors.black
-                                  : Colors.white,
-                              side: BorderSide(
-                                  color: controller.isFollowing.value
-                                      ? Colors.grey.shade300
-                                      : Colors.blue),
-                              shape: RoundedRectangleBorder(
-                                  borderRadius:
-                                      BorderRadius.circular(8)),
+                          height: 48,
+                          child: GestureDetector(
+                            onTap: () {
+                              HapticFeedback.lightImpact();
+                              controller.toggleFollow(user.id);
+                            },
+                            child: AnimatedContainer(
+                              duration: const Duration(milliseconds: 300),
+                              decoration: BoxDecoration(
+                                gradient: controller.isFollowing.value
+                                    ? LinearGradient(
+                                        colors: [
+                                          AppColors.disabledBg,
+                                          AppColors.iconLight,
+                                        ],
+                                      )
+                                    : const LinearGradient(
+                                        colors:
+                                            AppColors.instagramGradient,
+                                        begin: Alignment.centerLeft,
+                                        end: Alignment.centerRight,
+                                      ),
+                                borderRadius:
+                                    BorderRadius.circular(AppRadius.lg),
+                                boxShadow: controller.isFollowing.value
+                                    ? []
+                                    : [
+                                        BoxShadow(
+                                          color: AppColors.primary
+                                              .withValues(alpha: 0.35),
+                                          blurRadius: 12,
+                                          offset: const Offset(0, 4),
+                                        ),
+                                      ],
+                              ),
+                              child: Center(
+                                child: Text(
+                                  controller.isFollowing.value
+                                      ? 'Takip Ediliyor'
+                                      : 'Takip Et',
+                                  style: AppTextStyles.buttonLabel
+                                      .copyWith(
+                                    fontWeight: FontWeight.w700,
+                                    fontSize: 15,
+                                    color: controller.isFollowing.value
+                                        ? AppColors.bodyText
+                                        : AppColors.textOnPrimary,
+                                  ),
+                                ),
+                              ),
                             ),
-                            child: Text(controller.isFollowing.value
-                                ? 'Takip Ediliyor'
-                                : 'Takip Et'),
                           ),
                         )),
-                    const SizedBox(height: 16),
+                    AppSpacing.vLg,
                     const Divider(height: 1),
                   ],
                 ),
               ),
             ),
-            // Posts
+
+            // ── Posts ────────────────────────────────────────────────
             SliverList(
               delegate: SliverChildBuilderDelegate(
-                (context, index) => PostCard(
-                    post: controller.viewedUserPosts[index]),
+                (context, index) =>
+                    PostCard(post: controller.viewedUserPosts[index]),
                 childCount: controller.viewedUserPosts.length,
               ),
             ),
@@ -168,19 +254,74 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
   }
 }
 
-class _Stat extends StatelessWidget {
-  final String label;
-  final String value;
-  const _Stat({required this.label, required this.value});
+// ── Gradient ring avatar (story_widget.dart pattern) ─────────────────────────
+class _GradientRingAvatar extends StatelessWidget {
+  final double radius;
+  final String? avatarUrl;
+  final String displayName;
+
+  const _GradientRingAvatar({
+    required this.radius,
+    this.avatarUrl,
+    required this.displayName,
+  });
 
   @override
   Widget build(BuildContext context) {
-    return Column(children: [
-      Text(value,
-          style:
-              const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
-      Text(label,
-          style: TextStyle(fontSize: 12, color: Colors.grey.shade500)),
-    ]);
+    return Container(
+      width: radius * 2 + 8,
+      height: radius * 2 + 8,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(radius + 5),
+        gradient: AppGradients.storyUnviewed,
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.primary.withValues(alpha: 0.35),
+            spreadRadius: 2,
+            blurRadius: 14,
+            offset: const Offset(0, 5),
+          ),
+        ],
+      ),
+      padding: const EdgeInsets.all(3),
+      child: Container(
+        decoration: BoxDecoration(
+          color: AppColors.cardBg,
+          borderRadius: BorderRadius.circular(radius + 2),
+        ),
+        padding: const EdgeInsets.all(2),
+        child: AppAvatar(
+          radius: radius,
+          url: avatarUrl,
+          displayName: displayName,
+        ),
+      ),
+    );
+  }
+}
+
+// ── Stat card ─────────────────────────────────────────────────────────────────
+class _StatCard extends StatelessWidget {
+  final String label;
+  final String value;
+  const _StatCard({required this.label, required this.value});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+      decoration: BoxDecoration(
+        color: AppColors.sectionBg,
+        borderRadius: BorderRadius.circular(AppRadius.sm),
+        border: Border.all(color: AppColors.borderLight),
+      ),
+      child: Column(
+        children: [
+          Text(value, style: AppTextStyles.countBold),
+          AppSpacing.vXxs,
+          Text(label, style: AppTextStyles.countLabel),
+        ],
+      ),
+    );
   }
 }

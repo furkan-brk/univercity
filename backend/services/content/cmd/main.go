@@ -13,6 +13,16 @@ import (
 	"github.com/univercity/services/content/internal/handler"
 )
 
+const sprint4Migration = `
+ALTER TABLE comments ADD COLUMN IF NOT EXISTS like_count INTEGER DEFAULT 0;
+CREATE TABLE IF NOT EXISTS comment_likes (
+	comment_id  UUID REFERENCES comments(id) ON DELETE CASCADE,
+	user_id     UUID REFERENCES users(id) ON DELETE CASCADE,
+	created_at  TIMESTAMP DEFAULT NOW(),
+	PRIMARY KEY (comment_id, user_id)
+);
+`
+
 const sprint3Migration = `
 CREATE TABLE IF NOT EXISTS stories (
 	id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -81,6 +91,10 @@ func main() {
 	if _, err := db.Exec(ctx, sprint3Migration); err != nil {
 		log.Printf("WARNING: sprint3 migration: %v", err)
 	}
+	// Apply sprint 4 schema (idempotent)
+	if _, err := db.Exec(ctx, sprint4Migration); err != nil {
+		log.Printf("WARNING: sprint4 migration: %v", err)
+	}
 
 	app := fiber.New(fiber.Config{AppName: "UniApp Content Service"})
 	app.Use(cors.New())
@@ -88,6 +102,7 @@ func main() {
 
 	h := handler.New(db)
 	sh := handler.NewStoryHandler(db)
+	ch := handler.NewCommentHandler(db)
 
 	content := app.Group("/content")
 
@@ -96,6 +111,7 @@ func main() {
 	content.Get("/posts/feed", h.GetFeed)
 	content.Get("/posts/user/:user_id", h.GetUserPosts)
 	content.Get("/posts/:id", h.GetPost)
+	content.Get("/posts/:id/comments", ch.GetComments)
 	content.Get("/stories", sh.GetActiveStories)
 	content.Get("/stories/:id", sh.GetStory)
 
@@ -103,6 +119,10 @@ func main() {
 	protected := content.Group("", handler.AuthMiddleware)
 	protected.Post("/posts", h.CreatePost)
 	protected.Post("/posts/:id/like", h.LikePost)
+	protected.Post("/posts/:id/save", h.SavePost)
+	protected.Post("/posts/:id/comments", ch.CreateComment)
+	protected.Post("/posts/:id/comments/:cid/like", ch.LikeComment)
+	protected.Delete("/posts/:id/comments/:cid", ch.DeleteComment)
 	protected.Post("/stories", sh.CreateStory)
 	protected.Post("/stories/:id/view", sh.ViewStory)
 

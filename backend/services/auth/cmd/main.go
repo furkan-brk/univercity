@@ -42,6 +42,8 @@ func main() {
 	auth.Post("/send-otp", h.SendOTP)
 	auth.Post("/verify-otp", h.VerifyOTP)
 	auth.Post("/link-university", h.LinkUniversityEmail)
+	auth.Post("/refresh", h.RefreshToken)
+	auth.Post("/verify-university-otp", h.VerifyUniversityOTP)
 
 	app.Get("/health", func(c *fiber.Ctx) error {
 		return c.JSON(fiber.Map{"status": "ok", "service": "auth"})

@@ -1,12 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:unipp/core/theme/app_colors.dart';
+import 'package:unipp/core/theme/app_radius.dart';
+import 'package:unipp/core/theme/app_spacing.dart';
+import 'package:unipp/core/theme/app_text_styles.dart';
 import 'package:unipp/features/auth/controllers/auth_controller.dart';
 import 'package:unipp/features/feed/widgets/post_card.dart';
 import 'package:unipp/features/gamification/controllers/gamification_controller.dart';
+import 'package:unipp/features/gamification/widgets/badge_showcase_widget.dart';
 import 'package:unipp/features/gamification/widgets/level_badge_widget.dart';
+import 'package:unipp/features/gamification/widgets/level_ring_avatar.dart';
 import 'package:unipp/features/gamification/widgets/points_card_widget.dart';
 import 'package:unipp/features/profile/controllers/profile_controller.dart';
 import 'package:unipp/routes/app_routes.dart';
+import 'package:unipp/shared/widgets/app_empty_state.dart';
 
 class Profile extends StatelessWidget {
   const Profile({super.key});
@@ -20,8 +27,9 @@ class Profile extends StatelessWidget {
     return Obx(() {
       final user = authController.user.value;
       return Scaffold(
-        backgroundColor: Colors.white,
+        backgroundColor: AppColors.surfaceElevated,
         body: RefreshIndicator(
+          color: AppColors.primary,
           onRefresh: () async {
             await profileController.refreshMyProfile();
             await profileController.loadMyPosts(refresh: true);
@@ -32,164 +40,197 @@ class Profile extends StatelessWidget {
               SliverToBoxAdapter(
                 child: Column(
                   children: [
-                    const SizedBox(height: 24),
-                    // Avatar
+                    const SizedBox(height: AppSpacing.xxl),
+
+                    // ── Avatar with level ring ──────────────────────────
                     Stack(
                       alignment: Alignment.bottomRight,
                       children: [
-                        CircleAvatar(
-                          radius: 44,
-                          backgroundColor: Colors.grey.shade200,
-                          backgroundImage: user?.avatarUrl != null
-                              ? NetworkImage(user!.avatarUrl!)
-                              : null,
-                          child: user?.avatarUrl == null
-                              ? Text(
-                                  user?.displayName.isNotEmpty == true
-                                      ? user!.displayName[0].toUpperCase()
-                                      : '?',
-                                  style: const TextStyle(
-                                      fontSize: 36,
-                                      fontWeight: FontWeight.w700),
-                                )
-                              : null,
-                        ),
-                        GestureDetector(
-                          onTap: () => Get.toNamed(AppRoutes.editProfile),
-                          child: Container(
-                            padding: const EdgeInsets.all(4),
-                            decoration: BoxDecoration(
-                              color: Colors.blue,
-                              shape: BoxShape.circle,
-                              border: Border.all(
-                                  color: Colors.white, width: 2),
+                        Obx(() {
+                          final pts = gamificationController.points.value;
+                          return LevelRingAvatar(
+                            imageUrl: user?.avatarUrl,
+                            displayName: user?.displayName ?? '?',
+                            level: pts?.level ?? 'newcomer',
+                            radius: 48,
+                            glowEnabled: true,
+                          );
+                        }),
+                        Semantics(
+                          label: 'Profili düzenle',
+                          button: true,
+                          child: GestureDetector(
+                            onTap: () => Get.toNamed(AppRoutes.editProfile),
+                            child: Container(
+                              width: 28,
+                              height: 28,
+                              decoration: BoxDecoration(
+                                color: AppColors.primary,
+                                shape: BoxShape.circle,
+                                border: Border.all(
+                                    color: AppColors.surfaceElevated, width: 2),
+                              ),
+                              child: const Icon(Icons.edit,
+                                  size: 12, color: AppColors.textOnPrimary,
+                                  semanticLabel: 'Profili düzenle'),
                             ),
-                            child: const Icon(Icons.edit,
-                                size: 14, color: Colors.white),
                           ),
                         ),
                       ],
                     ),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: AppSpacing.md),
+
+                    // ── Display name ────────────────────────────────────
                     Text(
                       user?.displayName ?? 'Kullanıcı',
-                      style: const TextStyle(
-                          fontSize: 18, fontWeight: FontWeight.w700),
+                      style: AppTextStyles.h4,
                     ),
-                    const SizedBox(height: 4),
+                    const SizedBox(height: AppSpacing.xs),
+
+                    // ── Level badge ─────────────────────────────────────
                     Obx(() {
                       final pts = gamificationController.points.value;
                       if (pts == null) return const SizedBox.shrink();
-                      return LevelBadgeWidget(
-                          userPoints: pts, compact: true);
+                      return LevelBadgeWidget(userPoints: pts, compact: true);
                     }),
-                    const SizedBox(height: 4),
+                    const SizedBox(height: AppSpacing.xs),
+
+                    // ── Username ────────────────────────────────────────
                     Text(
                       '@${user?.username ?? ''}',
-                      style: TextStyle(
-                          fontSize: 14, color: Colors.grey.shade500),
+                      style: AppTextStyles.meta,
                     ),
+
+                    // ── Bio ─────────────────────────────────────────────
                     if (user?.bio != null && user!.bio!.isNotEmpty) ...[
                       const SizedBox(height: 6),
                       Padding(
-                        padding:
-                            const EdgeInsets.symmetric(horizontal: 32),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: AppSpacing.xxxl),
                         child: Text(
                           user.bio!,
                           textAlign: TextAlign.center,
-                          style: TextStyle(
-                              fontSize: 13, color: Colors.grey.shade700),
+                          style: AppTextStyles.bodySm.copyWith(
+                            color: AppColors.textSecondary,
+                          ),
                         ),
                       ),
                     ],
+
+                    // ── University ──────────────────────────────────────
                     if (user?.universityName != null) ...[
-                      const SizedBox(height: 4),
+                      const SizedBox(height: AppSpacing.xs),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Icon(Icons.school,
-                              size: 14, color: Colors.blue.shade400),
-                          const SizedBox(width: 4),
+                          const Icon(Icons.school,
+                              size: 14, color: AppColors.accent),
+                          const SizedBox(width: AppSpacing.xs),
                           Text(
                             user!.universityName!,
-                            style: TextStyle(
-                                fontSize: 13,
-                                color: Colors.blue.shade600),
+                            style: AppTextStyles.bodySm
+                                .copyWith(color: AppColors.accent),
                           ),
                         ],
                       ),
                     ],
-                    const SizedBox(height: 20),
-                    // Stats
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                      children: [
-                        _Stat(
-                            label: 'Takipçi',
-                            value: '${user?.followers ?? 0}'),
-                        _Stat(
-                            label: 'Takip',
-                            value: '${user?.following ?? 0}'),
-                        _Stat(
-                            label: 'Post',
-                            value:
-                                '${profileController.myPosts.length}'),
-                      ],
-                    ),
-                    const SizedBox(height: 16),
-                    // Edit profile button
+                    const SizedBox(height: AppSpacing.xl),
+
+                    // ── Stats row with dividers ─────────────────────────
                     Padding(
-                      padding:
-                          const EdgeInsets.symmetric(horizontal: 24),
-                      child: OutlinedButton(
-                        onPressed: () =>
-                            Get.toNamed(AppRoutes.editProfile),
-                        style: OutlinedButton.styleFrom(
-                          minimumSize: const Size.fromHeight(38),
-                          shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(8)),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpacing.xxl),
+                      child: IntrinsicHeight(
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                          children: [
+                            _Stat(
+                                label: 'Takipçi',
+                                value: '${user?.followers ?? 0}'),
+                            Container(
+                              width: 1,
+                              height: 28,
+                              color: AppColors.borderLight,
+                            ),
+                            _Stat(
+                                label: 'Takip',
+                                value: '${user?.following ?? 0}'),
+                            Container(
+                              width: 1,
+                              height: 28,
+                              color: AppColors.borderLight,
+                            ),
+                            _Stat(
+                                label: 'Post',
+                                value:
+                                    '${profileController.myPosts.length}'),
+                          ],
                         ),
-                        child: const Text('Profili Düzenle'),
                       ),
                     ),
-                    const SizedBox(height: 12),
-                    // Gamification points card
+                    const SizedBox(height: AppSpacing.lg),
+
+                    // ── Points card ─────────────────────────────────────
                     Obx(() {
                       final pts = gamificationController.points.value;
                       if (pts == null) return const SizedBox.shrink();
                       return PointsCardWidget(userPoints: pts);
                     }),
-                    const SizedBox(height: 16),
-                    const Divider(height: 1),
+                    const SizedBox(height: AppSpacing.lg),
+
+                    // ── Badge showcase ──────────────────────────────────
+                    const BadgeShowcaseWidget(),
+                    const SizedBox(height: AppSpacing.lg),
+
+                    // ── Edit profile button ─────────────────────────────
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpacing.xxl),
+                      child: OutlinedButton(
+                        onPressed: () => Get.toNamed(AppRoutes.editProfile),
+                        style: OutlinedButton.styleFrom(
+                          minimumSize: const Size.fromHeight(40),
+                          side: const BorderSide(color: AppColors.borderLight),
+                          shape: RoundedRectangleBorder(
+                            borderRadius:
+                                BorderRadius.circular(AppRadius.button),
+                          ),
+                        ),
+                        child: Text(
+                          'Profili Düzenle',
+                          style: AppTextStyles.buttonLabel.copyWith(
+                            color: AppColors.darkText,
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.lg),
+                    const Divider(height: 1, color: AppColors.borderLight),
                   ],
                 ),
               ),
-              // Posts
+
+              // ── Posts ─────────────────────────────────────────────────
               Obx(() {
                 if (profileController.myPostsLoading.value) {
                   return const SliverToBoxAdapter(
                     child: Padding(
-                      padding: EdgeInsets.all(32),
-                      child: Center(child: CircularProgressIndicator()),
+                      padding: EdgeInsets.all(AppSpacing.xxxl),
+                      child: Center(
+                        child: CircularProgressIndicator(
+                          color: AppColors.primary,
+                        ),
+                      ),
                     ),
                   );
                 }
                 if (profileController.myPosts.isEmpty) {
-                  return SliverToBoxAdapter(
+                  return const SliverToBoxAdapter(
                     child: Padding(
-                      padding: const EdgeInsets.all(32),
-                      child: Center(
-                        child: Column(
-                          children: [
-                            Icon(Icons.article_outlined,
-                                size: 40,
-                                color: Colors.grey.shade300),
-                            const SizedBox(height: 8),
-                            Text('Henüz gönderi yok',
-                                style: TextStyle(
-                                    color: Colors.grey.shade400)),
-                          ],
-                        ),
+                      padding: EdgeInsets.all(AppSpacing.xxxl),
+                      child: AppEmptyState(
+                        icon: Icons.article_outlined,
+                        title: 'Henüz gönderi yok',
                       ),
                     ),
                   );
@@ -217,13 +258,12 @@ class _Stat extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(children: [
-      Text(value,
-          style:
-              const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
-      Text(label,
-          style:
-              TextStyle(fontSize: 12, color: Colors.grey.shade500)),
-    ]);
+    return Column(
+      children: [
+        Text(value, style: AppTextStyles.countBold),
+        const SizedBox(height: 2),
+        Text(label, style: AppTextStyles.countLabel),
+      ],
+    );
   }
 }

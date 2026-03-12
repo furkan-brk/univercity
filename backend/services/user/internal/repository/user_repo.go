@@ -114,3 +114,4 @@ func (r *UserRepo) SearchUsers(ctx context.Context, query string, limit int) ([]
 	}
 	return users, nil
 }
+

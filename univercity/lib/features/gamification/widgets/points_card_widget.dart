@@ -1,27 +1,37 @@
 import 'package:flutter/material.dart';
+import 'package:unipp/core/theme/app_colors.dart';
+import 'package:unipp/core/theme/app_radius.dart';
+import 'package:unipp/core/theme/app_text_styles.dart';
 import 'package:unipp/features/gamification/models/gamification_model.dart';
 
 class PointsCardWidget extends StatelessWidget {
   final UserPoints userPoints;
+  final LevelConfig config;
 
-  const PointsCardWidget({super.key, required this.userPoints});
+  const PointsCardWidget({
+    super.key,
+    required this.userPoints,
+    this.config = const LevelConfig(),
+  });
 
   @override
   Widget build(BuildContext context) {
+    final color = userPoints.levelColor(config);
+
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 24),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         gradient: LinearGradient(
           colors: [
-            userPoints.levelColor.withValues(alpha: 0.1),
-            userPoints.levelColor.withValues(alpha: 0.05),
+            color.withValues(alpha: 0.1),
+            color.withValues(alpha: 0.05),
           ],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: userPoints.levelColor.withValues(alpha: 0.2)),
+        borderRadius: BorderRadius.circular(AppRadius.md),
+        border: Border.all(color: color.withValues(alpha: 0.2)),
       ),
       child: Column(
         children: [
@@ -30,12 +40,12 @@ class PointsCardWidget extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
-                color: userPoints.levelColor.withValues(alpha: 0.15),
+                  color: color.withValues(alpha: 0.15),
                   shape: BoxShape.circle,
                 ),
                 child: Icon(
-                  userPoints.levelIcon,
-                  color: userPoints.levelColor,
+                  userPoints.levelIcon(config),
+                  color: color,
                   size: 24,
                 ),
               ),
@@ -45,19 +55,13 @@ class PointsCardWidget extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      userPoints.levelTitle,
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
-                        color: userPoints.levelColor,
-                      ),
+                      userPoints.levelTitle(config),
+                      style: AppTextStyles.h5.copyWith(color: color),
                     ),
                     Text(
                       '${userPoints.totalPoints} puan',
-                      style: TextStyle(
-                        fontSize: 13,
-                        color: Colors.grey.shade600,
-                      ),
+                      style: AppTextStyles.bodySm.copyWith(
+                          color: AppColors.iconDefault),
                     ),
                   ],
                 ),
@@ -65,15 +69,14 @@ class PointsCardWidget extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                 decoration: BoxDecoration(
-                  color: userPoints.levelColor,
-                  borderRadius: BorderRadius.circular(20),
+                  color: color,
+                  borderRadius: BorderRadius.circular(AppRadius.pill),
                 ),
                 child: Text(
                   '${userPoints.totalPoints}',
-                  style: const TextStyle(
-                    fontSize: 16,
+                  style: AppTextStyles.h5.copyWith(
                     fontWeight: FontWeight.w800,
-                    color: Colors.white,
+                    color: AppColors.textOnPrimary,
                   ),
                 ),
               ),
@@ -83,39 +86,44 @@ class PointsCardWidget extends StatelessWidget {
           ClipRRect(
             borderRadius: BorderRadius.circular(6),
             child: TweenAnimationBuilder<double>(
-              tween: Tween(begin: 0, end: userPoints.progress),
+              tween: Tween(begin: 0, end: userPoints.progress(config)),
               duration: const Duration(milliseconds: 600),
               curve: Curves.easeInOut,
               builder: (context, value, _) => LinearProgressIndicator(
                 value: value,
-                backgroundColor: Colors.grey.shade200,
-                valueColor: AlwaysStoppedAnimation(userPoints.levelColor),
+                backgroundColor: AppColors.disabledBg,
+                valueColor: AlwaysStoppedAnimation(color),
                 minHeight: 6,
               ),
             ),
           ),
           const SizedBox(height: 6),
-          if (userPoints.pointsToNextLevel > 0)
+          if (userPoints.pointsToNextLevel(config) > 0)
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  'Sonraki: ${userPoints.nextLevelTitle}',
-                  style: TextStyle(fontSize: 11, color: Colors.grey.shade500),
+                  'Sonraki: ${userPoints.nextLevelTitle(config)}',
+                  style: AppTextStyles.smallLabel.copyWith(
+                    fontWeight: FontWeight.w400,
+                    color: AppColors.subtitleText,
+                  ),
                 ),
                 Text(
-                  '${userPoints.pointsToNextLevel} puan kaldi',
-                  style: TextStyle(fontSize: 11, color: Colors.grey.shade500),
+                  '${userPoints.pointsToNextLevel(config)} puan kaldı',
+                  style: AppTextStyles.smallLabel.copyWith(
+                    fontWeight: FontWeight.w400,
+                    color: AppColors.subtitleText,
+                  ),
                 ),
               ],
             )
           else
             Text(
               'Maksimum seviye!',
-              style: TextStyle(
-                fontSize: 12,
+              style: AppTextStyles.caption.copyWith(
                 fontWeight: FontWeight.w600,
-                color: userPoints.levelColor,
+                color: color,
               ),
             ),
         ],

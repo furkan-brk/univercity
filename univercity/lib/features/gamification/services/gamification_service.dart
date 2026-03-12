@@ -10,8 +10,8 @@ class GamificationService {
     try {
       final response = await _api.get('/user/gamification/points');
       return UserPoints.fromJson(response.data as Map<String, dynamic>);
-    } on DioException catch (_) {
-      return null;
+    } on DioException {
+      rethrow;
     }
   }
 
@@ -29,8 +29,23 @@ class GamificationService {
       return list
           .map((e) => LeaderboardEntry.fromJson(e as Map<String, dynamic>))
           .toList();
-    } on DioException catch (_) {
-      return [];
+    } on DioException {
+      rethrow;
+    }
+  }
+
+  /// Kullanıcının kendi sıralamasını al (top N'de değilse bile)
+  Future<LeaderboardEntry?> getMyRank(String universityId) async {
+    try {
+      final response = await _api.get('/user/gamification/my-rank', params: {
+        'university_id': universityId,
+      });
+      final data = response.data as Map<String, dynamic>;
+      if (data.isEmpty) return null;
+      return LeaderboardEntry.fromJson(data);
+    } on DioException {
+      // Endpoint yoksa veya hata varsa sessizce null dön
+      return null;
     }
   }
 
@@ -42,8 +57,8 @@ class GamificationService {
       return list
           .map((e) => Badge.fromJson(e as Map<String, dynamic>))
           .toList();
-    } on DioException catch (_) {
-      return [];
+    } on DioException {
+      rethrow;
     }
   }
 }

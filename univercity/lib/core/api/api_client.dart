@@ -1,7 +1,6 @@
-import 'dart:developer' as dev;
-
 import 'package:dio/dio.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:unipp/core/utils/app_logger.dart';
 
 class ApiClient {
   // API Base URL Configuration:
@@ -18,7 +17,7 @@ class ApiClient {
   final FlutterSecureStorage _storage = const FlutterSecureStorage();
 
   ApiClient() {
-    dev.log('[API] Base URL: $_baseUrl', name: 'UniApp');
+    AppLogger.api('Base URL: $_baseUrl');
 
     _dio = Dio(BaseOptions(
       baseUrl: _baseUrl,
@@ -36,21 +35,15 @@ class ApiClient {
         if (token != null) {
           options.headers['Authorization'] = 'Bearer $token';
         }
-        dev.log('[API] ${options.method} ${options.uri}', name: 'UniApp');
+        AppLogger.api('${options.method} ${options.uri}');
         return handler.next(options);
       },
       onResponse: (response, handler) {
-        dev.log(
-          '[API] ${response.statusCode} ${response.requestOptions.method} ${response.requestOptions.uri}',
-          name: 'UniApp',
-        );
+        AppLogger.api('${response.statusCode} ${response.requestOptions.method} ${response.requestOptions.uri}');
         return handler.next(response);
       },
       onError: (error, handler) async {
-        dev.log(
-          '[API] ERROR ${error.type.name}: ${error.message} → ${error.requestOptions.uri}',
-          name: 'UniApp',
-        );
+        AppLogger.error('${error.type.name}: ${error.message} → ${error.requestOptions.uri}');
         if (error.response?.statusCode == 401) {
           final refreshed = await _refreshToken();
           if (refreshed) {
@@ -90,4 +83,33 @@ class ApiClient {
       _dio.put(path, data: data);
 
   Future<Response> delete(String path) => _dio.delete(path);
+
+  /// Upload a file using multipart/form-data.
+  /// [filePath] is the absolute path to the file on disk.
+  /// [fieldName] is the form field name (defaults to 'file').
+  /// [extraFields] are additional form fields to include.
+  Future<Response> uploadFile(
+    String path, {
+    required String filePath,
+    String fieldName = 'file',
+    String? fileName,
+    Map<String, dynamic>? extraFields,
+  }) async {
+    final formData = FormData.fromMap({
+      if (extraFields != null) ...extraFields,
+      fieldName: await MultipartFile.fromFile(
+        filePath,
+        filename: fileName,
+      ),
+    });
+    return _dio.post(
+      path,
+      data: formData,
+      options: Options(
+        contentType: 'multipart/form-data',
+        sendTimeout: const Duration(seconds: 60),
+        receiveTimeout: const Duration(seconds: 60),
+      ),
+    );
+  }
 }

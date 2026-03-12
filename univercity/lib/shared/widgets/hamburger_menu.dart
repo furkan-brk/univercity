@@ -1,7 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:unipp/core/theme/app_colors.dart';
+import 'package:unipp/core/theme/app_radius.dart';
+import 'package:unipp/core/theme/app_spacing.dart';
+import 'package:unipp/core/theme/app_text_styles.dart';
 import 'package:unipp/features/auth/controllers/auth_controller.dart';
+import 'package:unipp/routes/app_routes.dart';
 import 'package:unipp/shared/models/user_model.dart';
+import 'package:unipp/shared/widgets/app_avatar.dart';
 
 enum FeedSection { inUniversity, between }
 
@@ -20,62 +26,47 @@ class HamburgerMenu extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Drawer(
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.surfaceElevated,
       child: SafeArea(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // User info header
+            // ── User info header ──────────────────────────────────────────
             Padding(
-              padding:
-                  const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.xl,
+                vertical: AppSpacing.xxl,
+              ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  CircleAvatar(
+                  AppAvatar(
+                    url: user?.avatarUrl,
+                    displayName: user?.displayName ?? '?',
                     radius: 28,
-                    backgroundColor: Colors.grey.shade200,
-                    backgroundImage: user?.avatarUrl != null
-                        ? NetworkImage(user!.avatarUrl!)
-                        : null,
-                    child: user?.avatarUrl == null
-                        ? Text(
-                            (user?.displayName.isNotEmpty == true)
-                                ? user!.displayName[0].toUpperCase()
-                                : '?',
-                            style: const TextStyle(
-                                fontSize: 22, fontWeight: FontWeight.w700),
-                          )
-                        : null,
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: AppSpacing.md),
                   Text(
                     user?.displayName ?? 'Kullanıcı',
-                    style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w700,
-                      color: Colors.black,
-                    ),
+                    style: AppTextStyles.h5,
                   ),
                   Text(
                     '@${user?.username ?? ''}',
-                    style: TextStyle(
-                      fontSize: 13,
-                      color: Colors.grey.shade500,
+                    style: AppTextStyles.bodySm.copyWith(
+                      color: AppColors.textSecondary,
                     ),
                   ),
                   if (user?.universityName != null) ...[
-                    const SizedBox(height: 4),
+                    const SizedBox(height: AppSpacing.xs),
                     Row(
                       children: [
-                        Icon(Icons.school,
-                            size: 13, color: Colors.blue.shade400),
-                        const SizedBox(width: 4),
+                        const Icon(Icons.school,
+                            size: 13, color: AppColors.accent),
+                        const SizedBox(width: AppSpacing.xs),
                         Text(
                           user!.universityName!,
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: Colors.blue.shade600,
+                          style: AppTextStyles.meta.copyWith(
+                            color: AppColors.accent,
                           ),
                         ),
                       ],
@@ -84,23 +75,19 @@ class HamburgerMenu extends StatelessWidget {
                 ],
               ),
             ),
-            const Divider(height: 1),
-            const SizedBox(height: 8),
-            // Section header
+            const Divider(height: 1, color: AppColors.borderLight),
+            const SizedBox(height: AppSpacing.sm),
+
+            // ── Section header ────────────────────────────────────────────
             Padding(
-              padding:
-                  const EdgeInsets.symmetric(horizontal: 20, vertical: 6),
-              child: Text(
-                'BÖLÜM',
-                style: TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w700,
-                  color: Colors.grey.shade400,
-                  letterSpacing: 1.2,
-                ),
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.xl,
+                vertical: 6,
               ),
+              child: Text('BÖLÜM', style: AppTextStyles.overline),
             ),
-            // IN UNIVERSITY tile
+
+            // ── IN UNIVERSITY tile ────────────────────────────────────────
             _SectionTile(
               icon: Icons.school_outlined,
               activeIcon: Icons.school,
@@ -117,7 +104,8 @@ class HamburgerMenu extends StatelessWidget {
                 Navigator.pop(context);
               },
             ),
-            // BETWEEN UNIVERSITY tile
+
+            // ── BETWEEN UNIVERSITY tile ───────────────────────────────────
             _SectionTile(
               icon: Icons.public_outlined,
               activeIcon: Icons.public,
@@ -130,10 +118,11 @@ class HamburgerMenu extends StatelessWidget {
                 Navigator.pop(context);
               },
             ),
-            const SizedBox(height: 8),
-            const Divider(height: 1),
-            const SizedBox(height: 8),
-            // Nav items
+            const SizedBox(height: AppSpacing.sm),
+            const Divider(height: 1, color: AppColors.borderLight),
+            const SizedBox(height: AppSpacing.sm),
+
+            // ── Nav items ─────────────────────────────────────────────────
             _NavTile(
               icon: Icons.bookmark_border,
               label: 'Kaydedilenler',
@@ -142,30 +131,39 @@ class HamburgerMenu extends StatelessWidget {
             _NavTile(
               icon: Icons.groups_outlined,
               label: 'Kulüpler',
-              onTap: () => Navigator.pop(context),
+              onTap: () {
+                Navigator.pop(context);
+                Get.toNamed(AppRoutes.clubs);
+              },
             ),
             _NavTile(
               icon: Icons.event_outlined,
               label: 'Etkinlikler',
-              onTap: () => Navigator.pop(context),
+              onTap: () {
+                Navigator.pop(context);
+                Get.toNamed(AppRoutes.events);
+              },
             ),
             const Spacer(),
-            const Divider(height: 1),
+            const Divider(height: 1, color: AppColors.borderLight),
             _NavTile(
               icon: Icons.settings_outlined,
               label: 'Ayarlar',
-              onTap: () => Navigator.pop(context),
+              onTap: () {
+                Navigator.pop(context);
+                Get.toNamed(AppRoutes.settings);
+              },
             ),
             _NavTile(
               icon: Icons.logout,
               label: 'Çıkış Yap',
-              color: Colors.red.shade400,
+              color: AppColors.error,
               onTap: () {
                 Navigator.pop(context);
                 Get.find<AuthController>().logout();
               },
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: AppSpacing.lg),
           ],
         ),
       ),
@@ -176,12 +174,13 @@ class HamburgerMenu extends StatelessWidget {
     showDialog(
       context: context,
       builder: (_) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: const Text('Üniversite Doğrulaması Gerekli',
-            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
-        content: const Text(
+        shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppRadius.md)),
+        title: Text('Üniversite Doğrulaması Gerekli',
+            style: AppTextStyles.h5),
+        content: Text(
           'In University akışını görmek için üniversite (.edu.tr) mailinle doğrulama yapman gerekiyor.',
-          style: TextStyle(fontSize: 14),
+          style: AppTextStyles.bodyMd,
         ),
         actions: [
           TextButton(
@@ -194,6 +193,7 @@ class HamburgerMenu extends StatelessWidget {
   }
 }
 
+// ── Section tile ────────────────────────────────────────────────────────────
 class _SectionTile extends StatelessWidget {
   final IconData icon;
   final IconData activeIcon;
@@ -215,27 +215,28 @@ class _SectionTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final Color textColor = isSelected
+        ? AppColors.textOnDark
+        : isLocked
+            ? AppColors.textTertiary
+            : AppColors.darkText;
+
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: 2),
       child: Material(
-        color: isSelected ? Colors.black : Colors.transparent,
+        color: isSelected ? AppColors.secondary : Colors.transparent,
         borderRadius: BorderRadius.circular(10),
         child: InkWell(
           borderRadius: BorderRadius.circular(10),
           onTap: onTap,
           child: Padding(
-            padding:
-                const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
             child: Row(
               children: [
                 Icon(
                   isSelected ? activeIcon : icon,
                   size: 22,
-                  color: isSelected
-                      ? Colors.white
-                      : isLocked
-                          ? Colors.grey.shade400
-                          : Colors.black,
+                  color: textColor,
                 ),
                 const SizedBox(width: 14),
                 Expanded(
@@ -244,32 +245,26 @@ class _SectionTile extends StatelessWidget {
                     children: [
                       Text(
                         label,
-                        style: TextStyle(
-                          fontSize: 13,
+                        style: AppTextStyles.chipLabel.copyWith(
                           fontWeight: FontWeight.w700,
-                          color: isSelected
-                              ? Colors.white
-                              : isLocked
-                                  ? Colors.grey.shade400
-                                  : Colors.black,
+                          color: textColor,
                           letterSpacing: 0.5,
                         ),
                       ),
                       Text(
                         subtitle,
-                        style: TextStyle(
-                          fontSize: 11,
+                        style: AppTextStyles.timestamp.copyWith(
                           color: isSelected
-                              ? Colors.white70
-                              : Colors.grey.shade500,
+                              ? AppColors.textOnDarkMuted
+                              : AppColors.textSecondary,
                         ),
                       ),
                     ],
                   ),
                 ),
                 if (isLocked)
-                  Icon(Icons.lock_outline,
-                      size: 16, color: Colors.grey.shade400),
+                  const Icon(Icons.lock_outline,
+                      size: 16, color: AppColors.textTertiary),
               ],
             ),
           ),
@@ -279,6 +274,7 @@ class _SectionTile extends StatelessWidget {
   }
 }
 
+// ── Nav tile ────────────────────────────────────────────────────────────────
 class _NavTile extends StatelessWidget {
   final IconData icon;
   final String label;
@@ -294,12 +290,16 @@ class _NavTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = color ?? Colors.black;
+    final c = color ?? AppColors.darkText;
     return ListTile(
       leading: Icon(icon, size: 22, color: c),
-      title: Text(label,
-          style: TextStyle(
-              fontSize: 14, fontWeight: FontWeight.w500, color: c)),
+      title: Text(
+        label,
+        style: AppTextStyles.bodyMd.copyWith(
+          fontWeight: FontWeight.w500,
+          color: c,
+        ),
+      ),
       horizontalTitleGap: 8,
       onTap: onTap,
       dense: true,

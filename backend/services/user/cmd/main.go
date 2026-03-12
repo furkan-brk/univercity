@@ -13,6 +13,38 @@ import (
 	"github.com/univercity/services/user/internal/handler"
 )
 
+const sprint4Migration = `
+CREATE TABLE IF NOT EXISTS user_points (
+	user_id      UUID PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+	total_points INTEGER DEFAULT 0,
+	updated_at   TIMESTAMP DEFAULT NOW()
+);
+CREATE TABLE IF NOT EXISTS badges (
+	id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+	name            VARCHAR(100) NOT NULL,
+	description     TEXT,
+	icon_url        TEXT DEFAULT '',
+	category        VARCHAR(50) DEFAULT 'general',
+	required_points INTEGER DEFAULT 0,
+	created_at      TIMESTAMP DEFAULT NOW()
+);
+CREATE TABLE IF NOT EXISTS user_badges (
+	user_id    UUID REFERENCES users(id) ON DELETE CASCADE,
+	badge_id   UUID REFERENCES badges(id) ON DELETE CASCADE,
+	earned_at  TIMESTAMP DEFAULT NOW(),
+	PRIMARY KEY (user_id, badge_id)
+);
+INSERT INTO badges (name, description, icon_url, category, required_points)
+SELECT * FROM (VALUES
+	('Başlangıç', 'İlk adımını attın!', '🌱', 'level', 0),
+	('Gelişen', '50 puana ulaştın', '🌿', 'level', 50),
+	('Deneyimli', '200 puana ulaştın', '🌳', 'level', 200),
+	('Uzman', '500 puana ulaştın', '⭐', 'level', 500),
+	('Efsane', '1000 puana ulaştın', '👑', 'level', 1000)
+) AS v(name, description, icon_url, category, required_points)
+WHERE NOT EXISTS (SELECT 1 FROM badges LIMIT 1);
+`
+
 // sprint2Migration ensures Sprint 2 tables exist (idempotent).
 const sprint2Migration = `
 CREATE TABLE IF NOT EXISTS posts (
@@ -49,6 +81,7 @@ CREATE TABLE IF NOT EXISTS comments (
 	post_id     UUID REFERENCES posts(id) ON DELETE CASCADE NOT NULL,
 	author_id   UUID REFERENCES users(id) ON DELETE CASCADE NOT NULL,
 	content     TEXT NOT NULL,
+	like_count  INTEGER DEFAULT 0,
 	created_at  TIMESTAMP DEFAULT NOW()
 );
 `
@@ -67,11 +100,17 @@ func main() {
 		log.Printf("WARNING: sprint2 migration: %v", err)
 	}
 
+	// Apply sprint 4 schema (idempotent)
+	if _, err := db.Exec(ctx, sprint4Migration); err != nil {
+		log.Printf("WARNING: sprint4 migration: %v", err)
+	}
+
 	app := fiber.New(fiber.Config{AppName: "UniApp User Service"})
 	app.Use(cors.New())
 	app.Use(logger.New())
 
 	h := handler.New(db)
+	gh := handler.NewGamificationHandler(db)
 
 	user := app.Group("/user")
 	user.Get("/search", h.Search)
@@ -82,6 +121,13 @@ func main() {
 	protected.Post("/:id/follow", h.Follow)
 	protected.Delete("/:id/follow", h.Unfollow)
 	protected.Get("/:id/follow", h.IsFollowing)
+
+	// Gamification routes (must be before /:username wildcard)
+	gamification := protected.Group("/gamification")
+	gamification.Get("/points", gh.GetPoints)
+	gamification.Get("/leaderboard", gh.GetLeaderboard)
+	gamification.Get("/my-rank", gh.GetMyRank)
+	gamification.Get("/badges", gh.GetBadges)
 
 	// Public profile (after protected to avoid capturing /me, /search)
 	user.Get("/:username", h.GetByUsername)

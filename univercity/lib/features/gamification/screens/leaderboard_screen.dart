@@ -1,7 +1,16 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:get/get.dart';
+import 'package:shimmer/shimmer.dart';
+import 'package:unipp/core/theme/app_colors.dart';
+import 'package:unipp/core/theme/app_radius.dart';
+import 'package:unipp/core/theme/app_shadows.dart';
+import 'package:unipp/core/theme/app_text_styles.dart';
 import 'package:unipp/features/gamification/controllers/gamification_controller.dart';
 import 'package:unipp/features/gamification/models/gamification_model.dart';
+import 'package:unipp/features/gamification/widgets/level_ring_avatar.dart';
+import 'package:unipp/shared/widgets/app_empty_state.dart';
 
 class LeaderboardScreen extends StatefulWidget {
   const LeaderboardScreen({super.key});
@@ -22,59 +31,78 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.cardBg,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: AppColors.cardBg,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.black),
+          icon: const Icon(CupertinoIcons.back, color: AppColors.darkText),
           onPressed: () => Get.back(),
         ),
-        title: const Text(
-          'Siralama',
-          style: TextStyle(
-            color: Colors.black,
-            fontSize: 18,
-            fontWeight: FontWeight.w700,
-          ),
+        title: Text(
+          'Sıralama',
+          style: AppTextStyles.h3.copyWith(fontWeight: FontWeight.w800),
         ),
         centerTitle: true,
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(44),
+          child: _buildFilterChips(),
+        ),
       ),
       body: Obx(() {
+        // ── Error state ──────────────────────────────────────────────
+        if (_controller.leaderboardError.value != null) {
+          return _buildError(
+            _controller.leaderboardError.value!,
+            onRetry: _controller.fetchLeaderboard,
+          );
+        }
+
+        // ── Loading state ────────────────────────────────────────────
         if (_controller.leaderboardLoading.value) {
           return _buildShimmer();
         }
 
+        // ── Empty state ──────────────────────────────────────────────
         if (_controller.leaderboard.isEmpty) {
           return _buildEmpty();
         }
 
-        return RefreshIndicator(
-          onRefresh: _controller.fetchLeaderboard,
-          child: CustomScrollView(
-            slivers: [
-              // Top 3 podium
-              SliverToBoxAdapter(child: _buildPodium()),
-              const SliverToBoxAdapter(child: Divider(height: 1)),
-              // Rest of the list
-              SliverList(
-                delegate: SliverChildBuilderDelegate(
-                  (context, index) {
-                    if (index + 3 >= _controller.leaderboard.length) {
-                      return null;
-                    }
-                    final entry = _controller.leaderboard[index + 3];
-                    return _LeaderboardTile(
-                      entry: entry,
-                      animationIndex: index,
-                    );
-                  },
-                  childCount: (_controller.leaderboard.length - 3)
-                      .clamp(0, _controller.leaderboard.length),
+        // ── Data ─────────────────────────────────────────────────────
+        return Column(
+          children: [
+            Expanded(
+              child: RefreshIndicator(
+                onRefresh: _controller.fetchLeaderboard,
+                child: CustomScrollView(
+                  slivers: [
+                    // Top 3 podium
+                    SliverToBoxAdapter(child: _buildPodium()),
+                    const SliverToBoxAdapter(child: Divider(height: 1)),
+                    // Rest of the list
+                    SliverList(
+                      delegate: SliverChildBuilderDelegate(
+                        (context, index) {
+                          if (index + 3 >= _controller.leaderboard.length) {
+                            return null;
+                          }
+                          final entry = _controller.leaderboard[index + 3];
+                          return _LeaderboardTile(
+                            entry: entry,
+                            animationIndex: index,
+                          );
+                        },
+                        childCount: (_controller.leaderboard.length - 3)
+                            .clamp(0, _controller.leaderboard.length),
+                      ),
+                    ),
+                  ],
                 ),
               ),
-            ],
-          ),
+            ),
+            // ── Kendi sıram footer ─────────────────────────────────
+            _buildMyRankFooter(),
+          ],
         );
       }),
     );
@@ -88,9 +116,9 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
 
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 24, 16, 32),
-      decoration: BoxDecoration(
+      decoration: const BoxDecoration(
         gradient: LinearGradient(
-          colors: [Colors.amber.shade50, Colors.white],
+          colors: [Color(0xFF111111), Color(0xFF1E1E1E), Color(0xFF2A2A2A)],
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
         ),
@@ -103,14 +131,14 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
             _PodiumItem(
               entry: second,
               height: 80,
-              medalColor: Colors.grey.shade400,
+              medalColor: AppColors.hintText,
               medalLabel: '2',
             ),
           if (first != null)
             _PodiumItem(
               entry: first,
               height: 100,
-              medalColor: Colors.amber,
+              medalColor: AppColors.warning,
               medalLabel: '1',
               isFirst: true,
             ),
@@ -126,17 +154,187 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
     );
   }
 
+  // ── Kendi sıram: sticky footer ───────────────────────────────────────
+  Widget _buildMyRankFooter() {
+    return Obx(() {
+      final myRank = _controller.myRank.value;
+      if (myRank == null) return const SizedBox.shrink();
+
+      return Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        decoration: BoxDecoration(
+          color: AppColors.surfaceDim,
+          border: Border(top: BorderSide(color: AppColors.cardBorder)),
+          boxShadow: AppShadows.sm,
+        ),
+        child: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+              decoration: BoxDecoration(
+                color: AppColors.darkText,
+                borderRadius: BorderRadius.circular(AppRadius.sm),
+              ),
+              child: Text(
+                '#${myRank.rank}',
+                style: AppTextStyles.h6.copyWith(
+                  fontWeight: FontWeight.w800,
+                  color: AppColors.textOnDark,
+                ),
+              ),
+            ),
+            const SizedBox(width: 10),
+            LevelRingAvatar(
+              radius: 16,
+              level: myRank.level,
+              displayName: myRank.username,
+              imageUrl: myRank.avatarUrl,
+              glowEnabled: false,
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    'Senin sıran',
+                    style: AppTextStyles.smallLabel.copyWith(
+                      fontWeight: FontWeight.w400,
+                      color: AppColors.subtitleText,
+                    ),
+                  ),
+                  Text(
+                    myRank.username,
+                    style: AppTextStyles.h6,
+                  ),
+                ],
+              ),
+            ),
+            Text(
+              '${myRank.totalPoints} puan',
+              style: AppTextStyles.h5.copyWith(
+                fontWeight: FontWeight.w700,
+                color: myRank.levelColor,
+              ),
+            ),
+          ],
+        ),
+      );
+    });
+  }
+
+  // ── Filter chips ───────────────────────────────────────────────────────
+  Widget _buildFilterChips() {
+    return Obx(() {
+      final filter = _controller.leaderboardFilter.value;
+      return Container(
+        color: AppColors.cardBg,
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            _FilterChip(
+              label: 'Tümü',
+              selected: filter == 'all',
+              onTap: () {
+                HapticFeedback.selectionClick();
+                _controller.setLeaderboardFilter('all');
+              },
+            ),
+            const SizedBox(width: 8),
+            _FilterChip(
+              label: 'Üniversitem',
+              selected: filter == 'university',
+              onTap: () {
+                HapticFeedback.selectionClick();
+                _controller.setLeaderboardFilter('university');
+              },
+            ),
+          ],
+        ),
+      );
+    });
+  }
+
+  // ── Error widget ───────────────────────────────────────────────────────
+  Widget _buildError(String message, {required VoidCallback onRetry}) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(32),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const Icon(Icons.wifi_off_rounded,
+                size: 48, color: AppColors.iconLight),
+            const SizedBox(height: 16),
+            Text(
+              message,
+              style: AppTextStyles.bodyMd.copyWith(
+                  color: AppColors.iconDefault),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 16),
+            OutlinedButton.icon(
+              onPressed: onRetry,
+              icon: const Icon(Icons.refresh, size: 18),
+              label: const Text('Tekrar Dene'),
+              style: OutlinedButton.styleFrom(
+                shape: RoundedRectangleBorder(
+                    borderRadius:
+                        BorderRadius.circular(AppRadius.xs + 2)),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // ── Shimmer loading ────────────────────────────────────────────────────
   Widget _buildShimmer() {
-    return ListView.builder(
-      padding: const EdgeInsets.all(16),
-      itemCount: 8,
-      itemBuilder: (context, index) => Padding(
-        padding: const EdgeInsets.only(bottom: 12),
-        child: Container(
-          height: 60,
-          decoration: BoxDecoration(
-            color: Colors.grey.shade100,
-            borderRadius: BorderRadius.circular(12),
+    return Shimmer.fromColors(
+      baseColor: AppColors.shimmerBase,
+      highlightColor: AppColors.shimmerHighlight,
+      child: ListView.builder(
+        physics: const NeverScrollableScrollPhysics(),
+        padding: const EdgeInsets.all(16),
+        itemCount: 8,
+        itemBuilder: (context, index) => Padding(
+          padding: const EdgeInsets.only(bottom: 12),
+          child: Row(
+            children: [
+              Container(
+                width: 32,
+                height: 16,
+                decoration: BoxDecoration(
+                  color: AppColors.cardBg,
+                  borderRadius: BorderRadius.circular(4),
+                ),
+              ),
+              const SizedBox(width: 10),
+              const CircleAvatar(
+                  radius: 18, backgroundColor: AppColors.cardBg),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Container(
+                  height: 14,
+                  decoration: BoxDecoration(
+                    color: AppColors.cardBg,
+                    borderRadius: BorderRadius.circular(4),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Container(
+                width: 40,
+                height: 14,
+                decoration: BoxDecoration(
+                  color: AppColors.cardBg,
+                  borderRadius: BorderRadius.circular(4),
+                ),
+              ),
+            ],
           ),
         ),
       ),
@@ -144,23 +342,11 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
   }
 
   Widget _buildEmpty() {
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(Icons.leaderboard_outlined,
-              size: 56, color: Colors.grey.shade300),
-          const SizedBox(height: 12),
-          Text(
-            'Henuz siralama yok',
-            style: TextStyle(fontSize: 15, color: Colors.grey.shade400),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            'Puan kazanarak siralamaya gir!',
-            style: TextStyle(fontSize: 13, color: Colors.grey.shade400),
-          ),
-        ],
+    return const Center(
+      child: AppEmptyState(
+        icon: Icons.leaderboard_outlined,
+        title: 'Henüz sıralama yok',
+        subtitle: 'Puan kazanarak sıralamaya gir!',
       ),
     );
   }
@@ -187,42 +373,32 @@ class _PodiumItem extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         if (isFirst)
-          const Icon(Icons.emoji_events, size: 28, color: Colors.amber),
+          const Icon(Icons.emoji_events_rounded,
+              size: 28, color: AppColors.warning),
         if (isFirst) const SizedBox(height: 4),
         Stack(
           alignment: Alignment.bottomRight,
           children: [
-            CircleAvatar(
+            LevelRingAvatar(
               radius: isFirst ? 36 : 28,
-              backgroundColor: Colors.grey.shade200,
-              backgroundImage: entry.avatarUrl != null
-                  ? NetworkImage(entry.avatarUrl!)
-                  : null,
-              child: entry.avatarUrl == null
-                  ? Text(
-                      entry.username.isNotEmpty
-                          ? entry.username[0].toUpperCase()
-                          : '?',
-                      style: TextStyle(
-                        fontSize: isFirst ? 24 : 18,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    )
-                  : null,
+              level: entry.level,
+              displayName: entry.username,
+              imageUrl: entry.avatarUrl,
+              glowEnabled: true,
             ),
             Container(
               padding: const EdgeInsets.all(4),
               decoration: BoxDecoration(
                 color: medalColor,
                 shape: BoxShape.circle,
-                border: Border.all(color: Colors.white, width: 2),
+                border: Border.all(color: const Color(0xFF1E1E1E), width: 2),
               ),
               child: Text(
                 medalLabel,
-                style: const TextStyle(
+                style: AppTextStyles.smallLabel.copyWith(
                   fontSize: 10,
                   fontWeight: FontWeight.w800,
-                  color: Colors.white,
+                  color: AppColors.textOnDark,
                 ),
               ),
             ),
@@ -231,16 +407,16 @@ class _PodiumItem extends StatelessWidget {
         const SizedBox(height: 8),
         Text(
           entry.username,
-          style: TextStyle(
+          style: AppTextStyles.bodySm.copyWith(
             fontSize: isFirst ? 14 : 13,
             fontWeight: FontWeight.w600,
+            color: AppColors.textOnDark,
           ),
           overflow: TextOverflow.ellipsis,
         ),
         Text(
           '${entry.totalPoints} puan',
-          style: TextStyle(
-            fontSize: 12,
+          style: AppTextStyles.caption.copyWith(
             fontWeight: FontWeight.w700,
             color: entry.levelColor,
           ),
@@ -250,16 +426,22 @@ class _PodiumItem extends StatelessWidget {
           height: height,
           width: 70,
           decoration: BoxDecoration(
-            color: medalColor.withValues(alpha: 0.2),
+            gradient: LinearGradient(
+              colors: [
+                medalColor.withValues(alpha: 0.35),
+                medalColor.withValues(alpha: 0.15),
+              ],
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+            ),
             borderRadius:
-                const BorderRadius.vertical(top: Radius.circular(8)),
-            border: Border.all(color: medalColor.withValues(alpha: 0.4)),
+                const BorderRadius.vertical(top: Radius.circular(AppRadius.xs)),
+            border: Border.all(color: medalColor.withValues(alpha: 0.6)),
           ),
           alignment: Alignment.center,
           child: Text(
             '#$medalLabel',
-            style: TextStyle(
-              fontSize: 18,
+            style: AppTextStyles.h4.copyWith(
               fontWeight: FontWeight.w800,
               color: medalColor,
             ),
@@ -331,30 +513,18 @@ class _LeaderboardTileState extends State<_LeaderboardTile>
                 width: 32,
                 child: Text(
                   '#${widget.entry.rank}',
-                  style: TextStyle(
-                    fontSize: 14,
+                  style: AppTextStyles.h6.copyWith(
                     fontWeight: FontWeight.w700,
-                    color: Colors.grey.shade500,
+                    color: AppColors.subtitleText,
                   ),
                 ),
               ),
-              CircleAvatar(
+              LevelRingAvatar(
                 radius: 18,
-                backgroundColor: Colors.grey.shade200,
-                backgroundImage: widget.entry.avatarUrl != null
-                    ? NetworkImage(widget.entry.avatarUrl!)
-                    : null,
-                child: widget.entry.avatarUrl == null
-                    ? Text(
-                        widget.entry.username.isNotEmpty
-                            ? widget.entry.username[0].toUpperCase()
-                            : '?',
-                        style: const TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      )
-                    : null,
+                level: widget.entry.level,
+                displayName: widget.entry.username,
+                imageUrl: widget.entry.avatarUrl,
+                glowEnabled: false,
               ),
               const SizedBox(width: 10),
               Expanded(
@@ -363,18 +533,18 @@ class _LeaderboardTileState extends State<_LeaderboardTile>
                   children: [
                     Text(
                       widget.entry.username,
-                      style: const TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w500,
-                      ),
+                      style: AppTextStyles.bodyMd.copyWith(
+                          fontWeight: FontWeight.w500),
                     ),
+                    const SizedBox(height: 2),
+                    // Seviye rozeti
+                    _LevelChip(entry: widget.entry),
                   ],
                 ),
               ),
               Text(
                 '${widget.entry.totalPoints}',
-                style: TextStyle(
-                  fontSize: 15,
+                style: AppTextStyles.h5.copyWith(
                   fontWeight: FontWeight.w700,
                   color: widget.entry.levelColor,
                 ),
@@ -382,6 +552,69 @@ class _LeaderboardTileState extends State<_LeaderboardTile>
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+// ── Filter chip widget ────────────────────────────────────────────────────────
+class _FilterChip extends StatelessWidget {
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  const _FilterChip({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+        decoration: BoxDecoration(
+          color: selected ? AppColors.darkText : AppColors.inputFill,
+          borderRadius: BorderRadius.circular(AppRadius.pill),
+          border: Border.all(
+            color: selected ? AppColors.darkText : AppColors.disabledBg,
+          ),
+        ),
+        child: Text(
+          label,
+          style: AppTextStyles.chipLabel.copyWith(
+            color: selected ? AppColors.textOnDark : AppColors.iconDefault,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// Leaderboard tile içinde seviye göstergesi
+class _LevelChip extends StatelessWidget {
+  final LeaderboardEntry entry;
+  const _LevelChip({required this.entry});
+
+  String get _label {
+    switch (entry.level) {
+      case 'newcomer': return 'Yeni Uye';
+      case 'active':   return 'Aktif';
+      case 'popular':  return 'Populer';
+      case 'leader':   return 'Lider';
+      default:         return 'Yeni Uye';
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Text(
+      _label,
+      style: AppTextStyles.smallLabel.copyWith(
+        color: entry.levelColor,
       ),
     );
   }

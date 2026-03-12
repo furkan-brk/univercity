@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:unipp/core/theme/app_colors.dart';
+import 'package:unipp/core/theme/app_radius.dart';
+import 'package:unipp/core/theme/app_text_styles.dart';
 import 'package:unipp/features/auth/controllers/auth_controller.dart';
 import 'package:unipp/features/profile/controllers/profile_controller.dart';
 
@@ -42,16 +45,16 @@ class _EditProfileState extends State<EditProfile> {
       Get.snackbar(
         'Başarılı',
         'Profilin güncellendi',
-        backgroundColor: Colors.green.shade100,
-        colorText: Colors.green.shade800,
+        backgroundColor: AppColors.success.withValues(alpha: 0.15),
+        colorText: AppColors.trendingGreen,
         snackPosition: SnackPosition.BOTTOM,
       );
     } else {
       Get.snackbar(
         'Hata',
         profileController.errorMessage.value ?? 'Güncelleme başarısız',
-        backgroundColor: Colors.red.shade100,
-        colorText: Colors.red.shade800,
+        backgroundColor: AppColors.errorLight,
+        colorText: AppColors.error,
         snackPosition: SnackPosition.BOTTOM,
       );
     }
@@ -62,11 +65,11 @@ class _EditProfileState extends State<EditProfile> {
     final profileController = Get.find<ProfileController>();
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.white,
       appBar: AppBar(
-        title: const Text('Profili Düzenle'),
-        backgroundColor: Colors.white,
-        foregroundColor: Colors.black,
+        title: Text('Profili Düzenle', style: AppTextStyles.h4),
+        backgroundColor: AppColors.white,
+        foregroundColor: AppColors.black,
         elevation: 0,
         actions: [
           Obx(() => TextButton(
@@ -77,8 +80,8 @@ class _EditProfileState extends State<EditProfile> {
                         height: 16,
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
-                    : const Text('Kaydet',
-                        style: TextStyle(fontWeight: FontWeight.w600)),
+                    : Text('Kaydet',
+                        style: AppTextStyles.h6.copyWith(color: AppColors.primary)),
               )),
         ],
       ),
@@ -87,36 +90,30 @@ class _EditProfileState extends State<EditProfile> {
         child: ListView(
           padding: const EdgeInsets.all(20),
           children: [
-            const Text('Ad Soyad',
-                style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    color: Colors.grey)),
+            Text('Ad Soyad',
+                style: AppTextStyles.caption.copyWith(fontWeight: FontWeight.w600)),
             const SizedBox(height: 6),
             TextFormField(
               controller: _displayNameCtrl,
               decoration: InputDecoration(
                 hintText: 'Ad Soyad',
                 filled: true,
-                fillColor: Colors.grey.shade50,
+                fillColor: AppColors.surfaceDim,
                 border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(10),
-                  borderSide: BorderSide(color: Colors.grey.shade200),
+                  borderRadius: BorderRadius.circular(AppRadius.input),
+                  borderSide: const BorderSide(color: AppColors.borderLight),
                 ),
                 enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(10),
-                  borderSide: BorderSide(color: Colors.grey.shade200),
+                  borderRadius: BorderRadius.circular(AppRadius.input),
+                  borderSide: const BorderSide(color: AppColors.borderLight),
                 ),
               ),
               validator: (v) =>
                   v == null || v.trim().isEmpty ? 'Ad zorunlu' : null,
             ),
             const SizedBox(height: 20),
-            const Text('Biyografi',
-                style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    color: Colors.grey)),
+            Text('Biyografi',
+                style: AppTextStyles.caption.copyWith(fontWeight: FontWeight.w600)),
             const SizedBox(height: 6),
             TextFormField(
               controller: _bioCtrl,
@@ -125,14 +122,14 @@ class _EditProfileState extends State<EditProfile> {
               decoration: InputDecoration(
                 hintText: 'Kendini tanıt...',
                 filled: true,
-                fillColor: Colors.grey.shade50,
+                fillColor: AppColors.surfaceDim,
                 border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(10),
-                  borderSide: BorderSide(color: Colors.grey.shade200),
+                  borderRadius: BorderRadius.circular(AppRadius.input),
+                  borderSide: const BorderSide(color: AppColors.borderLight),
                 ),
                 enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(10),
-                  borderSide: BorderSide(color: Colors.grey.shade200),
+                  borderRadius: BorderRadius.circular(AppRadius.input),
+                  borderSide: const BorderSide(color: AppColors.borderLight),
                 ),
               ),
             ),

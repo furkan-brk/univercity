@@ -1,7 +1,10 @@
+import 'package:curved_navigation_bar/curved_navigation_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:get/get.dart';
+import 'package:unipp/core/theme/app_colors.dart';
+import 'package:unipp/core/theme/app_text_styles.dart';
 import 'package:unipp/features/auth/controllers/auth_controller.dart';
 import 'package:unipp/routes/app_routes.dart';
 import 'package:unipp/shared/models/user_model.dart';
@@ -24,7 +27,10 @@ class _NavState extends State<Nav> {
   late int _selectedIndex;
   late FeedSection _currentSection;
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
+  final GlobalKey<CurvedNavigationBarState> _navBarKey =
+      GlobalKey<CurvedNavigationBarState>();
   late final AuthController _authController;
+  late final Worker _logoutWorker;
 
   @override
   void initState() {
@@ -33,16 +39,25 @@ class _NavState extends State<Nav> {
     _currentSection = FeedSection.inUniversity;
     _authController = Get.find<AuthController>();
 
-    // Monitor logout
-    ever(_authController.user, (AppUser? user) {
+    // BUG #8 FIX: Set platform config once in initState, not in build()
+    SystemChrome.setPreferredOrientations(
+        [DeviceOrientation.portraitUp, DeviceOrientation.portraitDown]);
+    SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
+      statusBarColor: AppColors.white,
+      statusBarIconBrightness: Brightness.dark,
+    ));
+
+    _logoutWorker = ever(_authController.user, (AppUser? user) {
       if (user == null) {
         Get.offAllNamed(Routes.welcome);
       }
     });
   }
 
-  void _onItemTap(int index) {
-    setState(() => _selectedIndex = index);
+  @override
+  void dispose() {
+    _logoutWorker.dispose();
+    super.dispose();
   }
 
   void _onSectionChanged(FeedSection section) {
@@ -59,37 +74,35 @@ class _NavState extends State<Nav> {
 
   @override
   Widget build(BuildContext context) {
-    SystemChrome.setPreferredOrientations(
-        [DeviceOrientation.portraitUp, DeviceOrientation.portraitDown]);
-    SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
-      statusBarColor: Colors.white,
-      statusBarIconBrightness: Brightness.dark,
-    ));
-
     return Obx(() {
       final user = _authController.user.value;
 
       return Scaffold(
         key: _scaffoldKey,
-        backgroundColor: Colors.white,
+        backgroundColor: AppColors.scaffoldBg,
         drawer: HamburgerMenu(
           currentSection: _currentSection,
           onSectionChanged: _onSectionChanged,
           user: user,
         ),
         appBar: _selectedIndex == 0 ? _buildHomeAppBar(user) : null,
-        body: _pages[_selectedIndex],
-        bottomNavigationBar: _buildBottomNav(),
+        body: IndexedStack(
+          index: _selectedIndex,
+          children: _pages,
+        ),
+        bottomNavigationBar: _buildCurvedNav(),
       );
     });
   }
 
   PreferredSizeWidget _buildHomeAppBar(AppUser? user) {
     return AppBar(
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.white,
       elevation: 0,
       leading: IconButton(
-        icon: const Icon(Icons.menu, color: Colors.black),
+        tooltip: 'Menüyü aç',
+        icon: const Icon(Icons.menu, color: AppColors.darkText,
+            semanticLabel: 'Menü'),
         onPressed: () => _scaffoldKey.currentState?.openDrawer(),
       ),
       title: GestureDetector(
@@ -97,50 +110,62 @@ class _NavState extends State<Nav> {
         child: _SectionLabel(section: _currentSection),
       ),
       actions: [
+        // Blog shortcut — Nallagram gradient circle button
+        Semantics(
+          label: 'Blog',
+          button: true,
+          child: GestureDetector(
+            onTap: () => Get.toNamed(Routes.blog),
+            child: Container(
+              margin: const EdgeInsets.only(right: 4),
+              padding: const EdgeInsets.all(6),
+              decoration: const BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: LinearGradient(
+                  colors: AppColors.instagramGradient,
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
+              ),
+              child: const Icon(Icons.notes_rounded,
+                  color: AppColors.onPrimary, size: 18,
+                  semanticLabel: 'Blog'),
+            ),
+          ),
+        ),
         IconButton(
+          tooltip: 'Mesajlar',
           icon: const FaIcon(FontAwesomeIcons.paperPlane,
-              color: Colors.black, size: 20),
-          onPressed: () {},
+              color: AppColors.darkText, size: 20),
+          onPressed: () => Get.toNamed(Routes.chat),
         ),
       ],
     );
   }
 
-  Widget _buildBottomNav() {
-    const items = [
-      BottomNavigationBarItem(
-          icon: Icon(Icons.home_outlined),
-          activeIcon: Icon(Icons.home),
-          label: ''),
-      BottomNavigationBarItem(
-          icon: Icon(Icons.search),
-          activeIcon: Icon(Icons.search),
-          label: ''),
-      BottomNavigationBarItem(
-          icon: Icon(Icons.add_box_outlined),
-          activeIcon: Icon(Icons.add_box),
-          label: ''),
-      BottomNavigationBarItem(
-          icon: FaIcon(FontAwesomeIcons.heart, size: 22),
-          activeIcon: FaIcon(FontAwesomeIcons.solidHeart, size: 22),
-          label: ''),
-      BottomNavigationBarItem(
-          icon: Icon(Icons.person_outline),
-          activeIcon: Icon(Icons.person),
-          label: ''),
-    ];
-
-    return BottomNavigationBar(
-      currentIndex: _selectedIndex,
-      onTap: _onItemTap,
-      type: BottomNavigationBarType.fixed,
-      backgroundColor: Colors.white,
-      selectedItemColor: Colors.black,
-      unselectedItemColor: Colors.grey.shade400,
-      showSelectedLabels: false,
-      showUnselectedLabels: false,
-      elevation: 8,
-      items: items,
+  Widget _buildCurvedNav() {
+    return CurvedNavigationBar(
+      key: _navBarKey,
+      index: _selectedIndex,
+      height: 55.0,
+      color: AppColors.white,
+      backgroundColor: AppColors.scaffoldBg,
+      buttonBackgroundColor: AppColors.primaryLight,
+      animationCurve: Curves.easeInOut,
+      animationDuration: const Duration(milliseconds: 300),
+      items: const [
+        Icon(Icons.home, color: AppColors.darkText, size: 26,
+            semanticLabel: 'Ana sayfa'),
+        Icon(Icons.search, color: AppColors.darkText, size: 26,
+            semanticLabel: 'Keşfet'),
+        Icon(Icons.add_circle_outline, color: AppColors.darkText, size: 26,
+            semanticLabel: 'Gönderi oluştur'),
+        FaIcon(FontAwesomeIcons.heart, color: AppColors.darkText, size: 22,
+            semanticLabel: 'Bildirimler'),
+        Icon(Icons.person_outline, color: AppColors.darkText, size: 26,
+            semanticLabel: 'Profil'),
+      ],
+      onTap: (index) => setState(() => _selectedIndex = index),
     );
   }
 }
@@ -157,34 +182,23 @@ class _SectionLabel extends StatelessWidget {
       children: [
         Text(
           isInUni ? 'Akış' : 'Gündem',
-          style: const TextStyle(
-            fontFamily: 'Metropolis',
-            color: Colors.black,
-            fontSize: 20,
-            fontWeight: FontWeight.w800,
-            letterSpacing: -0.5,
-          ),
+          style: AppTextStyles.navTitle.copyWith(color: AppColors.darkText),
         ),
         const SizedBox(width: 6),
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
           decoration: BoxDecoration(
-            color: isInUni ? Colors.black : Colors.blue.shade600,
+            color: isInUni ? AppColors.secondary : AppColors.accent,
             borderRadius: BorderRadius.circular(6),
           ),
           child: Text(
             isInUni ? 'IN UNI' : 'BETWEEN',
-            style: const TextStyle(
-              fontSize: 9,
-              fontWeight: FontWeight.w700,
-              color: Colors.white,
-              letterSpacing: 0.5,
-            ),
+            style: AppTextStyles.badge,
           ),
         ),
         const SizedBox(width: 4),
-        Icon(Icons.keyboard_arrow_down,
-            size: 18, color: Colors.grey.shade500),
+        const Icon(Icons.keyboard_arrow_down,
+            size: 18, color: AppColors.textTertiary),
       ],
     );
   }

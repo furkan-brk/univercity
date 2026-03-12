@@ -1,8 +1,23 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:get/get.dart';
+import 'package:unipp/core/theme/app_animations.dart';
+import 'package:unipp/core/theme/app_colors.dart';
+import 'package:unipp/core/theme/app_gradients.dart';
+import 'package:unipp/core/theme/app_radius.dart';
+import 'package:unipp/core/theme/app_shadows.dart';
+import 'package:unipp/core/theme/app_spacing.dart';
+import 'package:unipp/core/theme/app_text_styles.dart';
 import 'package:unipp/features/clubs/controllers/club_controller.dart';
 import 'package:unipp/features/clubs/models/club_model.dart';
+import 'package:unipp/shared/widgets/app_avatar.dart';
+import 'package:unipp/shared/widgets/app_empty_state.dart';
 
+/// Nallagram-inspired Club Detail.
+/// – Join/Leave button: pink→redAccent→orange gradient pill (create_screen pattern)
+/// – Member tile: gradient ring avatar + role badge colours
+///   admin/leader = AppColors.warning (amber), others = AppColors.universityAccent (blue)
+/// – HapticFeedback.mediumImpact() on join/leave
 class ClubDetailScreen extends StatefulWidget {
   const ClubDetailScreen({super.key});
 
@@ -25,19 +40,15 @@ class _ClubDetailScreenState extends State<ClubDetailScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.cardBg,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: AppColors.cardBg,
         elevation: 0,
         title: Obx(() => Text(
               _controller.selectedClub.value?.name ?? 'Kulup Detay',
-              style: const TextStyle(
-                color: Colors.black,
-                fontWeight: FontWeight.w700,
-                fontSize: 18,
-              ),
+              style: AppTextStyles.h4,
             )),
-        iconTheme: const IconThemeData(color: Colors.black),
+        iconTheme: const IconThemeData(color: AppColors.darkText),
       ),
       body: Obx(() {
         final club = _controller.selectedClub.value;
@@ -45,29 +56,31 @@ class _ClubDetailScreenState extends State<ClubDetailScreen> {
           return const Center(child: CircularProgressIndicator());
         }
         if (club == null) {
-          return const Center(child: Text('Kulup bulunamadi'));
+          return const AppEmptyState(
+            icon: Icons.groups_outlined,
+            title: 'Kulup bulunamadi',
+          );
         }
         return SingleChildScrollView(
-          padding: const EdgeInsets.all(16),
+          padding: AppSpacing.screenAll,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               _buildHeader(club),
-              const SizedBox(height: 24),
-              const Text(
+              AppSpacing.vXxl,
+              Text(
                 'Hakkinda',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+                style: AppTextStyles.h5,
               ),
-              const SizedBox(height: 8),
+              AppSpacing.vSm,
               Text(
                 club.description,
-                style: TextStyle(
-                  color: Colors.grey.shade700,
-                  fontSize: 14,
+                style: AppTextStyles.bodyMd.copyWith(
+                  color: AppColors.textSecondary,
                   height: 1.5,
                 ),
               ),
-              const SizedBox(height: 24),
+              AppSpacing.vXxl,
               _buildMembersSection(),
             ],
           ),
@@ -80,64 +93,91 @@ class _ClubDetailScreenState extends State<ClubDetailScreen> {
     return Center(
       child: Column(
         children: [
-          CircleAvatar(
-            radius: 48,
-            backgroundColor: Colors.blue.shade50,
-            backgroundImage:
-                club.avatarUrl != null ? NetworkImage(club.avatarUrl!) : null,
-            child: club.avatarUrl == null
-                ? Text(
-                    club.name.isNotEmpty ? club.name[0].toUpperCase() : '?',
-                    style: TextStyle(
-                      color: Colors.blue.shade700,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 32,
-                    ),
-                  )
-                : null,
+          // Avatar with gradient ring
+          Container(
+            width: 104,
+            height: 104,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(AppRadius.full),
+              gradient: AppGradients.storyUnviewed,
+              boxShadow: AppShadows.colored(AppColors.primary),
+            ),
+            padding: const EdgeInsets.all(3),
+            child: Container(
+              decoration: BoxDecoration(
+                color: AppColors.cardBg,
+                borderRadius: BorderRadius.circular(AppRadius.full),
+              ),
+              padding: const EdgeInsets.all(2),
+              child: AppAvatar(
+                radius: 46,
+                url: club.avatarUrl,
+                displayName: club.name,
+                bgColor: AppColors.universityBlueBg,
+              ),
+            ),
           ),
-          const SizedBox(height: 12),
+          AppSpacing.vMd,
           Text(
             club.name,
-            style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800),
+            style: AppTextStyles.h2,
           ),
-          const SizedBox(height: 8),
+          AppSpacing.vSm,
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(Icons.people, size: 16, color: Colors.grey.shade500),
-              const SizedBox(width: 4),
+              const Icon(Icons.people, size: 16, color: AppColors.subtitleText),
+              AppSpacing.hXs,
               Text(
                 '${club.memberCount} uye',
-                style: TextStyle(color: Colors.grey.shade600, fontSize: 14),
+                style: AppTextStyles.bodyMd.copyWith(
+                  color: AppColors.iconDefault,
+                ),
               ),
             ],
           ),
-          const SizedBox(height: 16),
+          AppSpacing.vLg,
+          // Join/Leave gradient pill button
           SizedBox(
             width: 200,
-            child: ElevatedButton(
-              onPressed: () {
+            height: 48,
+            child: GestureDetector(
+              onTap: () {
+                HapticFeedback.mediumImpact();
                 if (club.isMember) {
                   _controller.leaveClub(club.id);
                 } else {
                   _controller.joinClub(club.id);
                 }
               },
-              style: ElevatedButton.styleFrom(
-                backgroundColor:
-                    club.isMember ? Colors.red.shade50 : Colors.black,
-                foregroundColor: club.isMember ? Colors.red : Colors.white,
-                elevation: 0,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(10),
+              child: AnimatedContainer(
+                duration: AppAnimations.normal,
+                decoration: BoxDecoration(
+                  gradient: club.isMember
+                      ? LinearGradient(
+                          colors: [
+                            AppColors.cardBorder,
+                            AppColors.disabledBg,
+                          ],
+                        )
+                      : AppGradients.instagram,
+                  borderRadius: BorderRadius.circular(AppRadius.lg),
+                  boxShadow: club.isMember
+                      ? AppShadows.none
+                      : AppShadows.colored(AppColors.primary),
                 ),
-                padding: const EdgeInsets.symmetric(vertical: 12),
-              ),
-              child: Text(
-                club.isMember ? 'Ayril' : 'Katil',
-                style:
-                    const TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
+                child: Center(
+                  child: Text(
+                    club.isMember ? 'Ayril' : 'Katil',
+                    style: AppTextStyles.buttonLabel.copyWith(
+                      fontWeight: FontWeight.w700,
+                      fontSize: 15,
+                      color: club.isMember
+                          ? AppColors.error
+                          : AppColors.white,
+                    ),
+                  ),
+                ),
               ),
             ),
           ),
@@ -155,17 +195,19 @@ class _ClubDetailScreenState extends State<ClubDetailScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
+              Text(
                 'Uyeler',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+                style: AppTextStyles.h5,
               ),
               Text(
                 '${members.length}',
-                style: TextStyle(color: Colors.grey.shade500, fontSize: 14),
+                style: AppTextStyles.bodyMd.copyWith(
+                  color: AppColors.subtitleText,
+                ),
               ),
             ],
           ),
-          const SizedBox(height: 12),
+          AppSpacing.vMd,
           ...members.map((m) => _MemberTile(member: m)),
         ],
       );
@@ -173,49 +215,92 @@ class _ClubDetailScreenState extends State<ClubDetailScreen> {
   }
 }
 
+// ── Role colour helpers ───────────────────────────────────────────────────────
+Color _roleFgColor(String role) {
+  switch (role.toLowerCase()) {
+    case 'admin':
+    case 'leader':
+      return AppColors.warning;
+    default:
+      return AppColors.universityAccent;
+  }
+}
+
+Color _roleBgColor(String role) =>
+    _roleFgColor(role).withValues(alpha: 0.14);
+
+// ── Member tile — gradient ring + role badge ──────────────────────────────────
 class _MemberTile extends StatelessWidget {
   final ClubMember member;
   const _MemberTile({required this.member});
 
   @override
   Widget build(BuildContext context) {
-    return ListTile(
-      contentPadding: EdgeInsets.zero,
-      leading: CircleAvatar(
-        backgroundColor: Colors.grey.shade200,
-        backgroundImage:
-            member.avatarUrl != null ? NetworkImage(member.avatarUrl!) : null,
-        child: member.avatarUrl == null
-            ? Text(
-                member.username.isNotEmpty
-                    ? member.username[0].toUpperCase()
-                    : '?',
-                style: const TextStyle(fontWeight: FontWeight.w600),
-              )
-            : null,
-      ),
-      title: Text(
-        member.username,
-        style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
-      ),
-      trailing: member.role != 'member'
-          ? Container(
+    final ringColor = _roleFgColor(member.role);
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: Row(
+        children: [
+          // Gradient ring avatar
+          Container(
+            width: 44,
+            height: 44,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              gradient: LinearGradient(
+                colors: [ringColor, ringColor.withValues(alpha: 0.5)],
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: ringColor.withValues(alpha: 0.2),
+                  blurRadius: 6,
+                  spreadRadius: 1,
+                ),
+              ],
+            ),
+            padding: const EdgeInsets.all(2),
+            child: Container(
+              decoration: const BoxDecoration(
+                shape: BoxShape.circle,
+                color: AppColors.cardBg,
+              ),
+              padding: const EdgeInsets.all(1.5),
+              child: AppAvatar(
+                url: member.avatarUrl,
+                displayName: member.username,
+                bgColor: AppColors.cardBorder,
+              ),
+            ),
+          ),
+          AppSpacing.hMd,
+          Expanded(
+            child: Text(
+              member.username,
+              style: AppTextStyles.h6,
+            ),
+          ),
+          // Role badge — amber for admin/leader, blue for others
+          if (member.role != 'member')
+            Container(
               padding:
-                  const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
               decoration: BoxDecoration(
-                color: Colors.amber.shade50,
-                borderRadius: BorderRadius.circular(8),
+                color: _roleBgColor(member.role),
+                borderRadius: BorderRadius.circular(AppRadius.xs),
               ),
               child: Text(
                 member.role,
-                style: TextStyle(
-                  fontSize: 11,
-                  color: Colors.amber.shade800,
-                  fontWeight: FontWeight.w600,
+                style: AppTextStyles.smallLabel.copyWith(
+                  color: _roleFgColor(member.role),
+                  fontWeight: FontWeight.w700,
                 ),
               ),
-            )
-          : null,
+            ),
+        ],
+      ),
     );
   }
 }

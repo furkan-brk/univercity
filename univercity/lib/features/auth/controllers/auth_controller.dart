@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 import 'package:unipp/shared/models/user_model.dart';
 import 'package:unipp/features/auth/services/auth_service.dart';
@@ -122,13 +123,16 @@ class AuthController extends GetxController {
   Future<void> logout() async {
     try {
       await _authService.logout();
+    } catch (e) {
+      // Storage hatası olsa bile çıkış yapılmalı
+      debugPrint('Logout storage hatası: $e');
+    } finally {
+      // Her durumda state temizlenmeli — navigate tetiklenir
       user.value = null;
       otpSentEmail.value = null;
       detectedUniversity.value = null;
       needsUniversityLink.value = false;
       errorMessage.value = null;
-    } catch (e) {
-      errorMessage.value = 'Çıkış yapma hatası: $e';
     }
   }
 

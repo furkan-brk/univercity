@@ -23,15 +23,17 @@ class Club {
 
   factory Club.fromJson(Map<String, dynamic> json) {
     return Club(
-      id: json['id'] as String,
-      name: json['name'] as String,
+      id: json['id'] as String? ?? '',
+      name: json['name'] as String? ?? '',
       description: json['description'] as String? ?? '',
-      universityId: json['university_id'] as String,
-      creatorId: json['creator_id'] as String,
+      universityId: json['university_id'] as String? ?? '',
+      creatorId: json['creator_id'] as String? ?? '',
       avatarUrl: json['avatar_url'] as String?,
       memberCount: json['member_count'] as int? ?? 0,
       isMember: json['is_member'] as bool? ?? false,
-      createdAt: DateTime.parse(json['created_at'] as String),
+      createdAt: json['created_at'] != null
+          ? DateTime.parse(json['created_at'] as String)
+          : DateTime.now(),
     );
   }
 
@@ -65,11 +67,13 @@ class ClubMember {
 
   factory ClubMember.fromJson(Map<String, dynamic> json) {
     return ClubMember(
-      userId: json['user_id'] as String,
-      username: json['username'] as String,
+      userId: json['user_id'] as String? ?? '',
+      username: json['username'] as String? ?? '',
       role: json['role'] as String? ?? 'member',
       avatarUrl: json['avatar_url'] as String?,
-      joinedAt: DateTime.parse(json['joined_at'] as String),
+      joinedAt: json['joined_at'] != null
+          ? DateTime.parse(json['joined_at'] as String)
+          : DateTime.now(),
     );
   }
 }

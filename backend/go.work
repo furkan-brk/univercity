@@ -2,12 +2,13 @@ go 1.22
 
 use (
 	./gateway
-	./services/auth
-	./services/user
-	./services/content
-	./services/club
-	./services/event
 	./pkg/db
 	./pkg/jwt
 	./pkg/middleware
+	./services/auth
+	./services/chat
+	./services/club
+	./services/content
+	./services/event
+	./services/user
 )

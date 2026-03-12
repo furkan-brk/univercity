@@ -1,10 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:unipp/core/theme/app_colors.dart';
+import 'package:unipp/core/theme/app_radius.dart';
+import 'package:unipp/core/theme/app_shadows.dart';
+import 'package:unipp/core/theme/app_spacing.dart';
+import 'package:unipp/core/theme/app_text_styles.dart';
 import 'package:unipp/features/feed/controllers/feed_controller.dart';
 import 'package:unipp/features/feed/widgets/post_card.dart';
 import 'package:unipp/features/feed/widgets/story_widget.dart';
+import 'package:unipp/features/gamification/widgets/daily_progress_bar.dart';
+import 'package:unipp/features/gamification/widgets/mini_leaderboard_widget.dart';
 import 'package:unipp/features/story/controllers/story_controller.dart';
+import 'package:unipp/shared/widgets/app_empty_state.dart';
 import 'package:unipp/shared/widgets/hamburger_menu.dart';
+import 'package:unipp/shared/widgets/skeleton_loader.dart';
 
 class Home extends StatelessWidget {
   final FeedSection section;
@@ -29,25 +38,35 @@ class _InUniversityFeed extends StatelessWidget {
     final controller = Get.find<FeedController>();
     return Obx(() {
       if (controller.inUniLoading.value && controller.inUniFeed.isEmpty) {
-        return const Center(child: CircularProgressIndicator());
+        return ListView.builder(
+          itemCount: 3,
+          itemBuilder: (_, __) => const PostCardSkeleton(),
+        );
       }
       if (controller.inUniFeed.isEmpty) {
-        return _EmptyFeed(onRefresh: () => controller.loadInUniFeed(refresh: true));
+        return _EmptyFeed(
+            onRefresh: () => controller.loadInUniFeed(refresh: true));
       }
       return RefreshIndicator(
+        color: AppColors.primary,
         onRefresh: () => controller.loadInUniFeed(refresh: true),
         child: CustomScrollView(
           slivers: [
             SliverToBoxAdapter(child: _StoriesRow()),
+            const SliverToBoxAdapter(child: DailyProgressBar()),
+            const SliverToBoxAdapter(child: MiniLeaderboardWidget()),
             SliverList(
               delegate: SliverChildBuilderDelegate(
                 (context, index) {
                   if (index >= controller.inUniFeed.length) {
-                    // Load more trigger
                     controller.loadInUniFeed();
                     return const Padding(
-                      padding: EdgeInsets.all(16),
-                      child: Center(child: CircularProgressIndicator()),
+                      padding: EdgeInsets.all(AppSpacing.lg),
+                      child: Center(
+                        child: CircularProgressIndicator(
+                          color: AppColors.primary,
+                        ),
+                      ),
                     );
                   }
                   final post = controller.inUniFeed[index];
@@ -70,42 +89,49 @@ class _InUniversityFeed extends StatelessWidget {
 // ---------------------------------------------------------------------------
 // BETWEEN UNIVERSITY
 // ---------------------------------------------------------------------------
-class _BetweenFeed extends StatelessWidget {
+// BUG #3 FIX: StatefulWidget so initial load runs once in initState
+class _BetweenFeed extends StatefulWidget {
   const _BetweenFeed();
+
+  @override
+  State<_BetweenFeed> createState() => _BetweenFeedState();
+}
+
+class _BetweenFeedState extends State<_BetweenFeed> {
+  @override
+  void initState() {
+    super.initState();
+    final controller = Get.find<FeedController>();
+    if (controller.betweenFeed.isEmpty && !controller.betweenLoading.value) {
+      controller.loadBetweenFeed(refresh: true);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     final controller = Get.find<FeedController>();
-
-    // Load between feed if not loaded yet
-    if (controller.betweenFeed.isEmpty && !controller.betweenLoading.value) {
-      controller.loadBetweenFeed(refresh: true);
-    }
-
     return Obx(() {
       if (controller.betweenLoading.value && controller.betweenFeed.isEmpty) {
-        return const Center(child: CircularProgressIndicator());
+        return ListView.builder(
+          itemCount: 3,
+          itemBuilder: (_, __) => const PostCardSkeleton(),
+        );
       }
       if (controller.betweenFeed.isEmpty) {
-        return _EmptyFeed(onRefresh: () => controller.loadBetweenFeed(refresh: true));
+        return _EmptyFeed(
+            onRefresh: () => controller.loadBetweenFeed(refresh: true));
       }
       return RefreshIndicator(
+        color: AppColors.primary,
         onRefresh: () => controller.loadBetweenFeed(refresh: true),
         child: CustomScrollView(
           slivers: [
             const SliverToBoxAdapter(child: _FeaturedBanner()),
-            const SliverToBoxAdapter(
+            SliverToBoxAdapter(
               child: Padding(
-                padding: EdgeInsets.fromLTRB(16, 16, 16, 8),
-                child: Text(
-                  'GÜNDEM',
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 1.5,
-                    color: Colors.grey,
-                  ),
-                ),
+                padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.lg, AppSpacing.lg, AppSpacing.lg, AppSpacing.sm),
+                child: Text('GÜNDEM', style: AppTextStyles.overline),
               ),
             ),
             SliverList(
@@ -114,8 +140,12 @@ class _BetweenFeed extends StatelessWidget {
                   if (index >= controller.betweenFeed.length) {
                     controller.loadBetweenFeed();
                     return const Padding(
-                      padding: EdgeInsets.all(16),
-                      child: Center(child: CircularProgressIndicator()),
+                      padding: EdgeInsets.all(AppSpacing.lg),
+                      child: Center(
+                        child: CircularProgressIndicator(
+                          color: AppColors.primary,
+                        ),
+                      ),
                     );
                   }
                   final post = controller.betweenFeed[index];
@@ -146,18 +176,10 @@ class _EmptyFeed extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(Icons.article_outlined, size: 48, color: Colors.grey.shade300),
-          const SizedBox(height: 12),
-          Text('Henüz gönderi yok',
-              style: TextStyle(color: Colors.grey.shade500, fontSize: 15)),
-          const SizedBox(height: 12),
-          TextButton(onPressed: onRefresh, child: const Text('Yenile')),
-        ],
-      ),
+    return AppEmptyState(
+      icon: Icons.article_outlined,
+      title: 'Henüz gönderi yok',
+      onRefresh: onRefresh,
     );
   }
 }
@@ -172,8 +194,10 @@ class _StoriesRow extends StatelessWidget {
         return SizedBox(
           height: 90,
           child: Center(
-            child: Text('Henuz hikaye yok',
-                style: TextStyle(fontSize: 12, color: Colors.grey.shade400)),
+            child: Text(
+              'Henüz hikaye yok',
+              style: AppTextStyles.meta.copyWith(color: AppColors.textTertiary),
+            ),
           ),
         );
       }
@@ -181,17 +205,21 @@ class _StoriesRow extends StatelessWidget {
         height: 100,
         child: ListView.separated(
           scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+          padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.md, vertical: AppSpacing.xs),
           itemCount: authorEntries.length,
-          separatorBuilder: (_, __) => const SizedBox(width: 8),
+          separatorBuilder: (_, __) => const SizedBox(width: AppSpacing.sm),
           itemBuilder: (context, i) {
             final entry = authorEntries[i];
+            // BUG #6 FIX: Guard against empty story group
+            if (entry.value.isEmpty) return const SizedBox.shrink();
             final firstStory = entry.value.first;
             final allViewed = entry.value.every((s) => s.isViewed);
             return StoryWid(
               authorId: entry.key,
               username: firstStory.authorUsername,
               avatarUrl: firstStory.authorAvatarUrl,
+              authorLevel: firstStory.authorLevel,
               isViewed: allViewed,
               authorIndex: i,
             );
@@ -208,45 +236,46 @@ class _FeaturedBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      margin: const EdgeInsets.all(12),
+      margin: const EdgeInsets.all(AppSpacing.md),
       height: 140,
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppRadius.md),
         gradient: LinearGradient(
-          colors: [Colors.blue.shade700, Colors.blue.shade400],
+          colors: [AppColors.accent, AppColors.accent.withValues(alpha: 0.65)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
+        boxShadow: AppShadows.colored(AppColors.accent),
       ),
-      child: const Padding(
-        padding: EdgeInsets.all(20),
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.xl),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Row(
               children: [
-                Icon(Icons.star, color: Colors.amber, size: 16),
-                SizedBox(width: 4),
-                Text('ÖNE ÇIKAN',
-                    style: TextStyle(
-                        color: Colors.white70,
-                        fontSize: 11,
-                        fontWeight: FontWeight.w600,
-                        letterSpacing: 1)),
+                const Icon(Icons.star, color: AppColors.warning, size: 16),
+                const SizedBox(width: AppSpacing.xs),
+                Text(
+                  'ÖNE ÇIKAN',
+                  style: AppTextStyles.overline.copyWith(
+                    color: AppColors.textOnDarkMuted,
+                  ),
+                ),
               ],
             ),
-            SizedBox(height: 8),
+            const SizedBox(height: AppSpacing.sm),
             Text(
               'Üniversiteler arası etkinlikler',
-              style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 18,
-                  fontWeight: FontWeight.w800),
+              style: AppTextStyles.h4.copyWith(color: AppColors.textOnDark),
             ),
-            SizedBox(height: 4),
-            Text('Tüm üniversitelerden gündem',
-                style: TextStyle(color: Colors.white70, fontSize: 13)),
+            const SizedBox(height: AppSpacing.xs),
+            Text(
+              'Tüm üniversitelerden gündem',
+              style: AppTextStyles.bodySm
+                  .copyWith(color: AppColors.textOnDarkMuted),
+            ),
           ],
         ),
       ),

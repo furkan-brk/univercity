@@ -1,13 +1,11 @@
 package handler
 
 import (
-	"os"
-	"strconv"
 	"strings"
 
 	"github.com/gofiber/fiber/v2"
-	"github.com/golang-jwt/jwt/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
+	mw "github.com/univercity/pkg/middleware"
 	"github.com/univercity/services/content/internal/repository"
 )
 
@@ -19,90 +17,9 @@ func New(db *pgxpool.Pool) *PostHandler {
 	return &PostHandler{repo: repository.NewPostRepo(db)}
 }
 
-// ─── JWT middleware ───────────────────────────────────────────────────────────
-
-type jwtClaims struct {
-	UserID       string `json:"user_id"`
-	UniversityID string `json:"university_id"`
-	Role         string `json:"role"`
-	Username     string `json:"username"`
-	jwt.RegisteredClaims
-}
-
-func jwtSecret() []byte {
-	s := os.Getenv("JWT_SECRET")
-	if s == "" {
-		s = "changeme-in-production"
-	}
-	return []byte(s)
-}
-
-// AuthMiddleware validates Bearer JWT and stores user claims in context locals.
-func AuthMiddleware(c *fiber.Ctx) error {
-	auth := c.Get("Authorization")
-	if !strings.HasPrefix(auth, "Bearer ") {
-		return c.Status(401).JSON(fiber.Map{"error": "unauthorized"})
-	}
-	tokenStr := strings.TrimPrefix(auth, "Bearer ")
-
-	token, err := jwt.ParseWithClaims(tokenStr, &jwtClaims{}, func(t *jwt.Token) (interface{}, error) {
-		if _, ok := t.Method.(*jwt.SigningMethodHMAC); !ok {
-			return nil, fiber.ErrUnauthorized
-		}
-		return jwtSecret(), nil
-	})
-	if err != nil || !token.Valid {
-		return c.Status(401).JSON(fiber.Map{"error": "invalid token"})
-	}
-
-	claims := token.Claims.(*jwtClaims)
-	c.Locals("user_id", claims.UserID)
-	c.Locals("university_id", claims.UniversityID)
-	c.Locals("username", claims.Username)
-	return c.Next()
-}
-
-// OptionalAuth parses JWT if present but doesn't require it.
-func OptionalAuth(c *fiber.Ctx) error {
-	auth := c.Get("Authorization")
-	if strings.HasPrefix(auth, "Bearer ") {
-		tokenStr := strings.TrimPrefix(auth, "Bearer ")
-		token, err := jwt.ParseWithClaims(tokenStr, &jwtClaims{}, func(t *jwt.Token) (interface{}, error) {
-			return jwtSecret(), nil
-		})
-		if err == nil && token.Valid {
-			claims := token.Claims.(*jwtClaims)
-			c.Locals("user_id", claims.UserID)
-			c.Locals("university_id", claims.UniversityID)
-		}
-	}
-	return c.Next()
-}
-
-func currentUserID(c *fiber.Ctx) string {
-	if v, ok := c.Locals("user_id").(string); ok {
-		return v
-	}
-	return ""
-}
-
-func currentUniversityID(c *fiber.Ctx) string {
-	if v, ok := c.Locals("university_id").(string); ok {
-		return v
-	}
-	return ""
-}
-
-func paginationParams(c *fiber.Ctx) (limit, offset int) {
-	limit, _ = strconv.Atoi(c.Query("limit", "20"))
-	offset, _ = strconv.Atoi(c.Query("offset", "0"))
-	if limit <= 0 || limit > 50 {
-		limit = 20
-	}
-	return
-}
-
-// ─── Handlers ────────────────────────────────────────────────────────────────
+// Re-export middleware functions for use in main.go
+var AuthMiddleware = mw.AuthMiddleware
+var OptionalAuth = mw.OptionalAuth
 
 // POST /content/posts
 func (h *PostHandler) CreatePost(c *fiber.Ctx) error {
@@ -129,8 +46,8 @@ func (h *PostHandler) CreatePost(c *fiber.Ctx) error {
 	}
 
 	post, err := h.repo.CreatePost(c.Context(),
-		currentUserID(c),
-		currentUniversityID(c),
+		mw.CurrentUserID(c),
+		mw.CurrentUniversityID(c),
 		body.Type, body.Content, body.Scope, body.Tags,
 	)
 	if err != nil {
@@ -142,11 +59,11 @@ func (h *PostHandler) CreatePost(c *fiber.Ctx) error {
 // GET /content/posts/feed?scope=in_university|between
 func (h *PostHandler) GetFeed(c *fiber.Ctx) error {
 	scope := c.Query("scope", "in_university")
-	limit, offset := paginationParams(c)
-	viewerID := currentUserID(c)
-	uniID := currentUniversityID(c)
+	limit, offset := mw.PaginationParams(c)
+	viewerID := mw.CurrentUserID(c)
+	uniID := mw.CurrentUniversityID(c)
 
-	var posts interface{}
+	var posts any
 	var err error
 
 	if scope == "between" {
@@ -163,7 +80,7 @@ func (h *PostHandler) GetFeed(c *fiber.Ctx) error {
 // GET /content/posts/:id
 func (h *PostHandler) GetPost(c *fiber.Ctx) error {
 	postID := c.Params("id")
-	viewerID := currentUserID(c)
+	viewerID := mw.CurrentUserID(c)
 
 	post, err := h.repo.GetByID(c.Context(), postID, viewerID)
 	if err != nil {
@@ -178,7 +95,7 @@ func (h *PostHandler) GetPost(c *fiber.Ctx) error {
 // POST /content/posts/:id/like
 func (h *PostHandler) LikePost(c *fiber.Ctx) error {
 	postID := c.Params("id")
-	userID := currentUserID(c)
+	userID := mw.CurrentUserID(c)
 
 	liked, count, err := h.repo.LikePost(c.Context(), postID, userID)
 	if err != nil {
@@ -187,15 +104,27 @@ func (h *PostHandler) LikePost(c *fiber.Ctx) error {
 	return c.JSON(fiber.Map{"liked": liked, "like_count": count})
 }
 
-// GET /content/posts/user/:username (user's posts)
+// GET /content/posts/user/:user_id
 func (h *PostHandler) GetUserPosts(c *fiber.Ctx) error {
 	authorID := c.Params("user_id")
-	viewerID := currentUserID(c)
-	limit, offset := paginationParams(c)
+	viewerID := mw.CurrentUserID(c)
+	limit, offset := mw.PaginationParams(c)
 
 	posts, err := h.repo.GetUserPosts(c.Context(), authorID, viewerID, limit, offset)
 	if err != nil {
 		return c.Status(500).JSON(fiber.Map{"error": "fetch failed"})
 	}
 	return c.JSON(fiber.Map{"posts": posts})
+}
+
+// POST /content/posts/:id/save
+func (h *PostHandler) SavePost(c *fiber.Ctx) error {
+	postID := c.Params("id")
+	userID := mw.CurrentUserID(c)
+
+	saved, count, err := h.repo.SavePost(c.Context(), postID, userID)
+	if err != nil {
+		return c.Status(500).JSON(fiber.Map{"error": "save failed"})
+	}
+	return c.JSON(fiber.Map{"saved": saved, "save_count": count})
 }

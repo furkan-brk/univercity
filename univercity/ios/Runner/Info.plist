@@ -45,5 +45,11 @@
 	<true/>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Etkinlik konumunu haritada göstermek için konumunuza erişim gerekiyor.</string>
+	<key>NSLocationAlwaysUsageDescription</key>
+	<string>Etkinlik konumunu haritada göstermek için konumunuza erişim gerekiyor.</string>
+	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+	<string>Etkinlik konumunu haritada göstermek için konumunuza erişim gerekiyor.</string>
 </dict>
 </plist>

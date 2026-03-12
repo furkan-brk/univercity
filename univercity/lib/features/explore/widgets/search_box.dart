@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
-
+import 'package:unipp/core/theme/app_colors.dart';
+import 'package:unipp/core/theme/app_radius.dart';
+import 'package:unipp/core/theme/app_text_styles.dart';
 import 'package:unipp/features/profile/screens/profile_list_screen.dart';
 
 class SearchBox extends StatelessWidget {
@@ -15,11 +17,11 @@ class SearchBox extends StatelessWidget {
             context, MaterialPageRoute(builder: (context) => ProfileList()));
       },
       child: Container(
-        margin: EdgeInsets.symmetric(horizontal: 10.0),
+        margin: const EdgeInsets.symmetric(horizontal: 10.0),
         height: 50.0,
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(10.0),
-          color: Color.fromARGB(255, 247, 242, 242),
+          borderRadius: BorderRadius.circular(AppRadius.input),
+          color: AppColors.inputFill,
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -28,18 +30,14 @@ class SearchBox extends StatelessWidget {
               padding: const EdgeInsets.all(15.0),
               child: Text(
                 'Search',
-                style: TextStyle(
-                  fontWeight: FontWeight.w400,
-                  fontFamily: 'Metropolis',
-                  fontSize: 15.0,
-                ),
+                style: AppTextStyles.searchHint,
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.all(10.0),
+            const Padding(
+              padding: EdgeInsets.all(10.0),
               child: Icon(
                 Icons.search,
-                color: Colors.black,
+                color: AppColors.black,
               ),
             ),
           ],

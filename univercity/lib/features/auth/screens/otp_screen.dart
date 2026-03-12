@@ -1,6 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:pinput/pinput.dart';
+import 'package:unipp/core/theme/app_colors.dart';
+import 'package:unipp/core/theme/app_radius.dart';
+import 'package:unipp/core/theme/app_text_styles.dart';
 import 'package:unipp/features/auth/controllers/auth_controller.dart';
 import 'package:unipp/routes/app_routes.dart';
 
@@ -17,42 +23,88 @@ class _OtpScreenState extends State<OtpScreen> {
   final _otpController = TextEditingController();
   final _usernameController = TextEditingController();
   final _displayNameController = TextEditingController();
-  bool _showProfileFields = true;
   late final AuthController _authController;
+  late final Worker _userWorker;
+  late final Worker _errorWorker;
+
+  // Route'dan gelen argümanlar — didChangeDependencies'te set edilir
+  String _email = '';
+  String _mode = 'register'; // 'register' | 'login'
+  String? _detectedUniversity;
+  bool _listenersSetUp = false;
+
+  // Geri sayım sayacı
+  static const int _resendCooldown = 60;
+  int _secondsLeft = _resendCooldown;
+  Timer? _timer;
+
+  bool get _isRegister => _mode == 'register';
 
   @override
   void initState() {
     super.initState();
     _authController = Get.find<AuthController>();
-    _setupListeners();
+    _startResendTimer();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_listenersSetUp) {
+      final args = ModalRoute.of(context)?.settings.arguments as Map<String, dynamic>?;
+      _email = args?['email'] as String? ?? '';
+      _mode = args?['mode'] as String? ?? 'register';
+      _detectedUniversity = args?['detected_university'] as String?;
+      _setupListeners();
+      _listenersSetUp = true;
+    }
   }
 
   void _setupListeners() {
-    // Listen for authentication success
-    ever(_authController.user, (user) {
-      if (user != null && !_authController.needsUniversityLink.value) {
-        Get.offAllNamed(Routes.nav);
-      } else if (user != null && _authController.needsUniversityLink.value) {
-        Get.offAllNamed(Routes.universityLink);
+    _userWorker = ever(_authController.user, (user) {
+      if (user != null) {
+        if (_authController.needsUniversityLink.value) {
+          Get.offAllNamed(Routes.universityLink);
+        } else {
+          Get.offAllNamed(Routes.nav);
+        }
       }
     });
 
-    // Listen for errors
-    ever(_authController.errorMessage, (error) {
+    _errorWorker = ever(_authController.errorMessage, (error) {
       if (error != null) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(error),
-            backgroundColor: Colors.red.shade700,
-          ),
+        Get.snackbar(
+          'Hata',
+          error,
+          backgroundColor: AppColors.error,
+          colorText: AppColors.white,
+          snackPosition: SnackPosition.BOTTOM,
+          duration: const Duration(seconds: 3),
+          margin: const EdgeInsets.all(12),
         );
         _authController.clearError();
       }
     });
   }
 
+  void _startResendTimer() {
+    _timer?.cancel();
+    setState(() => _secondsLeft = _resendCooldown);
+    _timer = Timer.periodic(const Duration(seconds: 1), (t) {
+      if (_secondsLeft <= 1) {
+        t.cancel();
+        setState(() => _secondsLeft = 0);
+      } else {
+        setState(() => _secondsLeft--);
+      }
+    });
+  }
+
   @override
   void dispose() {
+    _userWorker.dispose();
+    _errorWorker.dispose();
+    _timer?.cancel();
     _otpController.dispose();
     _usernameController.dispose();
     _displayNameController.dispose();
@@ -61,26 +113,22 @@ class _OtpScreenState extends State<OtpScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final args = ModalRoute.of(context)?.settings.arguments as Map<String, dynamic>?;
-    final email = args?['email'] as String? ?? '';
-    final detectedUniversity = args?['detected_university'] as String?;
-
     final defaultTheme = PinTheme(
       width: 52,
       height: 56,
       textStyle: const TextStyle(fontSize: 22, fontWeight: FontWeight.w600),
       decoration: BoxDecoration(
-        border: Border.all(color: Colors.grey.shade300),
+        border: Border.all(color: AppColors.iconLight),
         borderRadius: BorderRadius.circular(10),
       ),
     );
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.white,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: AppColors.white,
         elevation: 0,
-        foregroundColor: Colors.black,
+        foregroundColor: AppColors.black,
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.symmetric(horizontal: 28.0),
@@ -88,43 +136,41 @@ class _OtpScreenState extends State<OtpScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const SizedBox(height: 16),
-            const Text(
-              'Kodu gir',
-              style: TextStyle(
-                fontSize: 28,
-                fontWeight: FontWeight.w800,
-                color: Colors.black,
+            Text(
+              _isRegister ? 'Hesabını oluştur' : 'Kodu gir',
+              style: AppTextStyles.h1.copyWith(
+                color: AppColors.black,
               ),
             ),
             const SizedBox(height: 8),
             RichText(
               text: TextSpan(
-                style: TextStyle(fontSize: 14, color: Colors.grey.shade600),
+                style: TextStyle(fontSize: 14, color: AppColors.iconDefault),
                 children: [
                   const TextSpan(text: '6 haneli kodu '),
                   TextSpan(
-                    text: email,
+                    text: _email,
                     style: const TextStyle(
                       fontWeight: FontWeight.w600,
-                      color: Colors.black,
+                      color: AppColors.black,
                     ),
                   ),
                   const TextSpan(text: ' adresine gönderdik.'),
                 ],
               ),
             ),
-            if (detectedUniversity != null) ...[
+            if (_detectedUniversity != null) ...[
               const SizedBox(height: 8),
               Row(
                 children: [
-                  Icon(Icons.school, size: 15, color: Colors.blue.shade600),
+                  Icon(Icons.school, size: 15, color: AppColors.universityBlue),
                   const SizedBox(width: 5),
                   Text(
-                    detectedUniversity,
-                    style: TextStyle(
+                    _detectedUniversity!,
+                    style: const TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
-                      color: Colors.blue.shade700,
+                      color: AppColors.universityBlue,
                     ),
                   ),
                 ],
@@ -139,24 +185,27 @@ class _OtpScreenState extends State<OtpScreen> {
                 defaultPinTheme: defaultTheme,
                 focusedPinTheme: defaultTheme.copyWith(
                   decoration: BoxDecoration(
-                    border: Border.all(color: Colors.black, width: 1.5),
+                    border: Border.all(color: AppColors.black, width: 1.5),
                     borderRadius: BorderRadius.circular(10),
                   ),
                 ),
-                onCompleted: (_) => _submit(email),
+                onCompleted: (_) {
+                  HapticFeedback.lightImpact();
+                  // Login modunda profil alanı yok → direkt doğrula
+                  if (!_isRegister) _submit();
+                },
               ),
             ),
             const SizedBox(height: 28),
-            // Profile fields (for new users)
-            if (_showProfileFields) ...[
+            // Profil alanları sadece kayıt modunda gösterilir
+            if (_isRegister) ...[
               const Divider(),
               const SizedBox(height: 16),
               Text(
                 'Profilini oluştur',
-                style: TextStyle(
-                  fontSize: 16,
+                style: AppTextStyles.h5.copyWith(
                   fontWeight: FontWeight.w700,
-                  color: Colors.grey.shade800,
+                  color: AppColors.darkText,
                 ),
               ),
               const SizedBox(height: 12),
@@ -172,20 +221,21 @@ class _OtpScreenState extends State<OtpScreen> {
                 icon: Icons.alternate_email,
               ),
               const SizedBox(height: 24),
-            ],
+            ] else
+              const SizedBox(height: 8),
             Obx(() {
               final isLoading = _authController.isLoading.value;
               return SizedBox(
                 width: double.infinity,
                 height: 52,
                 child: ElevatedButton(
-                  onPressed: isLoading ? null : () => _submit(email),
+                  onPressed: isLoading ? null : _submit,
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.black,
-                    foregroundColor: Colors.white,
-                    disabledBackgroundColor: Colors.grey.shade300,
+                    backgroundColor: AppColors.black,
+                    foregroundColor: AppColors.white,
+                    disabledBackgroundColor: AppColors.disabledBg,
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
+                      borderRadius: BorderRadius.circular(AppRadius.searchBar),
                     ),
                   ),
                   child: isLoading
@@ -194,31 +244,39 @@ class _OtpScreenState extends State<OtpScreen> {
                           height: 20,
                           child: CircularProgressIndicator(
                             strokeWidth: 2,
-                            color: Colors.white,
+                            color: AppColors.white,
                           ),
                         )
-                      : const Text(
-                          'Doğrula & Devam Et',
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w600,
-                          ),
+                      : Text(
+                          _isRegister ? 'Hesap Oluştur' : 'Doğrula & Giriş Yap',
+                          style: AppTextStyles.h5,
                         ),
                 ),
               );
             }),
             const SizedBox(height: 16),
             Center(
-              child: TextButton(
-                onPressed: () => _authController.sendOtp(email),
-                child: Text(
-                  'Kodu tekrar gönder',
-                  style: TextStyle(
-                    color: Colors.grey.shade600,
-                    fontSize: 14,
-                  ),
-                ),
-              ),
+              child: _secondsLeft > 0
+                  ? Text(
+                      'Kodu tekrar gönder ($_secondsLeft sn)',
+                      style: TextStyle(
+                        color: AppColors.hintText,
+                        fontSize: 14,
+                      ),
+                    )
+                  : TextButton(
+                      onPressed: () {
+                        _authController.sendOtp(_email);
+                        _startResendTimer();
+                      },
+                      child: Text(
+                        'Kodu tekrar gönder',
+                        style: TextStyle(
+                          color: AppColors.iconDefault,
+                          fontSize: 14,
+                        ),
+                      ),
+                    ),
             ),
             const SizedBox(height: 32),
           ],
@@ -227,29 +285,49 @@ class _OtpScreenState extends State<OtpScreen> {
     );
   }
 
-  void _submit(String email) {
+  void _submit() {
     final otp = _otpController.text.trim();
     if (otp.length < 6) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('6 haneli kodu giriniz')),
-      );
-      return;
-    }
-    final username = _usernameController.text.trim();
-    final displayName = _displayNameController.text.trim();
-    if (username.isEmpty || displayName.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Ad ve kullanıcı adı zorunludur')),
+      Get.snackbar(
+        'Eksik Kod',
+        '6 haneli kodu giriniz',
+        backgroundColor: AppColors.warningBorder,
+        colorText: AppColors.white,
+        snackPosition: SnackPosition.BOTTOM,
+        margin: const EdgeInsets.all(12),
       );
       return;
     }
 
-    _authController.verifyOtp(
-      email: email,
-      otp: otp,
-      username: username.startsWith('@') ? username.substring(1) : username,
-      displayName: displayName,
-    );
+    if (_isRegister) {
+      final username = _usernameController.text.trim();
+      final displayName = _displayNameController.text.trim();
+      if (username.isEmpty || displayName.isEmpty) {
+        Get.snackbar(
+          'Eksik Bilgi',
+          'Ad Soyad ve kullanıcı adı zorunludur',
+          backgroundColor: AppColors.warningBorder,
+          colorText: AppColors.white,
+          snackPosition: SnackPosition.BOTTOM,
+          margin: const EdgeInsets.all(12),
+        );
+        return;
+      }
+      _authController.verifyOtp(
+        email: _email,
+        otp: otp,
+        username: username.startsWith('@') ? username.substring(1) : username,
+        displayName: displayName,
+      );
+    } else {
+      // Login: profil bilgisi gönderme, backend mevcut kullanıcıyı döner
+      _authController.verifyOtp(
+        email: _email,
+        otp: otp,
+        username: '',
+        displayName: '',
+      );
+    }
   }
 
   Widget _buildTextField({
@@ -261,19 +339,19 @@ class _OtpScreenState extends State<OtpScreen> {
       controller: controller,
       decoration: InputDecoration(
         hintText: hint,
-        hintStyle: TextStyle(color: Colors.grey.shade400),
-        prefixIcon: Icon(icon, size: 20, color: Colors.grey.shade500),
+        hintStyle: TextStyle(color: AppColors.hintText),
+        prefixIcon: Icon(icon, size: 20, color: AppColors.subtitleText),
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: Colors.grey.shade300),
+          borderRadius: BorderRadius.circular(AppRadius.input),
+          borderSide: BorderSide(color: AppColors.iconLight),
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: Colors.grey.shade300),
+          borderRadius: BorderRadius.circular(AppRadius.input),
+          borderSide: BorderSide(color: AppColors.iconLight),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: Colors.black, width: 1.5),
+          borderRadius: BorderRadius.circular(AppRadius.input),
+          borderSide: const BorderSide(color: AppColors.black, width: 1.5),
         ),
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       ),

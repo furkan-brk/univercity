@@ -1,97 +1,351 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:unipp/core/theme/app_colors.dart';
+import 'package:unipp/core/theme/app_radius.dart';
+import 'package:unipp/core/theme/app_text_styles.dart';
+import 'package:unipp/features/auth/controllers/auth_controller.dart';
 import 'package:unipp/routes/app_routes.dart';
 
-class Welcome extends StatelessWidget {
+class Welcome extends StatefulWidget {
   static const String id = 'welcome';
-
   const Welcome({super.key});
 
   @override
+  State<Welcome> createState() => _WelcomeState();
+}
+
+class _WelcomeState extends State<Welcome> with SingleTickerProviderStateMixin {
+  late final AuthController _authController;
+  late final Worker _sessionWorker;
+  late final AnimationController _animController;
+  late final Animation<double> _fadeAnim;
+  late final Animation<Offset> _slideAnim;
+  bool _sessionChecked = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _authController = Get.find<AuthController>();
+
+    _animController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 700),
+    );
+    _fadeAnim = CurvedAnimation(parent: _animController, curve: Curves.easeOut);
+    _slideAnim = Tween<Offset>(
+      begin: const Offset(0, 0.08),
+      end: Offset.zero,
+    ).animate(CurvedAnimation(parent: _animController, curve: Curves.easeOut));
+
+    if (_authController.isAuthenticated) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        Get.offAllNamed(Routes.nav);
+      });
+      return;
+    }
+
+    _sessionWorker = ever(_authController.user, (user) {
+      if (user != null) Get.offAllNamed(Routes.nav);
+    });
+
+    _authController.checkSession().then((_) {
+      if (mounted && !_authController.isAuthenticated) {
+        setState(() => _sessionChecked = true);
+        _animController.forward();
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _sessionWorker.dispose();
+    _animController.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final size = MediaQuery.of(context).size;
+
     return Scaffold(
-      backgroundColor: Colors.white,
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 32.0),
+      backgroundColor: AppColors.black,
+      body: Stack(
+        children: [
+          // Dekoratif arka plan halkaları
+          Positioned(
+            top: -60,
+            right: -40,
+            child: _GlowCircle(
+              size: size.width * 0.7,
+              color: AppColors.white.withValues(alpha: 0.04),
+            ),
+          ),
+          Positioned(
+            top: size.height * 0.15,
+            left: -80,
+            child: _GlowCircle(
+              size: size.width * 0.5,
+              color: AppColors.white.withValues(alpha: 0.03),
+            ),
+          ),
+
+          SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 28.0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const SizedBox(height: 48),
+
+                  // Üst rozet — "Türkiye'nin üniversite platformu"
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                    decoration: BoxDecoration(
+                      color: AppColors.white.withValues(alpha: 0.1),
+                      borderRadius: BorderRadius.circular(AppRadius.chip),
+                      border: Border.all(color: AppColors.white.withValues(alpha: 0.15)),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const _PulseDot(),
+                        const SizedBox(width: 7),
+                        Text(
+                          'Türkiye\'nin üniversite platformu',
+                          style: AppTextStyles.smallLabel.copyWith(
+                            color: AppColors.authTextPrimary,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w500,
+                            letterSpacing: 0.2,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  const SizedBox(height: 28),
+
+                  // Ana başlık
+                  Text(
+                    'Kampüsün\nsosyal sesi.',
+                    style: AppTextStyles.authHero.copyWith(
+                      height: 1.1,
+                      letterSpacing: -1.5,
+                    ),
+                  ),
+
+                  const SizedBox(height: 16),
+
+                  // Alt açıklama
+                  Text(
+                    'Üniversite doğrulu hesabınla kendi kampüsünden\nve diğer üniversitelerden içerikleri keşfet.',
+                    style: AppTextStyles.authBody.copyWith(
+                      color: AppColors.authTextSecondary,
+                      height: 1.55,
+                      letterSpacing: 0.1,
+                    ),
+                  ),
+
+                  const SizedBox(height: 40),
+
+                  // Özellik satırları
+                  const _FeatureRow(
+                    icon: Icons.school_rounded,
+                    iconColor: AppColors.universityAccent,
+                    label: 'IN UNI',
+                    description: 'Sadece kendi üniversitenden gelen içerikler',
+                  ),
+                  const SizedBox(height: 16),
+                  const _FeatureRow(
+                    icon: Icons.public_rounded,
+                    iconColor: AppColors.accent,
+                    label: 'BETWEEN',
+                    description: 'Tüm Türkiye üniversitelerinden gündem',
+                  ),
+                  const SizedBox(height: 16),
+                  const _FeatureRow(
+                    icon: Icons.groups_rounded,
+                    iconColor: AppColors.success,
+                    label: 'KULÜPLER & ETKİNLİKLER',
+                    description: 'Kulüplere katıl, etkinlikleri kaçırma',
+                  ),
+
+                  const Spacer(),
+
+                  // CTA butonları
+                  FadeTransition(
+                    opacity: _fadeAnim,
+                    child: SlideTransition(
+                      position: _slideAnim,
+                      child: Column(
+                        children: [
+                          // Birincil CTA — beyaz, güçlü
+                          SizedBox(
+                            width: double.infinity,
+                            height: 54,
+                            child: ElevatedButton(
+                              onPressed: _sessionChecked
+                                  ? () => Get.toNamed(
+                                        Routes.emailAuth,
+                                        arguments: {'mode': 'register'},
+                                      )
+                                  : null,
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: AppColors.white,
+                                foregroundColor: AppColors.black,
+                                disabledBackgroundColor: AppColors.glassWhiteLight,
+                                elevation: 0,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(AppRadius.searchBar),
+                                ),
+                              ),
+                              child: !_sessionChecked
+                                  ? SizedBox(
+                                      width: 20,
+                                      height: 20,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2,
+                                        color: AppColors.black.withValues(alpha: 0.4),
+                                      ),
+                                    )
+                                  : Text(
+                                      'Ücretsiz Başla',
+                                      style: AppTextStyles.h5.copyWith(
+                                        fontWeight: FontWeight.w700,
+                                        color: null,
+                                        letterSpacing: 0.1,
+                                      ),
+                                    ),
+                            ),
+                          ),
+                          const SizedBox(height: 14),
+                          // İkincil CTA — link stili, görsel hiyerarşide geri planda
+                          GestureDetector(
+                            onTap: _sessionChecked
+                                ? () => Get.toNamed(
+                                      Routes.emailAuth,
+                                      arguments: {'mode': 'login'},
+                                    )
+                                : null,
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 8),
+                              child: Text(
+                                'Zaten hesabım var  →',
+                                style: AppTextStyles.authBody.copyWith(
+                                  color: _sessionChecked
+                                      ? AppColors.authTextSecondary
+                                      : AppColors.white.withValues(alpha: 0.25),
+                                  fontWeight: FontWeight.w500,
+                                  letterSpacing: 0.2,
+                                ),
+                                textAlign: TextAlign.center,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 28),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ── Yardımcı widget'lar ────────────────────────────────────────────────────
+
+class _FeatureRow extends StatelessWidget {
+  final IconData icon;
+  final Color iconColor;
+  final String label;
+  final String description;
+
+  const _FeatureRow({
+    required this.icon,
+    required this.iconColor,
+    required this.label,
+    required this.description,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final bgColor = Color.fromARGB(
+      31, // ~12% opacity
+      (iconColor.r * 255.0).round() & 0xff,
+      (iconColor.g * 255.0).round() & 0xff,
+      (iconColor.b * 255.0).round() & 0xff,
+    );
+
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Container(
+          width: 38,
+          height: 38,
+          decoration: BoxDecoration(
+            color: bgColor,
+            borderRadius: BorderRadius.circular(10),
+          ),
+          child: Icon(icon, color: iconColor, size: 20),
+        ),
+        const SizedBox(width: 14),
+        Expanded(
           child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Spacer(flex: 3),
-              // Logo
-              const Text(
-                'UniApp',
-                style: TextStyle(
-                  fontSize: 52,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: -2,
-                  color: Colors.black,
-                ),
-              ),
-              const SizedBox(height: 8),
               Text(
-                'Üniversiteler arası sosyal platform',
-                style: TextStyle(
-                  fontSize: 15,
-                  color: Colors.grey.shade600,
-                  letterSpacing: 0.2,
+                label,
+                style: AppTextStyles.smallLabel.copyWith(
+                  color: iconColor,
+                  letterSpacing: 0.8,
                 ),
               ),
-              const Spacer(flex: 3),
-              // Primary CTA
-              SizedBox(
-                width: double.infinity,
-                height: 52,
-                child: ElevatedButton(
-                  onPressed: () => Get.toNamed(
-                    Routes.emailAuth,
-                    arguments: {'mode': 'register'},
-                  ),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.black,
-                    foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                  ),
-                  child: const Text(
-                    'Kayıt Ol',
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 12),
-              // Secondary CTA
-              SizedBox(
-                width: double.infinity,
-                height: 52,
-                child: OutlinedButton(
-                  onPressed: () => Get.toNamed(
-                    Routes.emailAuth,
-                    arguments: {'mode': 'login'},
-                  ),
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: Colors.black,
-                    side: const BorderSide(color: Colors.black, width: 1.5),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                  ),
-                  child: const Text(
-                    'Giriş Yap',
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
-                  ),
-                ),
-              ),
-              const Spacer(),
+              const SizedBox(height: 2),
               Text(
-                'Üniversite mailinle veya Gmail ile devam et',
-                style: TextStyle(fontSize: 12, color: Colors.grey.shade500),
-                textAlign: TextAlign.center,
+                description,
+                style: AppTextStyles.bodySm.copyWith(
+                  color: AppColors.white.withValues(alpha: 0.65),
+                ),
               ),
-              const SizedBox(height: 24),
             ],
           ),
         ),
+      ],
+    );
+  }
+}
+
+class _GlowCircle extends StatelessWidget {
+  final double size;
+  final Color color;
+  const _GlowCircle({required this.size, required this.color});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(shape: BoxShape.circle, color: color),
+    );
+  }
+}
+
+class _PulseDot extends StatelessWidget {
+  const _PulseDot();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 8,
+      height: 8,
+      decoration: const BoxDecoration(
+        color: AppColors.success,
+        shape: BoxShape.circle,
       ),
     );
   }

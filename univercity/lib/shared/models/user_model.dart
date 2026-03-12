@@ -40,11 +40,11 @@ class AppUser {
 
   factory AppUser.fromJson(Map<String, dynamic> json) {
     return AppUser(
-      id: json['id'] as String,
-      email: json['email'] as String,
+      id: json['id'] as String? ?? '',
+      email: json['email'] as String? ?? '',
       uniEmail: json['uni_email'] as String?,
       uniEmailVerified: json['uni_email_verified'] as bool? ?? false,
-      username: json['username'] as String,
+      username: json['username'] as String? ?? '',
       displayName: json['display_name'] as String? ?? json['username'] as String,
       bio: json['bio'] as String?,
       avatarUrl: json['avatar_url'] as String?,

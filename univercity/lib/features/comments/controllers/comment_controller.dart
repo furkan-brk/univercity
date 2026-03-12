@@ -1,0 +1,84 @@
+import 'package:get/get.dart';
+import 'package:unipp/features/comments/models/comment_model.dart';
+import 'package:unipp/features/comments/services/comment_service.dart';
+
+class CommentController extends GetxController {
+  final CommentService _service = Get.find<CommentService>();
+
+  final comments = <Comment>[].obs;
+  final isLoading = false.obs;
+  final isSending = false.obs;
+  final errorMessage = RxnString();
+
+  final offset = 0.obs;
+  final hasMore = true.obs;
+
+  String? postId;
+
+  void init(String id) {
+    if (postId == id) return; // Already loaded for this post
+    postId = id;
+    loadComments(refresh: true);
+  }
+
+  Future<void> loadComments({bool refresh = false}) async {
+    if (isLoading.value || postId == null) return;
+    if (refresh) {
+      offset.value = 0;
+      hasMore.value = true;
+      comments.clear();
+    }
+    if (!hasMore.value) return;
+
+    isLoading.value = true;
+    errorMessage.value = null;
+    try {
+      final results = await _service.getComments(
+        postId!,
+        limit: 20,
+        offset: offset.value,
+      );
+      comments.addAll(results);
+      offset.value += results.length;
+      if (results.length < 20) hasMore.value = false;
+    } catch (e) {
+      errorMessage.value = 'Yorumlar yuklenemedi';
+    } finally {
+      isLoading.value = false;
+    }
+  }
+
+  Future<void> sendComment(String content) async {
+    if (isSending.value || postId == null || content.trim().isEmpty) return;
+    isSending.value = true;
+    try {
+      final comment = await _service.addComment(postId!, content.trim());
+      if (comment != null) {
+        comments.insert(0, comment);
+      }
+    } finally {
+      isSending.value = false;
+    }
+  }
+
+  Future<void> toggleLike(Comment comment) async {
+    if (postId == null) return;
+    final index = comments.indexWhere((c) => c.id == comment.id);
+    if (index < 0) return;
+    comments[index] = comment.copyWith(
+      isLiked: !comment.isLiked,
+      likeCount: comment.isLiked
+          ? comment.likeCount - 1
+          : comment.likeCount + 1,
+    );
+    await _service.likeComment(postId!, comment.id);
+  }
+
+  Future<void> deleteComment(Comment comment) async {
+    if (postId == null) return;
+    final success = await _service.deleteComment(postId!, comment.id);
+    if (success) {
+      comments.removeWhere((c) => c.id == comment.id);
+    }
+  }
+}

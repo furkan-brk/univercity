@@ -1,148 +1,212 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'package:unipp/core/theme/app_colors.dart';
+import 'package:unipp/core/theme/app_radius.dart';
+import 'package:unipp/core/theme/app_shadows.dart';
+import 'package:unipp/core/theme/app_text_styles.dart';
+import 'package:unipp/routes/app_routes.dart';
 
-import 'package:unipp/features/blog/screens/blog_view_screen.dart';
-
-class BlogElement extends StatelessWidget {
-  BlogElement({
-    required this.title,
-    required this.comments,
-    required this.time,
-    required this.image,
-    required this.text,
-    required this.author,
-    required this.tagColor,
-    required this.tagName,
-  });
+/// Redesigned blog list item card.
+/// Full-width card with 120px image on left, tag chip, title (max 2 lines),
+/// author row, meta row. Subtle shadow, borderRadius 16, tap scale animation.
+class BlogElement extends StatefulWidget {
   final String title;
   final String image;
   final Color tagColor;
   final String tagName;
-
   final String text;
   final String time;
   final String author;
   final int comments;
 
+  const BlogElement({
+    super.key,
+    required this.title,
+    required this.image,
+    required this.tagColor,
+    required this.tagName,
+    required this.text,
+    required this.time,
+    required this.author,
+    required this.comments,
+  });
+
+  @override
+  State<BlogElement> createState() => _BlogElementState();
+}
+
+class _BlogElementState extends State<BlogElement>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _scaleController;
+  late final Animation<double> _scaleAnimation;
+
+  @override
+  void initState() {
+    super.initState();
+    _scaleController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 100),
+    );
+    _scaleAnimation = Tween<double>(begin: 1.0, end: 0.97).animate(
+      CurvedAnimation(parent: _scaleController, curve: Curves.easeInOut),
+    );
+  }
+
+  @override
+  void dispose() {
+    _scaleController.dispose();
+    super.dispose();
+  }
+
+  void _onTapDown(TapDownDetails _) => _scaleController.forward();
+  void _onTapUp(TapUpDetails _) => _scaleController.reverse();
+  void _onTapCancel() => _scaleController.reverse();
+
+  void _navigateToBlog() {
+    Get.toNamed(AppRoutes.blogView, arguments: {
+      'title': widget.title,
+      'image': widget.image,
+      'tagColor': widget.tagColor,
+      'tagName': widget.tagName,
+      'text': widget.text,
+      'time': widget.time,
+      'author': widget.author,
+      'comments': widget.comments,
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: () {
-        Navigator.push(
-            context,
-            MaterialPageRoute(
-                builder: (context) => BlogView(
-                      tName: tagName,
-                      tColor: tagColor,
-                      title: title,
-                      img: image,
-                      author: author,
-                      time: time,
-                      comments: comments,
-                      tdata: text,
-                    )));
-      },
-      child: Container(
-        margin: EdgeInsets.symmetric(vertical: 10),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(20),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.grey.withValues(alpha: 0.2),
-              spreadRadius: 1,
-              blurRadius: 10,
-              offset: Offset(0, 10), // changes position of shadow
-            ),
-          ],
-          color: Colors.white,
-        ),
-        child: Padding(
-          padding: const EdgeInsets.all(8.0),
+    return AnimatedBuilder(
+      animation: _scaleAnimation,
+      builder: (context, child) => Transform.scale(
+        scale: _scaleAnimation.value,
+        child: child,
+      ),
+      child: GestureDetector(
+        onTapDown: _onTapDown,
+        onTapUp: _onTapUp,
+        onTapCancel: _onTapCancel,
+        onTap: _navigateToBlog,
+        child: Container(
+          margin: const EdgeInsets.only(bottom: 12),
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: AppColors.cardBg,
+            borderRadius: BorderRadius.circular(AppRadius.md),
+            boxShadow: AppShadows.sm,
+          ),
           child: Row(
-            children: <Widget>[
-              Padding(
-                padding: const EdgeInsets.all(8.0),
-                child: Container(
-                  height: 75,
-                  width: 75,
-                  decoration: BoxDecoration(
-                      color: Colors.teal,
-                      image: DecorationImage(
-                        image: NetworkImage(image),
+            children: [
+              // Image
+              ClipRRect(
+                borderRadius: BorderRadius.circular(AppRadius.md),
+                child: widget.image.isNotEmpty
+                    ? Image.network(
+                        widget.image,
+                        height: 120,
+                        width: 120,
                         fit: BoxFit.cover,
-                      ),
-                      borderRadius: BorderRadius.circular(15)),
-                ),
+                        errorBuilder: (_, __, ___) => _imagePlaceholder(),
+                      )
+                    : _imagePlaceholder(),
               ),
-              SizedBox(
-                width: 10,
-              ),
+              const SizedBox(width: 12),
+              // Content
               Expanded(
-                child: Container(
+                child: SizedBox(
+                  height: 120,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
+                    children: [
+                      // Tag chip
                       Container(
-                        padding:
-                            EdgeInsets.symmetric(horizontal: 8, vertical: 5),
-                        decoration: BoxDecoration(
-                            color: tagColor,
-                            borderRadius: BorderRadius.circular(6)),
-                        child: Text(
-                          tagName,
-                          style: TextStyle(
-                              fontFamily: "Metropolis",
-                              color: Colors.white,
-                              fontWeight: FontWeight.bold,
-                              fontSize: 14),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 4,
                         ),
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.all(8.0),
+                        decoration: BoxDecoration(
+                          color: widget.tagColor.withValues(alpha: 0.12),
+                          borderRadius: BorderRadius.circular(AppRadius.full),
+                        ),
                         child: Text(
-                          title,
-                          style: TextStyle(
-                            fontWeight: FontWeight.bold,
-                            fontSize: 18,
+                          widget.tagName,
+                          style: AppTextStyles.smallLabel.copyWith(
+                            color: widget.tagColor,
+                            fontWeight: FontWeight.w700,
                           ),
                         ),
                       ),
-                      Padding(
-                        padding: const EdgeInsets.only(right: 10.0),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: <Widget>[
-                            Row(
-                              children: <Widget>[
-                                Padding(
-                                  padding: const EdgeInsets.only(
-                                      left: 8.0, bottom: 2.0, right: 4.0),
-                                  child: Icon(Icons.schedule,
-                                      color: Colors.grey, size: 20),
-                                ),
-                                Text(
-                                  time,
-                                  style: TextStyle(color: Colors.grey),
-                                ),
-                              ],
-                            ),
-                            Padding(
-                              padding: const EdgeInsets.only(right: 50.0),
-                              child: Row(
-                                children: <Widget>[
-                                  Padding(
-                                    padding: const EdgeInsets.only(right: 4.0),
-                                    child: Icon(Icons.chat_bubble_outline,
-                                        size: 20, color: Colors.grey),
-                                  ),
-                                  Text(
-                                    comments.toString(),
-                                    style: TextStyle(color: Colors.grey),
-                                  )
-                                ],
+                      const SizedBox(height: 8),
+                      // Title
+                      Text(
+                        widget.title,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTextStyles.h6.copyWith(
+                          fontWeight: FontWeight.w700,
+                          height: 1.3,
+                        ),
+                      ),
+                      const Spacer(),
+                      // Author row
+                      Row(
+                        children: [
+                          CircleAvatar(
+                            radius: 10,
+                            backgroundColor:
+                                widget.tagColor.withValues(alpha: 0.2),
+                            child: Text(
+                              widget.author.isNotEmpty
+                                  ? widget.author[0].toUpperCase()
+                                  : '?',
+                              style: AppTextStyles.smallLabel.copyWith(
+                                color: widget.tagColor,
+                                fontWeight: FontWeight.w700,
+                                fontSize: 10,
                               ),
                             ),
-                          ],
-                        ),
+                          ),
+                          const SizedBox(width: 6),
+                          Expanded(
+                            child: Text(
+                              widget.author,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: AppTextStyles.meta.copyWith(
+                                fontWeight: FontWeight.w500,
+                                color: AppColors.iconDefault,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 6),
+                      // Meta row
+                      Row(
+                        children: [
+                          Icon(
+                            Icons.schedule_rounded,
+                            size: 13,
+                            color: AppColors.subtitleText,
+                          ),
+                          const SizedBox(width: 4),
+                          Text(
+                            widget.time,
+                            style: AppTextStyles.timestamp,
+                          ),
+                          const SizedBox(width: 12),
+                          Icon(
+                            Icons.chat_bubble_outline_rounded,
+                            size: 13,
+                            color: AppColors.subtitleText,
+                          ),
+                          const SizedBox(width: 4),
+                          Text(
+                            '${widget.comments}',
+                            style: AppTextStyles.timestamp,
+                          ),
+                        ],
                       ),
                     ],
                   ),
@@ -150,6 +214,171 @@ class BlogElement extends StatelessWidget {
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+
+  Widget _imagePlaceholder() {
+    return Container(
+      height: 120,
+      width: 120,
+      decoration: BoxDecoration(
+        color: widget.tagColor.withValues(alpha: 0.1),
+        borderRadius: BorderRadius.circular(AppRadius.md),
+      ),
+      child: Icon(
+        Icons.image_rounded,
+        color: widget.tagColor.withValues(alpha: 0.4),
+        size: 32,
+      ),
+    );
+  }
+}
+
+/// Vertical blog card for the "Populer" horizontal scroll section.
+/// 180px wide, vertical layout with image on top.
+class BlogCardVertical extends StatelessWidget {
+  final String title;
+  final String image;
+  final Color tagColor;
+  final String tagName;
+  final String text;
+  final String time;
+  final String author;
+  final int comments;
+
+  const BlogCardVertical({
+    super.key,
+    required this.title,
+    required this.image,
+    required this.tagColor,
+    required this.tagName,
+    required this.text,
+    required this.time,
+    required this.author,
+    required this.comments,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: () => Get.toNamed(AppRoutes.blogView, arguments: {
+        'title': title,
+        'image': image,
+        'tagColor': tagColor,
+        'tagName': tagName,
+        'text': text,
+        'time': time,
+        'author': author,
+        'comments': comments,
+      }),
+      child: Container(
+        width: 180,
+        margin: const EdgeInsets.only(right: 12),
+        decoration: BoxDecoration(
+          color: AppColors.cardBg,
+          borderRadius: BorderRadius.circular(AppRadius.md),
+          boxShadow: AppShadows.sm,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Image
+            ClipRRect(
+              borderRadius: BorderRadius.vertical(
+                top: Radius.circular(AppRadius.md),
+              ),
+              child: image.isNotEmpty
+                  ? Image.network(
+                      image,
+                      height: 110,
+                      width: 180,
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, __, ___) => Container(
+                        height: 110,
+                        width: 180,
+                        color: tagColor.withValues(alpha: 0.1),
+                        child: Icon(Icons.image_rounded,
+                            color: tagColor.withValues(alpha: 0.4)),
+                      ),
+                    )
+                  : Container(
+                      height: 110,
+                      width: 180,
+                      color: tagColor.withValues(alpha: 0.1),
+                    ),
+            ),
+            // Content
+            Padding(
+              padding: const EdgeInsets.all(12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Tag
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 3,
+                    ),
+                    decoration: BoxDecoration(
+                      color: tagColor.withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(AppRadius.full),
+                    ),
+                    child: Text(
+                      tagName,
+                      style: AppTextStyles.smallLabel.copyWith(
+                        color: tagColor,
+                        fontWeight: FontWeight.w700,
+                        fontSize: 10,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  // Title
+                  Text(
+                    title,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTextStyles.h6.copyWith(
+                      fontWeight: FontWeight.w700,
+                      fontSize: 13,
+                      height: 1.3,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  // Author + time
+                  Row(
+                    children: [
+                      CircleAvatar(
+                        radius: 8,
+                        backgroundColor: tagColor.withValues(alpha: 0.2),
+                        child: Text(
+                          author.isNotEmpty ? author[0].toUpperCase() : '?',
+                          style: AppTextStyles.smallLabel.copyWith(
+                            color: tagColor,
+                            fontWeight: FontWeight.w700,
+                            fontSize: 8,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 4),
+                      Expanded(
+                        child: Text(
+                          author,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTextStyles.timestamp.copyWith(
+                            fontSize: 10,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ],
         ),
       ),
     );
