@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:get/get.dart';
 import 'package:unipp/core/api/api_client.dart';
+import 'package:unipp/core/api/api_exception.dart';
 import 'package:unipp/features/gamification/models/gamification_model.dart';
 
 class GamificationService {
@@ -10,8 +11,8 @@ class GamificationService {
     try {
       final response = await _api.get('/user/gamification/points');
       return UserPoints.fromJson(response.data as Map<String, dynamic>);
-    } on DioException {
-      rethrow;
+    } on DioException catch (e) {
+      throw ApiException.fromDio(e);
     }
   }
 
@@ -29,8 +30,8 @@ class GamificationService {
       return list
           .map((e) => LeaderboardEntry.fromJson(e as Map<String, dynamic>))
           .toList();
-    } on DioException {
-      rethrow;
+    } on DioException catch (e) {
+      throw ApiException.fromDio(e);
     }
   }
 
@@ -43,9 +44,8 @@ class GamificationService {
       final data = response.data as Map<String, dynamic>;
       if (data.isEmpty) return null;
       return LeaderboardEntry.fromJson(data);
-    } on DioException {
-      // Endpoint yoksa veya hata varsa sessizce null dön
-      return null;
+    } on DioException catch (e) {
+      throw ApiException.fromDio(e);
     }
   }
 
@@ -57,8 +57,8 @@ class GamificationService {
       return list
           .map((e) => Badge.fromJson(e as Map<String, dynamic>))
           .toList();
-    } on DioException {
-      rethrow;
+    } on DioException catch (e) {
+      throw ApiException.fromDio(e);
     }
   }
 }

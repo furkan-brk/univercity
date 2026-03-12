@@ -1,6 +1,4 @@
-import 'package:flutter/material.dart' hide Badge;
 import 'package:get/get.dart';
-import 'package:unipp/core/theme/app_colors.dart';
 import 'package:unipp/features/auth/controllers/auth_controller.dart';
 import 'package:unipp/features/gamification/models/gamification_model.dart';
 import 'package:unipp/features/gamification/services/gamification_service.dart';

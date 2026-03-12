@@ -180,12 +180,8 @@ services:
     ports:
       - "8000:8000"
     depends_on:
-      - auth-service
-      - user-service
-      - content-service
-      - chat-service
-      - club-service
-      - event-service
+      postgres:
+        condition: service_healthy
 
   # --- Cloudflare Tunnel ---
   cloudflared:

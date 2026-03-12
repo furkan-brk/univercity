@@ -20,6 +20,9 @@ func NewCommentHandler(db *pgxpool.Pool) *CommentHandler {
 // GET /content/posts/:id/comments
 func (h *CommentHandler) GetComments(c *fiber.Ctx) error {
 	postID := c.Params("id")
+	if !mw.ValidUUID(postID) {
+		return c.Status(400).JSON(fiber.Map{"error": "invalid id format"})
+	}
 	viewerID := mw.CurrentUserID(c)
 	limit, offset := mw.PaginationParams(c)
 
@@ -33,6 +36,9 @@ func (h *CommentHandler) GetComments(c *fiber.Ctx) error {
 // POST /content/posts/:id/comments
 func (h *CommentHandler) CreateComment(c *fiber.Ctx) error {
 	postID := c.Params("id")
+	if !mw.ValidUUID(postID) {
+		return c.Status(400).JSON(fiber.Map{"error": "invalid id format"})
+	}
 	authorID := mw.CurrentUserID(c)
 
 	var body struct {
@@ -55,6 +61,9 @@ func (h *CommentHandler) CreateComment(c *fiber.Ctx) error {
 // POST /content/posts/:id/comments/:cid/like
 func (h *CommentHandler) LikeComment(c *fiber.Ctx) error {
 	commentID := c.Params("cid")
+	if !mw.ValidUUID(commentID) {
+		return c.Status(400).JSON(fiber.Map{"error": "invalid id format"})
+	}
 	userID := mw.CurrentUserID(c)
 
 	liked, count, err := h.repo.LikeComment(c.Context(), commentID, userID)
@@ -67,6 +76,9 @@ func (h *CommentHandler) LikeComment(c *fiber.Ctx) error {
 // DELETE /content/posts/:id/comments/:cid
 func (h *CommentHandler) DeleteComment(c *fiber.Ctx) error {
 	commentID := c.Params("cid")
+	if !mw.ValidUUID(commentID) {
+		return c.Status(400).JSON(fiber.Map{"error": "invalid id format"})
+	}
 	authorID := mw.CurrentUserID(c)
 
 	if err := h.repo.DeleteComment(c.Context(), commentID, authorID); err != nil {

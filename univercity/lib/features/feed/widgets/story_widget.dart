@@ -3,7 +3,6 @@ import 'package:get/get.dart';
 import 'package:unipp/core/theme/app_colors.dart';
 import 'package:unipp/core/theme/app_radius.dart';
 import 'package:unipp/core/theme/app_shadows.dart';
-import 'package:unipp/core/theme/app_spacing.dart';
 import 'package:unipp/core/theme/app_text_styles.dart';
 import 'package:unipp/features/story/screens/story_screen.dart';
 
@@ -46,7 +45,6 @@ class StoryWid extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const SizedBox(height: AppSpacing.sm),
             // ── Ring container ────────────────────────────────────────────
             Container(
               width: 64,

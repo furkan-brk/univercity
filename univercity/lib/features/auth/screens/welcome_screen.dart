@@ -7,6 +7,7 @@ import 'package:unipp/core/theme/app_radius.dart';
 import 'package:unipp/core/theme/app_text_styles.dart';
 import 'package:unipp/features/auth/controllers/auth_controller.dart';
 import 'package:unipp/routes/app_routes.dart';
+import 'package:unipp/shared/widgets/app_snackbar.dart';
 
 class Welcome extends StatefulWidget {
   static const String id = 'welcome';
@@ -106,8 +107,7 @@ class _WelcomeState extends State<Welcome> with SingleTickerProviderStateMixin {
             onPressed: () {
               ApiClient.clearBaseUrl();
               Get.back();
-              Get.snackbar('Sifirlandi', 'Varsayilana donuldu. Uygulamayi yeniden baslatin.',
-                  snackPosition: SnackPosition.BOTTOM);
+              AppSnackbar.info('Sifirlandi', message: 'Varsayilana donuldu. Uygulamayi yeniden baslatin.');
             },
             child: const Text('Sifirla'),
           ),
@@ -117,13 +117,7 @@ class _WelcomeState extends State<Welcome> with SingleTickerProviderStateMixin {
               if (url.isNotEmpty) {
                 ApiClient.setBaseUrl(url);
                 Get.back();
-                Get.snackbar(
-                  'Kaydedildi',
-                  'Uygulamayi yeniden baslatin.',
-                  snackPosition: SnackPosition.BOTTOM,
-                  backgroundColor: AppColors.success,
-                  colorText: AppColors.white,
-                );
+                AppSnackbar.success('Kaydedildi', message: 'Uygulamayi yeniden baslatin.');
               }
             },
             child: const Text('Kaydet'),
@@ -300,7 +294,7 @@ class _WelcomeState extends State<Welcome> with SingleTickerProviderStateMixin {
                                         : null,
                                     style: ElevatedButton.styleFrom(
                                       backgroundColor: AppColors.white,
-                                      foregroundColor: AppColors.black,
+                                      foregroundColor: AppColors.darkText,
                                       disabledBackgroundColor: AppColors.glassWhiteLight,
                                       elevation: 0,
                                       shape: RoundedRectangleBorder(

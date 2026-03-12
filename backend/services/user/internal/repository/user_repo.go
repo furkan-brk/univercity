@@ -3,6 +3,7 @@ package repository
 import (
 	"context"
 	"errors"
+	"log"
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -76,7 +77,14 @@ func (r *UserRepo) Follow(ctx context.Context, followerID, followeeID string) er
 		INSERT INTO follows (follower_id, followee_id) VALUES ($1, $2)
 		ON CONFLICT DO NOTHING
 	`, followerID, followeeID)
-	return err
+	if err != nil {
+		return err
+	}
+	// Add follow notification (best-effort)
+	if _, err := r.db.Exec(ctx, `INSERT INTO notifications (user_id, type, actor_id) VALUES ($1, 'follow', $2)`, followeeID, followerID); err != nil {
+		log.Printf("WARNING: follow notification insert failed: %v", err)
+	}
+	return nil
 }
 
 func (r *UserRepo) Unfollow(ctx context.Context, followerID, followeeID string) error {
@@ -92,6 +100,49 @@ func (r *UserRepo) IsFollowing(ctx context.Context, followerID, followeeID strin
 		SELECT EXISTS(SELECT 1 FROM follows WHERE follower_id = $1 AND followee_id = $2)
 	`, followerID, followeeID).Scan(&exists)
 	return exists, err
+}
+
+// GetUniversities returns all universities ordered by name.
+func (r *UserRepo) GetUniversities(ctx context.Context) ([]map[string]any, error) {
+	rows, err := r.db.Query(ctx, `
+		SELECT id, name, short_name, domain, city, logo_url
+		FROM universities
+		ORDER BY name
+	`)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	var unis []map[string]any
+	for rows.Next() {
+		var id, name string
+		var shortName, domain, city, logoURL *string
+		if err := rows.Scan(&id, &name, &shortName, &domain, &city, &logoURL); err != nil {
+			return nil, err
+		}
+		uni := map[string]any{
+			"id":   id,
+			"name": name,
+		}
+		if shortName != nil {
+			uni["short_name"] = *shortName
+		}
+		if domain != nil {
+			uni["domain"] = *domain
+		}
+		if city != nil {
+			uni["city"] = *city
+		}
+		if logoURL != nil {
+			uni["logo_url"] = *logoURL
+		}
+		unis = append(unis, uni)
+	}
+	if unis == nil {
+		unis = []map[string]any{}
+	}
+	return unis, nil
 }
 
 func (r *UserRepo) SearchUsers(ctx context.Context, query string, limit int) ([]*domain.User, error) {

@@ -9,6 +9,7 @@ import 'package:unipp/core/theme/app_radius.dart';
 import 'package:unipp/core/theme/app_text_styles.dart';
 import 'package:unipp/features/auth/controllers/auth_controller.dart';
 import 'package:unipp/routes/app_routes.dart';
+import 'package:unipp/shared/widgets/app_snackbar.dart';
 
 class OtpScreen extends StatefulWidget {
   static const String id = 'otp';
@@ -73,15 +74,7 @@ class _OtpScreenState extends State<OtpScreen> {
 
     _errorWorker = ever(_authController.errorMessage, (error) {
       if (error != null) {
-        Get.snackbar(
-          'Hata',
-          error,
-          backgroundColor: AppColors.error,
-          colorText: AppColors.white,
-          snackPosition: SnackPosition.BOTTOM,
-          duration: const Duration(seconds: 3),
-          margin: const EdgeInsets.all(12),
-        );
+        AppSnackbar.error('Hata', message: error);
         _authController.clearError();
       }
     });
@@ -128,7 +121,7 @@ class _OtpScreenState extends State<OtpScreen> {
       appBar: AppBar(
         backgroundColor: AppColors.white,
         elevation: 0,
-        foregroundColor: AppColors.black,
+        foregroundColor: AppColors.darkText,
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.symmetric(horizontal: 28.0),
@@ -193,7 +186,7 @@ class _OtpScreenState extends State<OtpScreen> {
                 defaultPinTheme: defaultTheme,
                 focusedPinTheme: defaultTheme.copyWith(
                   decoration: BoxDecoration(
-                    border: Border.all(color: AppColors.black, width: 1.5),
+                    border: Border.all(color: AppColors.primary, width: 1.5),
                     borderRadius: BorderRadius.circular(10),
                   ),
                 ),
@@ -296,14 +289,7 @@ class _OtpScreenState extends State<OtpScreen> {
   void _submit() {
     final otp = _otpController.text.trim();
     if (otp.length < 6) {
-      Get.snackbar(
-        'Eksik Kod',
-        '6 haneli kodu giriniz',
-        backgroundColor: AppColors.warningBorder,
-        colorText: AppColors.white,
-        snackPosition: SnackPosition.BOTTOM,
-        margin: const EdgeInsets.all(12),
-      );
+      AppSnackbar.warning('Eksik Kod', message: '6 haneli kodu giriniz');
       return;
     }
 
@@ -311,14 +297,7 @@ class _OtpScreenState extends State<OtpScreen> {
       final username = _usernameController.text.trim();
       final displayName = _displayNameController.text.trim();
       if (username.isEmpty || displayName.isEmpty) {
-        Get.snackbar(
-          'Eksik Bilgi',
-          'Ad Soyad ve kullanıcı adı zorunludur',
-          backgroundColor: AppColors.warningBorder,
-          colorText: AppColors.white,
-          snackPosition: SnackPosition.BOTTOM,
-          margin: const EdgeInsets.all(12),
-        );
+        AppSnackbar.warning('Eksik Bilgi', message: 'Ad Soyad ve kullanıcı adı zorunludur');
         return;
       }
       _authController.verifyOtp(
@@ -359,7 +338,7 @@ class _OtpScreenState extends State<OtpScreen> {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppRadius.input),
-          borderSide: const BorderSide(color: AppColors.black, width: 1.5),
+          borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
         ),
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       ),

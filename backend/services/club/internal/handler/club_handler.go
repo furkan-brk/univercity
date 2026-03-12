@@ -61,6 +61,9 @@ func (h *ClubHandler) ListClubs(c *fiber.Ctx) error {
 // GET /club/clubs/:id
 func (h *ClubHandler) GetClub(c *fiber.Ctx) error {
 	clubID := c.Params("id")
+	if !mw.ValidUUID(clubID) {
+		return c.Status(400).JSON(fiber.Map{"error": "invalid id format"})
+	}
 	viewerID := mw.CurrentUserID(c)
 
 	club, err := h.repo.GetByID(c.Context(), clubID, viewerID)
@@ -73,6 +76,9 @@ func (h *ClubHandler) GetClub(c *fiber.Ctx) error {
 // POST /club/clubs/:id/join
 func (h *ClubHandler) JoinClub(c *fiber.Ctx) error {
 	clubID := c.Params("id")
+	if !mw.ValidUUID(clubID) {
+		return c.Status(400).JSON(fiber.Map{"error": "invalid id format"})
+	}
 	userID := mw.CurrentUserID(c)
 
 	if err := h.repo.Join(c.Context(), clubID, userID); err != nil {
@@ -84,6 +90,9 @@ func (h *ClubHandler) JoinClub(c *fiber.Ctx) error {
 // DELETE /club/clubs/:id/join
 func (h *ClubHandler) LeaveClub(c *fiber.Ctx) error {
 	clubID := c.Params("id")
+	if !mw.ValidUUID(clubID) {
+		return c.Status(400).JSON(fiber.Map{"error": "invalid id format"})
+	}
 	userID := mw.CurrentUserID(c)
 
 	if err := h.repo.Leave(c.Context(), clubID, userID); err != nil {
@@ -95,6 +104,9 @@ func (h *ClubHandler) LeaveClub(c *fiber.Ctx) error {
 // GET /club/clubs/:id/members
 func (h *ClubHandler) GetMembers(c *fiber.Ctx) error {
 	clubID := c.Params("id")
+	if !mw.ValidUUID(clubID) {
+		return c.Status(400).JSON(fiber.Map{"error": "invalid id format"})
+	}
 	limit, offset := mw.PaginationParams(c)
 
 	members, err := h.repo.GetMembers(c.Context(), clubID, limit, offset)

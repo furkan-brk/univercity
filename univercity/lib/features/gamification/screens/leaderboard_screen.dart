@@ -1,4 +1,3 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
@@ -11,6 +10,7 @@ import 'package:unipp/core/theme/app_text_styles.dart';
 import 'package:unipp/features/gamification/controllers/gamification_controller.dart';
 import 'package:unipp/features/gamification/models/gamification_model.dart';
 import 'package:unipp/features/gamification/widgets/level_ring_avatar.dart';
+import 'package:unipp/shared/widgets/app_back_button.dart';
 import 'package:unipp/shared/widgets/app_empty_state.dart';
 
 class LeaderboardScreen extends StatefulWidget {
@@ -37,10 +37,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
         backgroundColor: AppColors.white,
         foregroundColor: AppColors.darkText,
         elevation: 0,
-        leading: IconButton(
-          icon: const Icon(CupertinoIcons.back, color: AppColors.darkText),
-          onPressed: () => Get.back(),
-        ),
+        leading: const AppBackButton(),
         title: Text('Sıralama', style: AppTextStyles.screenTitle),
         centerTitle: true,
         bottom: PreferredSize(

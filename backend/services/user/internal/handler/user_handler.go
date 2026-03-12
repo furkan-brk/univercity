@@ -61,6 +61,9 @@ func (h *UserHandler) UpdateMe(c *fiber.Ctx) error {
 func (h *UserHandler) Follow(c *fiber.Ctx) error {
 	followerID := mw.CurrentUserID(c)
 	followeeID := c.Params("id")
+	if !mw.ValidUUID(followeeID) {
+		return c.Status(400).JSON(fiber.Map{"error": "invalid id format"})
+	}
 	if followerID == followeeID {
 		return c.Status(400).JSON(fiber.Map{"error": "cannot follow yourself"})
 	}
@@ -74,6 +77,9 @@ func (h *UserHandler) Follow(c *fiber.Ctx) error {
 func (h *UserHandler) Unfollow(c *fiber.Ctx) error {
 	followerID := mw.CurrentUserID(c)
 	followeeID := c.Params("id")
+	if !mw.ValidUUID(followeeID) {
+		return c.Status(400).JSON(fiber.Map{"error": "invalid id format"})
+	}
 	if err := h.repo.Unfollow(c.Context(), followerID, followeeID); err != nil {
 		return c.Status(500).JSON(fiber.Map{"error": "unfollow failed"})
 	}
@@ -84,11 +90,23 @@ func (h *UserHandler) Unfollow(c *fiber.Ctx) error {
 func (h *UserHandler) IsFollowing(c *fiber.Ctx) error {
 	followerID := mw.CurrentUserID(c)
 	followeeID := c.Params("id")
+	if !mw.ValidUUID(followeeID) {
+		return c.Status(400).JSON(fiber.Map{"error": "invalid id format"})
+	}
 	following, err := h.repo.IsFollowing(c.Context(), followerID, followeeID)
 	if err != nil {
 		return c.Status(500).JSON(fiber.Map{"error": "check failed"})
 	}
 	return c.JSON(fiber.Map{"is_following": following})
+}
+
+// GET /user/universities
+func (h *UserHandler) GetUniversities(c *fiber.Ctx) error {
+	unis, err := h.repo.GetUniversities(c.Context())
+	if err != nil {
+		return c.Status(500).JSON(fiber.Map{"error": "fetch universities failed"})
+	}
+	return c.JSON(unis)
 }
 
 // GET /user/search?q=...

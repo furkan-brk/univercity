@@ -3,14 +3,15 @@ import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:unipp/core/theme/app_colors.dart';
 import 'package:unipp/core/theme/app_gradients.dart';
-import 'package:unipp/core/theme/app_radius.dart';
 import 'package:unipp/core/theme/app_spacing.dart';
 import 'package:unipp/core/theme/app_text_styles.dart';
 import 'package:unipp/features/comments/controllers/comment_controller.dart';
 import 'package:unipp/features/comments/models/comment_model.dart';
 import 'package:unipp/features/comments/services/comment_service.dart';
 import 'package:unipp/shared/widgets/app_avatar.dart';
+import 'package:unipp/shared/widgets/app_bottom_sheet.dart';
 import 'package:unipp/shared/widgets/app_empty_state.dart';
+import 'package:unipp/shared/widgets/skeleton_loader.dart';
 
 class CommentsPage extends StatefulWidget {
   static const String id = 'comments';
@@ -63,7 +64,20 @@ class _CommentsPageState extends State<CommentsPage> {
           Expanded(
             child: Obx(() {
               if (_ctrl.isLoading.value && _ctrl.comments.isEmpty) {
-                return const Center(child: CircularProgressIndicator());
+                return ListView.builder(
+                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  itemCount: 6,
+                  itemBuilder: (_, __) => const ListTileSkeleton(),
+                );
+              }
+              if (_ctrl.errorMessage.value != null &&
+                  _ctrl.comments.isEmpty) {
+                return AppEmptyState(
+                  icon: Icons.error_outline,
+                  title: _ctrl.errorMessage.value!,
+                  onRefresh: () => _ctrl.loadComments(refresh: true),
+                  refreshLabel: 'Tekrar Dene',
+                );
               }
               if (_ctrl.comments.isEmpty) {
                 return const AppEmptyState(
@@ -81,11 +95,9 @@ class _CommentsPageState extends State<CommentsPage> {
                   itemBuilder: (context, index) {
                     if (index == _ctrl.comments.length) {
                       _ctrl.loadComments();
-                      return const Center(
-                        child: Padding(
-                          padding: EdgeInsets.all(16),
-                          child: CircularProgressIndicator(),
-                        ),
+                      return const Padding(
+                        padding: EdgeInsets.all(16),
+                        child: ListTileSkeleton(),
                       );
                     }
                     return _CommentTile(
@@ -191,40 +203,34 @@ class _CommentTile extends StatelessWidget {
   }
 
   void _showDeleteDialog(BuildContext context) {
-    showModalBottomSheet(
-      context: context,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.md)),
-      ),
-      builder: (_) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ListTile(
-              leading: const Icon(Icons.delete_outline, color: AppColors.error),
-              title: Text(
-                'Yorumu Sil',
-                style: AppTextStyles.h6.copyWith(
-                  color: AppColors.error,
-                ),
+    AppBottomSheet.show(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          ListTile(
+            leading: const Icon(Icons.delete_outline, color: AppColors.error),
+            title: Text(
+              'Yorumu Sil',
+              style: AppTextStyles.h6.copyWith(
+                color: AppColors.error,
               ),
-              onTap: () {
-                Get.back();
-                ctrl.deleteComment(comment);
-              },
             ),
-            ListTile(
-              leading: const Icon(Icons.close, color: AppColors.iconDefault),
-              title: Text(
-                'Vazgec',
-                style: AppTextStyles.bodyMd.copyWith(
-                  color: AppColors.iconDefault,
-                ),
+            onTap: () {
+              Get.back();
+              ctrl.deleteComment(comment);
+            },
+          ),
+          ListTile(
+            leading: const Icon(Icons.close, color: AppColors.iconDefault),
+            title: Text(
+              'Vazgec',
+              style: AppTextStyles.bodyMd.copyWith(
+                color: AppColors.iconDefault,
               ),
-              onTap: Get.back,
             ),
-          ],
-        ),
+            onTap: Get.back,
+          ),
+        ],
       ),
     );
   }

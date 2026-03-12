@@ -1,4 +1,5 @@
 import 'package:get/get.dart';
+import 'package:unipp/core/api/api_exception.dart';
 import 'package:unipp/features/comments/models/comment_model.dart';
 import 'package:unipp/features/comments/services/comment_service.dart';
 
@@ -41,8 +42,10 @@ class CommentController extends GetxController {
       comments.addAll(results);
       offset.value += results.length;
       if (results.length < 20) hasMore.value = false;
-    } catch (e) {
-      errorMessage.value = 'Yorumlar yuklenemedi';
+    } on ApiException catch (e) {
+      errorMessage.value = e.message;
+    } catch (_) {
+      errorMessage.value = 'Beklenmeyen bir hata olustu';
     } finally {
       isLoading.value = false;
     }
@@ -51,11 +54,16 @@ class CommentController extends GetxController {
   Future<void> sendComment(String content) async {
     if (isSending.value || postId == null || content.trim().isEmpty) return;
     isSending.value = true;
+    errorMessage.value = null;
     try {
       final comment = await _service.addComment(postId!, content.trim());
       if (comment != null) {
         comments.insert(0, comment);
       }
+    } on ApiException catch (e) {
+      errorMessage.value = e.message;
+    } catch (_) {
+      errorMessage.value = 'Beklenmeyen bir hata olustu';
     } finally {
       isSending.value = false;
     }

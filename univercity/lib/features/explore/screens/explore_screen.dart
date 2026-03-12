@@ -525,10 +525,14 @@ class _UniversityCard extends StatelessWidget {
                             const Icon(Icons.location_on,
                                 color: AppColors.textOnDarkMuted, size: 13),
                             const SizedBox(width: 3),
-                            Text(
-                              university.city!,
-                              style: AppTextStyles.meta.copyWith(
-                                color: AppColors.textOnDarkMuted,
+                            Flexible(
+                              child: Text(
+                                university.city!,
+                                style: AppTextStyles.meta.copyWith(
+                                  color: AppColors.textOnDarkMuted,
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
                               ),
                             ),
                             const SizedBox(width: 12),
@@ -536,10 +540,14 @@ class _UniversityCard extends StatelessWidget {
                           const Icon(Icons.language,
                               color: AppColors.textOnDarkMuted, size: 13),
                           const SizedBox(width: 3),
-                          Text(
-                            university.domain,
-                            style: AppTextStyles.meta.copyWith(
-                              color: AppColors.textOnDarkMuted,
+                          Flexible(
+                            child: Text(
+                              university.domain,
+                              style: AppTextStyles.meta.copyWith(
+                                color: AppColors.textOnDarkMuted,
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                             ),
                           ),
                         ],

@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:get/get.dart';
 import 'package:unipp/core/api/api_client.dart';
+import 'package:unipp/core/api/api_exception.dart';
 import 'package:unipp/features/events/models/event_model.dart';
 
 class EventService {
@@ -23,8 +24,8 @@ class EventService {
       return list
           .map((e) => Event.fromJson(e as Map<String, dynamic>))
           .toList();
-    } on DioException catch (_) {
-      return [];
+    } on DioException catch (e) {
+      throw ApiException.fromDio(e);
     }
   }
 
@@ -32,8 +33,8 @@ class EventService {
     try {
       final response = await _api.get('/event/events/$id');
       return Event.fromJson(response.data as Map<String, dynamic>);
-    } on DioException catch (_) {
-      return null;
+    } on DioException catch (e) {
+      throw ApiException.fromDio(e);
     }
   }
 
@@ -55,8 +56,8 @@ class EventService {
         if (maxAttendees != null) 'max_attendees': maxAttendees,
       });
       return Event.fromJson(response.data as Map<String, dynamic>);
-    } on DioException catch (_) {
-      return null;
+    } on DioException catch (e) {
+      throw ApiException.fromDio(e);
     }
   }
 
@@ -64,8 +65,8 @@ class EventService {
     try {
       await _api.post('/event/events/$id/attend');
       return true;
-    } on DioException catch (_) {
-      return false;
+    } on DioException catch (e) {
+      throw ApiException.fromDio(e);
     }
   }
 
@@ -73,8 +74,8 @@ class EventService {
     try {
       await _api.delete('/event/events/$id/attend');
       return true;
-    } on DioException catch (_) {
-      return false;
+    } on DioException catch (e) {
+      throw ApiException.fromDio(e);
     }
   }
 }

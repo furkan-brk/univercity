@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:unipp/core/theme/app_colors.dart';
@@ -12,6 +11,7 @@ import 'package:unipp/shared/models/user_model.dart';
 import 'package:unipp/shared/widgets/app_avatar.dart';
 import 'package:unipp/shared/widgets/app_empty_state.dart';
 import 'package:unipp/shared/widgets/app_search_bar.dart';
+import 'package:unipp/shared/widgets/app_back_button.dart';
 import 'package:unipp/shared/widgets/skeleton_loader.dart';
 
 class NewMessageChat extends StatefulWidget {
@@ -83,10 +83,7 @@ class _NewMessageChatState extends State<NewMessageChat> {
           'Yeni Mesaj',
           style: AppTextStyles.screenTitle,
         ),
-        leading: IconButton(
-          icon: const Icon(CupertinoIcons.back, size: 20),
-          onPressed: () => Get.back(),
-        ),
+        leading: const AppBackButton(),
       ),
       body: Column(
         children: [
@@ -122,13 +119,9 @@ class _NewMessageChatState extends State<NewMessageChat> {
     }
 
     if (_results.isEmpty) {
-      return Center(
-        child: Text(
-          '"${_searchCtrl.text}" icin sonuc bulunamadi',
-          style: AppTextStyles.body.copyWith(
-            color: AppColors.subtitleText,
-          ),
-        ),
+      return AppEmptyState(
+        icon: Icons.search_off,
+        title: '"${_searchCtrl.text}" icin sonuc bulunamadi',
       );
     }
 

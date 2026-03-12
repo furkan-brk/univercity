@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:get/get.dart';
 import 'package:unipp/core/api/api_client.dart';
+import 'package:unipp/core/api/api_exception.dart';
 import 'package:unipp/shared/models/user_model.dart';
 
 class UserService {
@@ -10,8 +11,8 @@ class UserService {
     try {
       final response = await _api.get('/user/me');
       return AppUser.fromJson(response.data as Map<String, dynamic>);
-    } on DioException catch (_) {
-      return null;
+    } on DioException catch (e) {
+      throw ApiException.fromDio(e);
     }
   }
 
@@ -19,8 +20,8 @@ class UserService {
     try {
       final response = await _api.get('/user/$username');
       return AppUser.fromJson(response.data as Map<String, dynamic>);
-    } on DioException catch (_) {
-      return null;
+    } on DioException catch (e) {
+      throw ApiException.fromDio(e);
     }
   }
 
@@ -34,8 +35,8 @@ class UserService {
         'bio': bio,
       });
       return AppUser.fromJson(response.data as Map<String, dynamic>);
-    } on DioException catch (_) {
-      return null;
+    } on DioException catch (e) {
+      throw ApiException.fromDio(e);
     }
   }
 
@@ -43,8 +44,8 @@ class UserService {
     try {
       await _api.post('/user/$userID/follow');
       return true;
-    } on DioException catch (_) {
-      return false;
+    } on DioException catch (e) {
+      throw ApiException.fromDio(e);
     }
   }
 
@@ -52,8 +53,8 @@ class UserService {
     try {
       await _api.delete('/user/$userID/follow');
       return true;
-    } on DioException catch (_) {
-      return false;
+    } on DioException catch (e) {
+      throw ApiException.fromDio(e);
     }
   }
 
@@ -62,8 +63,8 @@ class UserService {
       final response = await _api.get('/user/$userID/follow');
       final data = response.data as Map<String, dynamic>;
       return data['is_following'] as bool? ?? false;
-    } on DioException catch (_) {
-      return false;
+    } on DioException catch (e) {
+      throw ApiException.fromDio(e);
     }
   }
 

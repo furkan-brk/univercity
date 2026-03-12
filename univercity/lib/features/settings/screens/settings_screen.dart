@@ -13,6 +13,7 @@ import 'package:unipp/features/settings/widgets/language_selector_dialog.dart';
 import 'package:unipp/features/settings/widgets/theme_selector_dialog.dart';
 import 'package:unipp/routes/app_routes.dart';
 import 'package:unipp/shared/widgets/app_avatar.dart';
+import 'package:unipp/shared/widgets/app_snackbar.dart';
 
 class AppSettings extends StatelessWidget {
   const AppSettings({super.key});
@@ -280,11 +281,7 @@ class AppSettings extends StatelessWidget {
             onPressed: () {
               ApiClient.clearBaseUrl();
               Get.back();
-              Get.snackbar(
-                'Sifirlandi',
-                'Varsayilan URL\'e donuldu. Uygulamayi yeniden baslatin.',
-                snackPosition: SnackPosition.BOTTOM,
-              );
+              AppSnackbar.info('Sifirlandi', message: 'Varsayilan URL\'e donuldu. Uygulamayi yeniden baslatin.');
             },
             child: Text('Sifirla',
                 style: AppTextStyles.buttonLabel
@@ -302,13 +299,7 @@ class AppSettings extends StatelessWidget {
               if (url.isNotEmpty) {
                 ApiClient.setBaseUrl(url);
                 Get.back();
-                Get.snackbar(
-                  'Kaydedildi',
-                  'Yeni URL: $url\nUygulamayi yeniden baslatin.',
-                  snackPosition: SnackPosition.BOTTOM,
-                  backgroundColor: AppColors.success,
-                  colorText: AppColors.white,
-                );
+                AppSnackbar.success('Kaydedildi', message: 'Yeni URL: $url — Uygulamayi yeniden baslatin.');
               }
             },
             child: Text('Kaydet',

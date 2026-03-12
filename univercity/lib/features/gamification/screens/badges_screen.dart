@@ -6,6 +6,7 @@ import 'package:unipp/core/theme/app_radius.dart';
 import 'package:unipp/core/theme/app_text_styles.dart';
 import 'package:unipp/features/gamification/controllers/gamification_controller.dart';
 import 'package:unipp/features/gamification/models/gamification_model.dart';
+import 'package:unipp/shared/widgets/app_back_button.dart';
 import 'package:unipp/shared/widgets/app_empty_state.dart';
 
 class BadgesScreen extends StatefulWidget {
@@ -32,10 +33,7 @@ class _BadgesScreenState extends State<BadgesScreen> {
         backgroundColor: AppColors.white,
         foregroundColor: AppColors.darkText,
         elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: AppColors.darkText),
-          onPressed: () => Get.back(),
-        ),
+        leading: const AppBackButton(),
         title: Text('Rozetler', style: AppTextStyles.screenTitle),
         centerTitle: true,
       ),

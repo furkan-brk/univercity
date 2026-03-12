@@ -13,6 +13,11 @@ import (
 	"github.com/univercity/services/user/internal/handler"
 )
 
+const streakMigration = `
+ALTER TABLE user_points ADD COLUMN IF NOT EXISTS streak_days INTEGER DEFAULT 0;
+ALTER TABLE user_points ADD COLUMN IF NOT EXISTS last_active_date DATE;
+`
+
 const sprint4Migration = `
 CREATE TABLE IF NOT EXISTS user_points (
 	user_id      UUID PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
@@ -43,6 +48,28 @@ SELECT * FROM (VALUES
 	('Efsane', '1000 puana ulaştın', '👑', 'level', 1000)
 ) AS v(name, description, icon_url, category, required_points)
 WHERE NOT EXISTS (SELECT 1 FROM badges LIMIT 1);
+`
+
+const sprintBMigration = `
+CREATE TABLE IF NOT EXISTS notifications (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    user_id UUID REFERENCES users(id) ON DELETE CASCADE NOT NULL,
+    type VARCHAR(20) NOT NULL,
+    actor_id UUID REFERENCES users(id) ON DELETE CASCADE NOT NULL,
+    target_id UUID,
+    target_preview TEXT,
+    is_read BOOLEAN DEFAULT false,
+    created_at TIMESTAMP DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS idx_notifications_user ON notifications(user_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_notifications_type ON notifications(user_id, type);
+ALTER TABLE follows ADD COLUMN IF NOT EXISTS created_at TIMESTAMP DEFAULT NOW();
+`
+
+const indexMigration = `
+CREATE INDEX IF NOT EXISTS idx_follows_follower ON follows(follower_id);
+CREATE INDEX IF NOT EXISTS idx_follows_followee ON follows(followee_id);
+CREATE INDEX IF NOT EXISTS idx_follows_created ON follows(followee_id, created_at DESC);
 `
 
 // sprint2Migration ensures Sprint 2 tables exist (idempotent).
@@ -105,6 +132,20 @@ func main() {
 		log.Printf("WARNING: sprint4 migration: %v", err)
 	}
 
+	// Apply streak columns migration (idempotent)
+	if _, err := db.Exec(ctx, streakMigration); err != nil {
+		log.Printf("WARNING: streak migration: %v", err)
+	}
+
+	// Apply sprintB schema — notifications (idempotent)
+	if _, err := db.Exec(ctx, sprintBMigration); err != nil {
+		log.Printf("WARNING: sprintB migration: %v", err)
+	}
+	// Apply database indexes (idempotent)
+	if _, err := db.Exec(ctx, indexMigration); err != nil {
+		log.Printf("WARNING: index migration: %v", err)
+	}
+
 	app := fiber.New(fiber.Config{AppName: "UniApp User Service"})
 	app.Use(cors.New())
 	app.Use(logger.New())
@@ -114,6 +155,7 @@ func main() {
 
 	user := app.Group("/user")
 	user.Get("/search", h.Search)
+	user.Get("/universities", h.GetUniversities)
 
 	protected := user.Group("", handler.AuthMiddleware)
 	protected.Get("/me", h.GetMe)
@@ -131,6 +173,13 @@ func main() {
 
 	// Public profile (after protected to avoid capturing /me, /search)
 	user.Get("/:username", h.GetByUsername)
+
+	// Activity / Notifications routes
+	ah := handler.NewActivityHandler(db)
+	activity := app.Group("/activity", handler.AuthMiddleware)
+	activity.Get("/notifications", ah.GetNotifications)
+	activity.Get("/stats", ah.GetStats)
+	activity.Post("/notifications/:id/read", ah.MarkAsRead)
 
 	app.Get("/health", func(c *fiber.Ctx) error {
 		return c.JSON(fiber.Map{"status": "ok", "service": "user"})

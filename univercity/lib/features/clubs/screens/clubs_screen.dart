@@ -38,6 +38,15 @@ class ClubsScreen extends StatelessWidget {
             itemBuilder: (_, __) => const ListTileSkeleton(),
           );
         }
+        if (controller.errorMessage.value != null &&
+            controller.clubs.isEmpty) {
+          return AppEmptyState(
+            icon: Icons.error_outline,
+            title: controller.errorMessage.value!,
+            onRefresh: () => controller.fetchClubs(),
+            refreshLabel: 'Tekrar Dene',
+          );
+        }
         if (controller.clubs.isEmpty) {
           return AppEmptyState(
             icon: Icons.groups_outlined,
@@ -107,10 +116,10 @@ class _ClubCard extends StatelessWidget {
                   radius: 28,
                   backgroundColor:
                       avatarRingColor.withValues(alpha: 0.15),
-                  backgroundImage: club.avatarUrl != null
-                      ? NetworkImage(club.avatarUrl!)
+                  backgroundImage: club.logoUrl != null
+                      ? NetworkImage(club.logoUrl!)
                       : null,
-                  child: club.avatarUrl == null
+                  child: club.logoUrl == null
                       ? Text(
                           club.name.isNotEmpty
                               ? club.name[0].toUpperCase()

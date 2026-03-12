@@ -84,7 +84,25 @@
       "Bash(find /c/Projeler/Univercity/univercity/lib/features -name \"*.dart\" -type f | xargs grep -l \"AppStatCard\\\\|_StatCard\" | head -10)",
       "Bash(ls -la \"C:\\\\Projeler\\\\Univercity\\\\.claude\\\\agent-memory\\\\univercity-lead-architect\\\\\" 2>&1 || echo \"Directory may not exist\")",
       "Bash(ls -1 /c/Projeler/Univercity/univercity/lib/features/*/screens/ | head -30)",
-      "Bash(find /c/Projeler/Univercity/backend/migrations -type f -name \"*.sql\" 2>/dev/null | head -10)"
+      "Bash(find /c/Projeler/Univercity/backend/migrations -type f -name \"*.sql\" 2>/dev/null | head -10)",
+      "Bash(cd \"C:/Projeler/Univercity/backend/services/auth\" && go vet ./... 2>&1)",
+      "Bash(cd \"C:/Projeler/Univercity/backend/services/user\" && go vet ./... 2>&1)",
+      "Bash(cd \"C:/Projeler/Univercity/backend/services/content\" && go vet ./... 2>&1)",
+      "Bash(cd \"C:/Projeler/Univercity/backend/services/chat\" && go vet ./... 2>&1)",
+      "Bash(cd \"C:/Projeler/Univercity/backend/services/club\" && go vet ./... 2>&1)",
+      "Bash(cd \"C:/Projeler/Univercity/backend/gateway\" && go vet ./... 2>&1)",
+      "Bash(cd \"C:/Projeler/Univercity/backend/pkg/middleware\" && go vet ./... 2>&1)",
+      "Bash(cd \"C:/Projeler/Univercity/backend/pkg/jwt\" && go vet ./... 2>&1)",
+      "Bash(curl -s http://localhost:8005/health 2>&1)",
+      "Bash(curl -s -X POST http://localhost:8000/api/v1/club/clubs -H \"Content-Type: application/json\" -d '{\"name\":\"Test Club\",\"description\":\"test\"}' 2>&1)",
+      "Bash(curl -s -X POST http://localhost:8000/api/v1/auth/send-otp -H \"Content-Type: application/json\" -d '{\"email\":\"test@test.com\"}' 2>&1)",
+      "Bash(docker-compose logs:*)",
+      "Bash(docker exec:*)",
+      "Bash(cd C:/Projeler/Univercity && docker-compose up -d --build club-service 2>&1)",
+      "Bash(cd C:/Projeler/Univercity/backend/services/club && GOWORK=off go mod vendor 2>&1)",
+      "Bash(curl -s http://localhost:8005/health 2>&1 && echo \"\" && curl -s http://localhost:8000/api/v1/club/clubs 2>&1)",
+      "Bash(curl -s http://localhost:8000/api/v1/club/clubs 2>&1)",
+      "Bash(cd \"C:\\\\Projeler\\\\Univercity\" && rmdir \"univercity/lib/features/explore/widgets\" 2>/dev/null; rmdir \"univercity/lib/core/cache\" 2>/dev/null; echo \"Empty directories cleaned\")"
     ]
   }
 }

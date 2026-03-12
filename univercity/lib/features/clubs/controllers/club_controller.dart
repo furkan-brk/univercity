@@ -1,4 +1,5 @@
 import 'package:get/get.dart';
+import 'package:unipp/core/api/api_exception.dart';
 import 'package:unipp/features/clubs/models/club_model.dart';
 import 'package:unipp/features/clubs/services/club_service.dart';
 import 'package:unipp/shared/widgets/app_snackbar.dart';
@@ -25,9 +26,12 @@ class ClubController extends GetxController {
     try {
       final result = await _clubService.getClubs(universityId: universityId);
       clubs.assignAll(result);
-    } catch (e) {
-      errorMessage.value = 'Kulüpler yüklenemedi';
-      AppSnackbar.error('Kulüpler yüklenemedi');
+    } on ApiException catch (e) {
+      errorMessage.value = e.message;
+      AppSnackbar.error(e.message);
+    } catch (_) {
+      errorMessage.value = 'Beklenmeyen bir hata olustu';
+      AppSnackbar.error('Beklenmeyen bir hata olustu');
     } finally {
       isLoading.value = false;
     }

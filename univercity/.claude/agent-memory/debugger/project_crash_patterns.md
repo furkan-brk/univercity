@@ -20,4 +20,11 @@ Systematic crash audit conducted on 2026-03-12 found these recurring patterns:
 
 **Why:** These are the most common crash patterns in any Flutter+backend project where the backend contract is still evolving.
 
-**How to apply:** When adding new models or fromJson factories, always use `as String? ?? ''` for required String fields and null-check DateTime fields before parsing. Always dispose GetX workers. Never shadow GetxController lifecycle methods.
+7. **RenderFlex overflow patterns (2026-03-12)**: Multiple screens had overflow-prone layouts:
+   - `create_screen.dart`: Column with many cards not wrapped in SingleChildScrollView - overflows on small screens
+   - `app_stat_card.dart`: Fixed `height: 101` too tight when icon variant used - changed to `minHeight` constraint
+   - `explore_screen.dart` `_UniversityCard`: Row with city + domain text not wrapped in Flexible - overflows horizontally
+   - `home_screen.dart` `_FeaturedBanner`: Fixed height 140 with Column content that can overflow - added clip + maxLines
+   - `post_card.dart` `_UniBadge`: Text in Row without Flexible/overflow handling
+
+**How to apply:** When adding new models or fromJson factories, always use `as String? ?? ''` for required String fields and null-check DateTime fields before parsing. Always dispose GetX workers. Never shadow GetxController lifecycle methods. For layouts: never use fixed height without clip or flexible constraints; always wrap Text in Flexible inside Row widgets; use SingleChildScrollView for non-scrollable Columns with many children.

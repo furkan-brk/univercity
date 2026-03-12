@@ -49,6 +49,9 @@ func OptionalAuth(c *fiber.Ctx) error {
 	auth := c.Get("Authorization")
 	if tokenStr, ok := strings.CutPrefix(auth, "Bearer "); ok {
 		token, err := jwt.ParseWithClaims(tokenStr, &Claims{}, func(t *jwt.Token) (any, error) {
+			if _, ok := t.Method.(*jwt.SigningMethodHMAC); !ok {
+				return nil, fiber.ErrUnauthorized
+			}
 			return jwtpkg.Secret(), nil
 		})
 		if err == nil && token.Valid {

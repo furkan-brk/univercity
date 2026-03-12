@@ -1,9 +1,8 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
 import 'package:unipp/core/theme/app_colors.dart';
 import 'package:unipp/core/theme/app_radius.dart';
 import 'package:unipp/core/theme/app_text_styles.dart';
+import 'package:unipp/shared/widgets/app_back_button.dart';
 import 'package:unipp/shared/widgets/skeleton_loader.dart';
 import 'package:unipp/features/blog/models/blog_model.dart';
 import 'package:unipp/features/blog/widgets/blog_element.dart';
@@ -45,10 +44,7 @@ class _BlogHomeState extends State<BlogHome> {
         foregroundColor: AppColors.darkText,
         elevation: 0,
         surfaceTintColor: AppColors.white,
-        leading: IconButton(
-          onPressed: Get.back,
-          icon: const Icon(CupertinoIcons.back),
-        ),
+        leading: const AppBackButton(),
         title: Text(
           'Blog',
           style: AppTextStyles.screenTitle,

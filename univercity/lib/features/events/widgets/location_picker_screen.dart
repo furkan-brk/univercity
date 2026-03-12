@@ -91,7 +91,7 @@ class _LocationPickerScreenState extends State<LocationPickerScreen> {
           style: AppTextStyles.h4,
         ),
         backgroundColor: AppColors.white,
-        foregroundColor: AppColors.black,
+        foregroundColor: AppColors.darkText,
         elevation: 0,
       ),
       body: Stack(

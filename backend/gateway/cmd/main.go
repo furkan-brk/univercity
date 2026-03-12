@@ -16,7 +16,8 @@ var serviceMap = map[string]string{
 	"content": "http://content-service:8003",
 	"chat":    "http://chat-service:8004",
 	"club":    "http://club-service:8005",
-	"event":   "http://event-service:8006",
+	"event":    "http://event-service:8006",
+	"activity": "http://user-service:8002",
 }
 
 func main() {

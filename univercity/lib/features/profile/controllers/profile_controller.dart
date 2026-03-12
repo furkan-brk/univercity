@@ -1,4 +1,5 @@
 import 'package:get/get.dart';
+import 'package:unipp/core/api/api_exception.dart';
 import 'package:unipp/features/auth/controllers/auth_controller.dart';
 import 'package:unipp/features/feed/models/post_model.dart';
 import 'package:unipp/features/feed/services/post_service.dart';
@@ -36,10 +37,14 @@ class ProfileController extends GetxController {
     if (user == null) return;
 
     myPostsLoading.value = true;
+    errorMessage.value = null;
     try {
       final posts = await _postService.getUserPosts(user.id);
       myPosts.assignAll(posts);
+    } on ApiException catch (e) {
+      errorMessage.value = e.message;
     } catch (_) {
+      errorMessage.value = 'Beklenmeyen bir hata olustu';
     } finally {
       myPostsLoading.value = false;
     }
@@ -72,8 +77,11 @@ class ProfileController extends GetxController {
       }
       errorMessage.value = 'Güncelleme başarısız';
       return false;
-    } catch (e) {
-      errorMessage.value = 'Hata: $e';
+    } on ApiException catch (e) {
+      errorMessage.value = e.message;
+      return false;
+    } catch (_) {
+      errorMessage.value = 'Beklenmeyen bir hata olustu';
       return false;
     } finally {
       isUpdating.value = false;
@@ -82,6 +90,7 @@ class ProfileController extends GetxController {
 
   Future<void> loadUserProfile(String username) async {
     viewedUserLoading.value = true;
+    errorMessage.value = null;
     viewedUser.value = null;
     viewedUserPosts.clear();
 
@@ -96,19 +105,28 @@ class ProfileController extends GetxController {
         final posts = await _postService.getUserPosts(user.id);
         viewedUserPosts.assignAll(posts);
       }
+    } on ApiException catch (e) {
+      errorMessage.value = e.message;
     } catch (_) {
+      errorMessage.value = 'Beklenmeyen bir hata olustu';
     } finally {
       viewedUserLoading.value = false;
     }
   }
 
   Future<void> toggleFollow(String userID) async {
-    if (isFollowing.value) {
-      await _userService.unfollow(userID);
-      isFollowing.value = false;
-    } else {
-      await _userService.follow(userID);
-      isFollowing.value = true;
+    try {
+      if (isFollowing.value) {
+        await _userService.unfollow(userID);
+        isFollowing.value = false;
+      } else {
+        await _userService.follow(userID);
+        isFollowing.value = true;
+      }
+    } on ApiException catch (e) {
+      errorMessage.value = e.message;
+    } catch (_) {
+      errorMessage.value = 'Beklenmeyen bir hata olustu';
     }
   }
 }

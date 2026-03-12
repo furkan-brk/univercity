@@ -111,7 +111,7 @@ class _ClubDetailScreenState extends State<ClubDetailScreen> {
               padding: const EdgeInsets.all(2),
               child: AppAvatar(
                 radius: 46,
-                url: club.avatarUrl,
+                url: club.logoUrl,
                 displayName: club.name,
                 bgColor: AppColors.universityBlueBg,
               ),

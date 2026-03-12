@@ -43,4 +43,17 @@ abstract class AppSnackbar {
       duration: const Duration(seconds: 3),
     );
   }
+
+  static void info(String title, {String? message}) {
+    Get.snackbar(
+      title,
+      message ?? '',
+      backgroundColor: AppColors.followBlue,
+      colorText: AppColors.white,
+      snackPosition: SnackPosition.BOTTOM,
+      borderRadius: AppRadius.sm,
+      margin: const EdgeInsets.all(12),
+      duration: const Duration(seconds: 3),
+    );
+  }
 }

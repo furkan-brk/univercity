@@ -2,9 +2,12 @@ class Club {
   final String id;
   final String name;
   final String description;
-  final String universityId;
-  final String creatorId;
-  final String? avatarUrl;
+  final String? universityId;
+  final String? ownerId;
+  final String? category;
+  final String? logoUrl;
+  final bool isOrgAdmin;
+  final bool isVerified;
   final int memberCount;
   final bool isMember;
   final DateTime createdAt;
@@ -13,9 +16,12 @@ class Club {
     required this.id,
     required this.name,
     required this.description,
-    required this.universityId,
-    required this.creatorId,
-    this.avatarUrl,
+    this.universityId,
+    this.ownerId,
+    this.category,
+    this.logoUrl,
+    this.isOrgAdmin = false,
+    this.isVerified = false,
     this.memberCount = 0,
     this.isMember = false,
     required this.createdAt,
@@ -26,9 +32,12 @@ class Club {
       id: json['id'] as String? ?? '',
       name: json['name'] as String? ?? '',
       description: json['description'] as String? ?? '',
-      universityId: json['university_id'] as String? ?? '',
-      creatorId: json['creator_id'] as String? ?? '',
-      avatarUrl: json['avatar_url'] as String?,
+      universityId: json['university_id'] as String?,
+      ownerId: json['owner_id'] as String?,
+      category: json['category'] as String?,
+      logoUrl: json['logo_url'] as String?,
+      isOrgAdmin: json['is_org_admin'] as bool? ?? false,
+      isVerified: json['is_verified'] as bool? ?? false,
       memberCount: json['member_count'] as int? ?? 0,
       isMember: json['is_member'] as bool? ?? false,
       createdAt: json['created_at'] != null
@@ -42,8 +51,11 @@ class Club {
         'name': name,
         'description': description,
         'university_id': universityId,
-        'creator_id': creatorId,
-        'avatar_url': avatarUrl,
+        'owner_id': ownerId,
+        'category': category,
+        'logo_url': logoUrl,
+        'is_org_admin': isOrgAdmin,
+        'is_verified': isVerified,
         'member_count': memberCount,
         'is_member': isMember,
         'created_at': createdAt.toIso8601String(),

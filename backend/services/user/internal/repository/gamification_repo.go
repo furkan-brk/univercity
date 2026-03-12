@@ -2,6 +2,8 @@ package repository
 
 import (
 	"context"
+	"log"
+	"time"
 
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/univercity/services/user/internal/domain"
@@ -25,13 +27,13 @@ func (r *GamificationRepo) GetPoints(ctx context.Context, userID string) (*domai
 	var up domain.UserPoints
 	err := r.db.QueryRow(ctx, `
 		SELECT up.user_id, u.username, u.display_name, u.avatar_url,
-			up.total_points, up.updated_at
+			up.total_points, up.streak_days, up.last_active_date, up.updated_at
 		FROM user_points up
 		JOIN users u ON u.id = up.user_id
 		WHERE up.user_id = $1
 	`, userID).Scan(
 		&up.UserID, &up.Username, &up.DisplayName, &up.AvatarURL,
-		&up.TotalPoints, &up.UpdatedAt,
+		&up.TotalPoints, &up.StreakDays, &up.LastActiveDate, &up.UpdatedAt,
 	)
 	if err != nil {
 		return nil, err
@@ -122,24 +124,71 @@ func (r *GamificationRepo) GetMyBadges(ctx context.Context, userID string) ([]*d
 }
 
 func (r *GamificationRepo) AddPoints(ctx context.Context, userID string, delta int, reason string) error {
-	r.db.Exec(ctx, `
+	// Upsert points
+	if _, err := r.db.Exec(ctx, `
 		INSERT INTO user_points (user_id, total_points) VALUES ($1, $2)
 		ON CONFLICT (user_id) DO UPDATE SET total_points = user_points.total_points + $2, updated_at = NOW()
-	`, userID, delta)
+	`, userID, delta); err != nil {
+		return err
+	}
+
+	// Update streak
+	r.updateStreak(ctx, userID)
+
 	return r.checkAndAwardBadges(ctx, userID)
+}
+
+func (r *GamificationRepo) updateStreak(ctx context.Context, userID string) {
+	var lastActive *time.Time
+	var streakDays int
+	if err := r.db.QueryRow(ctx, `SELECT last_active_date, streak_days FROM user_points WHERE user_id=$1`, userID).Scan(&lastActive, &streakDays); err != nil {
+		log.Printf("WARNING: streak query failed: %v", err)
+		return
+	}
+
+	today := time.Now().Truncate(24 * time.Hour)
+
+	if lastActive == nil {
+		// First activity ever
+		if _, err := r.db.Exec(ctx, `UPDATE user_points SET streak_days = 1, last_active_date = $1 WHERE user_id = $2`, today, userID); err != nil {
+			log.Printf("WARNING: streak init failed: %v", err)
+		}
+		return
+	}
+
+	lastDay := lastActive.Truncate(24 * time.Hour)
+	diff := today.Sub(lastDay).Hours() / 24
+
+	if diff < 1 {
+		// Same day — no change
+		return
+	} else if diff < 2 {
+		// Consecutive day — increment streak
+		if _, err := r.db.Exec(ctx, `UPDATE user_points SET streak_days = streak_days + 1, last_active_date = $1 WHERE user_id = $2`, today, userID); err != nil {
+			log.Printf("WARNING: streak increment failed: %v", err)
+		}
+	} else {
+		// Streak broken — reset to 1
+		if _, err := r.db.Exec(ctx, `UPDATE user_points SET streak_days = 1, last_active_date = $1 WHERE user_id = $2`, today, userID); err != nil {
+			log.Printf("WARNING: streak reset failed: %v", err)
+		}
+	}
 }
 
 func (r *GamificationRepo) checkAndAwardBadges(ctx context.Context, userID string) error {
 	var totalPoints int
 	if err := r.db.QueryRow(ctx, `SELECT total_points FROM user_points WHERE user_id=$1`, userID).Scan(&totalPoints); err != nil {
+		log.Printf("WARNING: badge check query failed: %v", err)
 		return nil
 	}
 	// Award any badges user qualifies for but doesn't have yet
-	r.db.Exec(ctx, `
+	if _, err := r.db.Exec(ctx, `
 		INSERT INTO user_badges (user_id, badge_id)
 		SELECT $1, b.id FROM badges b
 		WHERE b.required_points <= $2
 		AND NOT EXISTS (SELECT 1 FROM user_badges ub WHERE ub.user_id=$1 AND ub.badge_id=b.id)
-	`, userID, totalPoints)
+	`, userID, totalPoints); err != nil {
+		log.Printf("WARNING: badge award failed: %v", err)
+	}
 	return nil
 }

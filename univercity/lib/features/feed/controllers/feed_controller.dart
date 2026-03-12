@@ -1,4 +1,5 @@
 import 'package:get/get.dart';
+import 'package:unipp/core/api/api_exception.dart';
 import 'package:unipp/features/feed/models/post_model.dart';
 import 'package:unipp/features/feed/services/post_service.dart';
 import 'package:unipp/features/gamification/controllers/gamification_controller.dart';
@@ -51,8 +52,10 @@ class FeedController extends GetxController {
       inUniFeed.addAll(posts);
       inUniOffset.value += posts.length;
       if (posts.length < 20) inUniHasMore.value = false;
-    } catch (e) {
-      errorMessage.value = 'Feed yüklenemedi: $e';
+    } on ApiException catch (e) {
+      errorMessage.value = e.message;
+    } catch (_) {
+      errorMessage.value = 'Beklenmeyen bir hata olustu';
     } finally {
       inUniLoading.value = false;
     }
@@ -80,8 +83,10 @@ class FeedController extends GetxController {
       betweenFeed.addAll(posts);
       betweenOffset.value += posts.length;
       if (posts.length < 20) betweenHasMore.value = false;
-    } catch (e) {
-      errorMessage.value = 'Feed yüklenemedi: $e';
+    } on ApiException catch (e) {
+      errorMessage.value = e.message;
+    } catch (_) {
+      errorMessage.value = 'Beklenmeyen bir hata olustu';
     } finally {
       betweenLoading.value = false;
     }

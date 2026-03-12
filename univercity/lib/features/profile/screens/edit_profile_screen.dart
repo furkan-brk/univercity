@@ -59,7 +59,7 @@ class _EditProfileState extends State<EditProfile> {
       appBar: AppBar(
         title: Text('Profili Düzenle', style: AppTextStyles.h4),
         backgroundColor: AppColors.white,
-        foregroundColor: AppColors.black,
+        foregroundColor: AppColors.darkText,
         elevation: 0,
         actions: [
           Obx(() => TextButton(

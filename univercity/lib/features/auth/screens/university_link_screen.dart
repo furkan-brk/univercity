@@ -1,4 +1,3 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:unipp/core/theme/app_colors.dart';
@@ -7,6 +6,8 @@ import 'package:unipp/core/theme/app_text_styles.dart';
 import 'package:unipp/features/auth/controllers/auth_controller.dart';
 import 'package:unipp/routes/app_routes.dart';
 import 'package:unipp/shared/models/user_model.dart';
+import 'package:unipp/shared/widgets/app_back_button.dart';
+import 'package:unipp/shared/widgets/app_snackbar.dart';
 
 class UniversityLinkScreen extends StatefulWidget {
   static const String id = 'university_link';
@@ -47,15 +48,7 @@ class _UniversityLinkScreenState extends State<UniversityLinkScreen> {
 
     _errorWorker = ever(_authController.errorMessage, (error) {
       if (error != null) {
-        Get.snackbar(
-          'Hata',
-          error,
-          backgroundColor: AppColors.error,
-          colorText: AppColors.white,
-          snackPosition: SnackPosition.BOTTOM,
-          duration: const Duration(seconds: 3),
-          margin: const EdgeInsets.all(12),
-        );
+        AppSnackbar.error('Hata', message: error);
         _authController.clearError();
       }
     });
@@ -86,11 +79,8 @@ class _UniversityLinkScreenState extends State<UniversityLinkScreen> {
       appBar: AppBar(
         backgroundColor: AppColors.white,
         elevation: 0,
-        foregroundColor: AppColors.black,
-        leading: IconButton(
-          icon: const Icon(CupertinoIcons.back),
-          onPressed: () => Get.back(),
-        ),
+        foregroundColor: AppColors.darkText,
+        leading: const AppBackButton(),
       ),
       body: SafeArea(
         child: LayoutBuilder(
@@ -136,7 +126,7 @@ class _UniversityLinkScreenState extends State<UniversityLinkScreen> {
                         focusedBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(AppRadius.input),
                           borderSide:
-                              const BorderSide(color: AppColors.black, width: 1.5),
+                              const BorderSide(color: AppColors.primary, width: 1.5),
                         ),
                         contentPadding: const EdgeInsets.symmetric(
                             horizontal: 16, vertical: 16),

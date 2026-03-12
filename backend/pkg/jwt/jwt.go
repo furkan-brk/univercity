@@ -2,6 +2,7 @@ package jwt
 
 import (
 	"errors"
+	"log"
 	"os"
 	"time"
 
@@ -22,6 +23,7 @@ var ErrExpiredToken = errors.New("token expired")
 func Secret() []byte {
 	s := os.Getenv("JWT_SECRET")
 	if s == "" {
+		log.Println("WARNING: JWT_SECRET environment variable not set! Using insecure default. Set JWT_SECRET in production!")
 		s = "change-this-in-production"
 	}
 	return []byte(s)

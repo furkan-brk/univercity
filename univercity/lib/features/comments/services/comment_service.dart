@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:get/get.dart';
 import 'package:unipp/core/api/api_client.dart';
+import 'package:unipp/core/api/api_exception.dart';
 import 'package:unipp/features/comments/models/comment_model.dart';
 
 class CommentService {
@@ -21,8 +22,8 @@ class CommentService {
       return list
           .map((e) => Comment.fromJson(e as Map<String, dynamic>))
           .toList();
-    } on DioException catch (_) {
-      return [];
+    } on DioException catch (e) {
+      throw ApiException.fromDio(e);
     }
   }
 
@@ -33,8 +34,8 @@ class CommentService {
         data: {'content': content},
       );
       return Comment.fromJson(response.data as Map<String, dynamic>);
-    } on DioException catch (_) {
-      return null;
+    } on DioException catch (e) {
+      throw ApiException.fromDio(e);
     }
   }
 
@@ -42,8 +43,8 @@ class CommentService {
     try {
       await _api.post('/content/posts/$postId/comments/$commentId/like');
       return true;
-    } on DioException catch (_) {
-      return false;
+    } on DioException catch (e) {
+      throw ApiException.fromDio(e);
     }
   }
 
@@ -51,8 +52,8 @@ class CommentService {
     try {
       await _api.delete('/content/posts/$postId/comments/$commentId');
       return true;
-    } on DioException catch (_) {
-      return false;
+    } on DioException catch (e) {
+      throw ApiException.fromDio(e);
     }
   }
 }

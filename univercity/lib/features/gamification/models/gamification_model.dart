@@ -129,12 +129,14 @@ class UserPoints {
   final String userId;
   final int totalPoints;
   final String level;
+  final int streakDays;
   final DateTime updatedAt;
 
   const UserPoints({
     required this.userId,
     required this.totalPoints,
     required this.level,
+    this.streakDays = 0,
     required this.updatedAt,
   });
 
@@ -146,6 +148,7 @@ class UserPoints {
       userId: json['user_id'] as String? ?? '',
       totalPoints: total,
       level: levelKey,
+      streakDays: json['streak_days'] as int? ?? 0,
       updatedAt: json['updated_at'] != null
           ? DateTime.parse(json['updated_at'] as String)
           : DateTime.now(),

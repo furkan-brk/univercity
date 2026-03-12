@@ -1,4 +1,5 @@
 import 'package:get/get.dart';
+import 'package:unipp/core/api/api_exception.dart';
 import 'package:unipp/features/events/models/event_model.dart';
 import 'package:unipp/features/events/services/event_service.dart';
 import 'package:unipp/features/gamification/controllers/gamification_controller.dart';
@@ -41,8 +42,10 @@ class EventController extends GetxController {
       events.addAll(results);
       offset.value += results.length;
       if (results.length < 20) hasMore.value = false;
-    } catch (e) {
-      errorMessage.value = 'Etkinlikler yuklenemedi';
+    } on ApiException catch (e) {
+      errorMessage.value = e.message;
+    } catch (_) {
+      errorMessage.value = 'Beklenmeyen bir hata olustu';
     } finally {
       isLoading.value = false;
     }

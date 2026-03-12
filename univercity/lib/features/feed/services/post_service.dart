@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:get/get.dart';
 import 'package:unipp/core/api/api_client.dart';
+import 'package:unipp/core/api/api_exception.dart';
 import 'package:unipp/features/feed/models/post_model.dart';
 
 class PostService {
@@ -20,8 +21,8 @@ class PostService {
       final data = response.data as Map<String, dynamic>;
       final list = data['posts'] as List<dynamic>? ?? [];
       return list.map((e) => Post.fromJson(e as Map<String, dynamic>)).toList();
-    } on DioException catch (_) {
-      return [];
+    } on DioException catch (e) {
+      throw ApiException.fromDio(e);
     }
   }
 
@@ -34,8 +35,8 @@ class PostService {
       final data = response.data as Map<String, dynamic>;
       final list = data['posts'] as List<dynamic>? ?? [];
       return list.map((e) => Post.fromJson(e as Map<String, dynamic>)).toList();
-    } on DioException catch (_) {
-      return [];
+    } on DioException catch (e) {
+      throw ApiException.fromDio(e);
     }
   }
 
@@ -43,8 +44,8 @@ class PostService {
     try {
       final response = await _api.get('/content/posts/$id');
       return Post.fromJson(response.data as Map<String, dynamic>);
-    } on DioException catch (_) {
-      return null;
+    } on DioException catch (e) {
+      throw ApiException.fromDio(e);
     }
   }
 
@@ -56,8 +57,8 @@ class PostService {
         liked: data['liked'] as bool? ?? false,
         likeCount: data['like_count'] as int? ?? 0,
       );
-    } on DioException catch (_) {
-      return (liked: false, likeCount: 0);
+    } on DioException catch (e) {
+      throw ApiException.fromDio(e);
     }
   }
 
@@ -86,8 +87,8 @@ class PostService {
       }
       final response = await _api.post('/content/posts', data: body);
       return Post.fromJson(response.data as Map<String, dynamic>);
-    } on DioException catch (_) {
-      return null;
+    } on DioException catch (e) {
+      throw ApiException.fromDio(e);
     }
   }
 }

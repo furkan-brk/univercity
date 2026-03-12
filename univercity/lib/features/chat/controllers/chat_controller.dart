@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:unipp/core/api/api_exception.dart';
 import 'package:unipp/features/chat/models/chat_model.dart';
 import 'package:unipp/features/chat/services/chat_service.dart';
 import 'package:unipp/features/chat/services/chat_socket_service.dart';
@@ -108,8 +109,10 @@ class ChatController extends GetxController {
       final result = await service.getConversations();
       conversations.value = result;
       _applySearch();
-    } catch (e) {
-      error.value = e.toString();
+    } on ApiException catch (e) {
+      error.value = e.message;
+    } catch (_) {
+      error.value = 'Beklenmeyen bir hata olustu';
     } finally {
       isLoading.value = false;
     }
@@ -155,12 +158,15 @@ class ChatController extends GetxController {
 
   Future<void> fetchMessages(String conversationId) async {
     isMessagesLoading.value = true;
+    error.value = null;
     try {
       final service = Get.find<ChatService>();
       final result = await service.getMessages(conversationId);
       messages.value = result;
-    } catch (e) {
-      error.value = e.toString();
+    } on ApiException catch (e) {
+      error.value = e.message;
+    } catch (_) {
+      error.value = 'Beklenmeyen bir hata olustu';
     } finally {
       isMessagesLoading.value = false;
     }
@@ -182,8 +188,10 @@ class ChatController extends GetxController {
         // Update the conversation list to reflect new last message
         _updateConversationPreview(sent);
       }
-    } catch (e) {
-      error.value = e.toString();
+    } on ApiException catch (e) {
+      error.value = e.message;
+    } catch (_) {
+      error.value = 'Beklenmeyen bir hata olustu';
     }
   }
 
@@ -200,8 +208,10 @@ class ChatController extends GetxController {
           participantAvatar: avatarUrl,
         );
       }
-    } catch (e) {
-      error.value = e.toString();
+    } on ApiException catch (e) {
+      error.value = e.message;
+    } catch (_) {
+      error.value = 'Beklenmeyen bir hata olustu';
     }
   }
 }

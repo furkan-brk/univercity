@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:get/get.dart';
+import 'package:unipp/core/api/api_exception.dart';
 import 'package:unipp/features/explore/services/explore_service.dart';
 import 'package:unipp/features/feed/models/post_model.dart';
 import 'package:unipp/shared/models/user_model.dart';
@@ -25,6 +26,9 @@ class ExploreController extends GetxController {
 
   // ── Trending tags ──────────────────────────────────────────────────────
   final trendingTags = <TrendingTag>[].obs;
+
+  // ── Error state ───────────────────────────────────────────────────────
+  final errorMessage = RxnString();
 
   // ── Tab state ──────────────────────────────────────────────────────────
   final currentTab = ExploreTab.trending.obs;
@@ -54,9 +58,14 @@ class ExploreController extends GetxController {
   Future<void> loadTrendingPosts({bool refresh = false}) async {
     if (trendingLoading.value) return;
     trendingLoading.value = true;
+    errorMessage.value = null;
     try {
       final posts = await _service.getTrendingPosts(limit: 30);
       trendingPosts.assignAll(posts);
+    } on ApiException catch (e) {
+      errorMessage.value = e.message;
+    } catch (_) {
+      errorMessage.value = 'Beklenmeyen bir hata olustu';
     } finally {
       trendingLoading.value = false;
     }
@@ -67,14 +76,24 @@ class ExploreController extends GetxController {
     try {
       final unis = await _service.getUniversities();
       universities.assignAll(unis);
+    } on ApiException catch (e) {
+      errorMessage.value = e.message;
+    } catch (_) {
+      errorMessage.value = 'Beklenmeyen bir hata olustu';
     } finally {
       universitiesLoading.value = false;
     }
   }
 
   Future<void> loadTrendingTags() async {
-    final tags = await _service.getTrendingTags();
-    trendingTags.assignAll(tags);
+    try {
+      final tags = await _service.getTrendingTags();
+      trendingTags.assignAll(tags);
+    } on ApiException catch (_) {
+      // Tags are non-critical; silently ignore
+    } catch (_) {
+      // Tags are non-critical; silently ignore
+    }
   }
 
   /// Debounced search — called from search TextField onChanged

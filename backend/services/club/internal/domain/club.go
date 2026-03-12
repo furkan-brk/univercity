@@ -3,15 +3,18 @@ package domain
 import "time"
 
 type Club struct {
-	ID           string  `json:"id"`
-	Name         string  `json:"name"`
-	Description  *string `json:"description,omitempty"`
-	UniversityID string  `json:"university_id"`
-	CreatorID    string  `json:"creator_id"`
-	AvatarURL    *string `json:"avatar_url,omitempty"`
-	MemberCount  int     `json:"member_count"`
+	ID           string    `json:"id"`
+	Name         string    `json:"name"`
+	Description  *string   `json:"description,omitempty"`
+	UniversityID *string   `json:"university_id,omitempty"`
+	OwnerID      *string   `json:"owner_id,omitempty"`
+	Category     *string   `json:"category,omitempty"`
+	LogoURL      *string   `json:"logo_url,omitempty"`
+	IsOrgAdmin   bool      `json:"is_org_admin"`
+	IsVerified   bool      `json:"is_verified"`
+	MemberCount  int       `json:"member_count"`
 	CreatedAt    time.Time `json:"created_at"`
-	IsMember     bool    `json:"is_member"`
+	IsMember     bool      `json:"is_member"`
 }
 
 type ClubMember struct {

@@ -4,6 +4,7 @@ import 'package:unipp/core/theme/app_colors.dart';
 import 'package:unipp/core/theme/app_radius.dart';
 import 'package:unipp/core/theme/app_spacing.dart';
 import 'package:unipp/core/theme/app_text_styles.dart';
+import 'package:unipp/shared/widgets/app_snackbar.dart';
 
 class LanguageSelectorDialog extends StatelessWidget {
   const LanguageSelectorDialog({super.key});
@@ -63,15 +64,7 @@ class LanguageSelectorDialog extends StatelessWidget {
               isSelected: selected == 'en',
               onTap: () {
                 Get.back();
-                Get.snackbar(
-                  'Coming Soon',
-                  'English language support is coming soon',
-                  snackPosition: SnackPosition.BOTTOM,
-                  backgroundColor: AppColors.warning,
-                  colorText: AppColors.darkText,
-                  borderRadius: AppRadius.sm,
-                  margin: const EdgeInsets.all(12),
-                );
+                AppSnackbar.warning('Coming Soon', message: 'English language support is coming soon');
               },
             ),
             AppSpacing.vMd,

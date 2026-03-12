@@ -102,13 +102,13 @@ class Profile extends StatelessWidget {
                     ),
 
                     // ── Bio ─────────────────────────────────────────────
-                    if (user?.bio != null && user!.bio!.isNotEmpty) ...[
+                    if ((user?.bio ?? '').isNotEmpty) ...[
                       const SizedBox(height: 6),
                       Padding(
                         padding: const EdgeInsets.symmetric(
                             horizontal: AppSpacing.xxxl),
                         child: Text(
-                          user.bio!,
+                          user?.bio ?? '',
                           textAlign: TextAlign.center,
                           style: AppTextStyles.bodySm.copyWith(
                             color: AppColors.textSecondary,
@@ -118,7 +118,7 @@ class Profile extends StatelessWidget {
                     ],
 
                     // ── University ──────────────────────────────────────
-                    if (user?.universityName != null) ...[
+                    if ((user?.universityName ?? '').isNotEmpty) ...[
                       const SizedBox(height: AppSpacing.xs),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.center,
@@ -127,7 +127,7 @@ class Profile extends StatelessWidget {
                               size: 14, color: AppColors.accent),
                           const SizedBox(width: AppSpacing.xs),
                           Text(
-                            user!.universityName!,
+                            user?.universityName ?? '',
                             style: AppTextStyles.bodySm
                                 .copyWith(color: AppColors.accent),
                           ),

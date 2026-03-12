@@ -23,6 +23,21 @@ CREATE TABLE IF NOT EXISTS comment_likes (
 );
 `
 
+const sprintBMigration = `
+CREATE TABLE IF NOT EXISTS notifications (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    user_id UUID REFERENCES users(id) ON DELETE CASCADE NOT NULL,
+    type VARCHAR(20) NOT NULL,
+    actor_id UUID REFERENCES users(id) ON DELETE CASCADE NOT NULL,
+    target_id UUID,
+    target_preview TEXT,
+    is_read BOOLEAN DEFAULT false,
+    created_at TIMESTAMP DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS idx_notifications_user ON notifications(user_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_notifications_type ON notifications(user_id, type);
+`
+
 const sprint3Migration = `
 CREATE TABLE IF NOT EXISTS stories (
 	id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -40,6 +55,17 @@ CREATE TABLE IF NOT EXISTS story_views (
 	created_at TIMESTAMP DEFAULT NOW(),
 	PRIMARY KEY (story_id, user_id)
 );
+`
+
+const indexMigration = `
+CREATE INDEX IF NOT EXISTS idx_posts_university_id ON posts(university_id);
+CREATE INDEX IF NOT EXISTS idx_posts_scope ON posts(scope);
+CREATE INDEX IF NOT EXISTS idx_posts_created_at ON posts(created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_posts_author_id ON posts(author_id);
+CREATE INDEX IF NOT EXISTS idx_comments_post_id ON comments(post_id);
+CREATE INDEX IF NOT EXISTS idx_post_likes_user_post ON post_likes(user_id, post_id);
+CREATE INDEX IF NOT EXISTS idx_post_saves_user_post ON post_saves(user_id, post_id);
+CREATE INDEX IF NOT EXISTS idx_stories_uni_expires ON stories(university_id, expires_at);
 `
 
 const sprint2Migration = `
@@ -95,6 +121,14 @@ func main() {
 	if _, err := db.Exec(ctx, sprint4Migration); err != nil {
 		log.Printf("WARNING: sprint4 migration: %v", err)
 	}
+	// Apply sprintB schema — notifications (idempotent)
+	if _, err := db.Exec(ctx, sprintBMigration); err != nil {
+		log.Printf("WARNING: sprintB migration: %v", err)
+	}
+	// Apply database indexes (idempotent)
+	if _, err := db.Exec(ctx, indexMigration); err != nil {
+		log.Printf("WARNING: index migration: %v", err)
+	}
 
 	app := fiber.New(fiber.Config{AppName: "UniApp Content Service"})
 	app.Use(cors.New())
@@ -109,6 +143,9 @@ func main() {
 	// Public feed (optional auth for like/save status)
 	content.Use(handler.OptionalAuth)
 	content.Get("/posts/feed", h.GetFeed)
+	content.Get("/posts/trending", h.GetTrendingPosts)
+	content.Get("/posts/search", h.SearchPosts)
+	content.Get("/tags/trending", h.GetTrendingTags)
 	content.Get("/posts/user/:user_id", h.GetUserPosts)
 	content.Get("/posts/:id", h.GetPost)
 	content.Get("/posts/:id/comments", ch.GetComments)

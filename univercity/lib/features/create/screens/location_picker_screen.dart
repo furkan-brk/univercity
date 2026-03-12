@@ -10,6 +10,7 @@ import 'package:unipp/core/theme/app_shadows.dart';
 import 'package:unipp/core/theme/app_text_styles.dart';
 import 'package:unipp/core/utils/location_service.dart';
 import 'package:unipp/features/create/models/location_model.dart';
+import 'package:unipp/shared/widgets/app_snackbar.dart';
 
 /// Full-screen Google Maps location picker.
 /// Returns a [SelectedLocation] via Get.back(result:).
@@ -58,13 +59,7 @@ class _LocationPickerScreenState extends State<LocationPickerScreen> {
       _reverseGeocode(newCenter);
     } catch (e) {
       if (!initial) {
-        Get.snackbar(
-          'Konum Hatasi',
-          e.toString(),
-          backgroundColor: AppColors.errorLight,
-          colorText: AppColors.error,
-          snackPosition: SnackPosition.BOTTOM,
-        );
+        AppSnackbar.error('Konum Hatasi', message: e.toString());
       }
     } finally {
       if (mounted) setState(() => _loadingCurrentLocation = false);
@@ -173,7 +168,7 @@ class _LocationPickerScreenState extends State<LocationPickerScreen> {
       appBar: AppBar(
         backgroundColor: AppColors.white,
         elevation: 0,
-        foregroundColor: AppColors.black,
+        foregroundColor: AppColors.darkText,
         title: Text(
           'Konum Sec',
           style: AppTextStyles.h4,

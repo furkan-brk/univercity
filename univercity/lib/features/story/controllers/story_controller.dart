@@ -1,4 +1,5 @@
 import 'package:get/get.dart';
+import 'package:unipp/core/api/api_exception.dart';
 import 'package:unipp/features/story/models/story_model.dart';
 import 'package:unipp/features/story/services/story_service.dart';
 import 'package:unipp/shared/widgets/app_snackbar.dart';
@@ -8,6 +9,7 @@ class StoryController extends GetxController {
 
   final stories = <Story>[].obs;
   final isLoading = false.obs;
+  final errorMessage = RxnString();
 
   @override
   void onInit() {
@@ -18,11 +20,16 @@ class StoryController extends GetxController {
   Future<void> fetchStories() async {
     if (isLoading.value) return;
     isLoading.value = true;
+    errorMessage.value = null;
     try {
       final result = await _storyService.getActiveStories();
       stories.assignAll(result);
-    } catch (e) {
-      AppSnackbar.error('Hata', message: 'Hikayeler yüklenemedi');
+    } on ApiException catch (e) {
+      errorMessage.value = e.message;
+      AppSnackbar.error(e.message);
+    } catch (_) {
+      errorMessage.value = 'Beklenmeyen bir hata olustu';
+      AppSnackbar.error('Hikayeler yuklenemedi');
     } finally {
       isLoading.value = false;
     }
@@ -32,15 +39,23 @@ class StoryController extends GetxController {
     required String mediaUrl,
     String type = 'image',
   }) async {
-    final story = await _storyService.createStory(
-      mediaUrl: mediaUrl,
-      type: type,
-    );
-    if (story != null) {
-      stories.insert(0, story);
-      AppSnackbar.success('Başarılı', message: 'Hikaye paylaşıldı');
-    } else {
-      AppSnackbar.error('Hata', message: 'Hikaye paylaşılamadı');
+    try {
+      final story = await _storyService.createStory(
+        mediaUrl: mediaUrl,
+        type: type,
+      );
+      if (story != null) {
+        stories.insert(0, story);
+        AppSnackbar.success('Basarili', message: 'Hikaye paylasildi');
+      } else {
+        AppSnackbar.error('Hikaye paylasilamadi');
+      }
+    } on ApiException catch (e) {
+      errorMessage.value = e.message;
+      AppSnackbar.error(e.message);
+    } catch (_) {
+      errorMessage.value = 'Beklenmeyen bir hata olustu';
+      AppSnackbar.error('Hikaye paylasilamadi');
     }
   }
 

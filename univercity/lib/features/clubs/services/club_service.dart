@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:get/get.dart';
 import 'package:unipp/core/api/api_client.dart';
+import 'package:unipp/core/api/api_exception.dart';
 import 'package:unipp/features/clubs/models/club_model.dart';
 
 class ClubService {
@@ -14,8 +15,8 @@ class ClubService {
       final data = response.data as Map<String, dynamic>;
       final list = data['clubs'] as List<dynamic>? ?? [];
       return list.map((e) => Club.fromJson(e as Map<String, dynamic>)).toList();
-    } on DioException catch (_) {
-      return [];
+    } on DioException catch (e) {
+      throw ApiException.fromDio(e);
     }
   }
 
@@ -23,8 +24,8 @@ class ClubService {
     try {
       final response = await _api.get('/club/clubs/$id');
       return Club.fromJson(response.data as Map<String, dynamic>);
-    } on DioException catch (_) {
-      return null;
+    } on DioException catch (e) {
+      throw ApiException.fromDio(e);
     }
   }
 
@@ -39,10 +40,7 @@ class ClubService {
       });
       return Club.fromJson(response.data as Map<String, dynamic>);
     } on DioException catch (e) {
-      final msg = e.response?.data is Map
-          ? (e.response!.data as Map)['error']?.toString() ?? 'Kulüp oluşturulamadı'
-          : 'Kulüp oluşturulamadı';
-      throw Exception(msg);
+      throw ApiException.fromDio(e);
     }
   }
 
@@ -50,8 +48,8 @@ class ClubService {
     try {
       await _api.post('/club/clubs/$id/join');
       return true;
-    } on DioException catch (_) {
-      return false;
+    } on DioException catch (e) {
+      throw ApiException.fromDio(e);
     }
   }
 
@@ -59,8 +57,8 @@ class ClubService {
     try {
       await _api.delete('/club/clubs/$id/join');
       return true;
-    } on DioException catch (_) {
-      return false;
+    } on DioException catch (e) {
+      throw ApiException.fromDio(e);
     }
   }
 
@@ -72,8 +70,8 @@ class ClubService {
       return list
           .map((e) => ClubMember.fromJson(e as Map<String, dynamic>))
           .toList();
-    } on DioException catch (_) {
-      return [];
+    } on DioException catch (e) {
+      throw ApiException.fromDio(e);
     }
   }
 }

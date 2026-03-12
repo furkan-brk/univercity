@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:get/get.dart';
 import 'package:unipp/core/api/api_client.dart';
+import 'package:unipp/core/api/api_exception.dart';
 import 'package:unipp/core/utils/app_logger.dart';
 import 'package:uuid/uuid.dart';
 
@@ -13,7 +14,7 @@ class UploadService {
   /// Upload a file and return the public URL.
   /// [filePath] is the local file path on device.
   /// [bucket] is the MinIO bucket name (e.g. 'posts', 'stories', 'avatars').
-  /// Returns the URL string on success, null on failure.
+  /// Returns the URL string on success, throws [ApiException] on failure.
   Future<String?> uploadFile({
     required String filePath,
     String bucket = 'posts',
@@ -44,9 +45,7 @@ class UploadService {
       return url;
     } on DioException catch (e) {
       AppLogger.error('Upload failed', e);
-      // TODO: When backend upload endpoint is not ready, return a mock URL
-      // so UI development can proceed
-      return _mockUploadUrl(filePath);
+      throw ApiException.fromDio(e);
     }
   }
 
@@ -65,11 +64,4 @@ class UploadService {
   /// Upload a blog cover image.
   Future<String?> uploadBlogCover(String filePath) =>
       uploadFile(filePath: filePath, bucket: 'blogs');
-
-  /// Mock URL for development when upload endpoint is not available.
-  String _mockUploadUrl(String filePath) {
-    final id = _uuid.v4().substring(0, 8);
-    // Return a picsum placeholder so the UI still renders an image
-    return 'https://picsum.photos/seed/$id/800/800';
-  }
 }

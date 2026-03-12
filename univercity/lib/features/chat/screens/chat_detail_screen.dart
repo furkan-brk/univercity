@@ -1,4 +1,3 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:unipp/core/theme/app_animations.dart';
@@ -9,6 +8,9 @@ import 'package:unipp/core/theme/app_text_styles.dart';
 import 'package:unipp/features/chat/controllers/chat_controller.dart';
 import 'package:unipp/features/chat/models/chat_model.dart';
 import 'package:unipp/features/chat/widgets/message_bubble.dart';
+import 'package:unipp/shared/widgets/app_back_button.dart';
+import 'package:unipp/shared/widgets/app_bottom_sheet.dart';
+import 'package:unipp/shared/widgets/app_empty_state.dart';
 import 'package:unipp/shared/widgets/app_snackbar.dart';
 
 class ChatDetailScreen extends GetView<ChatController> {
@@ -28,28 +30,10 @@ class ChatDetailScreen extends GetView<ChatController> {
                 return const Center(child: CircularProgressIndicator());
               }
               if (controller.messages.isEmpty) {
-                return Center(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      const Icon(Icons.chat_bubble_outline,
-                          size: 48, color: AppColors.iconLight),
-                      AppSpacing.vMd,
-                      Text(
-                        'Henüz mesaj yok',
-                        style: AppTextStyles.body.copyWith(
-                          color: AppColors.hintText,
-                        ),
-                      ),
-                      AppSpacing.vXs,
-                      Text(
-                        'Bir mesaj göndererek sohbeti başlat',
-                        style: AppTextStyles.caption.copyWith(
-                          color: AppColors.hintText,
-                        ),
-                      ),
-                    ],
-                  ),
+                return const AppEmptyState(
+                  icon: Icons.chat_bubble_outline,
+                  title: 'Henüz mesaj yok',
+                  subtitle: 'Bir mesaj göndererek sohbeti başlat',
                 );
               }
               return ListView.builder(
@@ -101,10 +85,7 @@ class ChatDetailScreen extends GetView<ChatController> {
       backgroundColor: AppColors.white,
       foregroundColor: AppColors.darkText,
       elevation: 0,
-      leading: IconButton(
-        icon: const Icon(CupertinoIcons.back, size: 20),
-        onPressed: () => Get.back(),
-      ),
+      leading: const AppBackButton(),
       title: Obx(() {
         return Row(
           children: [
@@ -272,30 +253,11 @@ class ChatDetailScreen extends GetView<ChatController> {
 
   // ── Chat Options Bottom Sheet ────────────────────────────────────────────
   void _showChatOptionsSheet(BuildContext context) {
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: AppColors.white,
-      shape: const RoundedRectangleBorder(
-        borderRadius:
-            BorderRadius.vertical(top: Radius.circular(AppRadius.lg)),
-      ),
-      builder: (_) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              // Handle
-              Container(
-                width: 40,
-                height: 4,
-                margin: const EdgeInsets.only(bottom: AppSpacing.lg),
-                decoration: BoxDecoration(
-                  color: AppColors.cardBorder,
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
-              _OptionTile(
+    AppBottomSheet.show(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          _OptionTile(
                 icon: Icons.notifications_off_outlined,
                 label: 'Sessize Al',
                 onTap: () {
@@ -349,87 +311,67 @@ class ChatDetailScreen extends GetView<ChatController> {
                     },
                   );
                 },
-              ),
-            ],
           ),
-        ),
+        ],
       ),
     );
   }
 
   // ── Attachment Picker ────────────────────────────────────────────────────
   void _showAttachmentPicker(BuildContext context) {
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: AppColors.white,
-      shape: const RoundedRectangleBorder(
-        borderRadius:
-            BorderRadius.vertical(top: Radius.circular(AppRadius.lg)),
-      ),
-      builder: (_) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.xl),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              // Handle
-              Container(
-                width: 40,
-                height: 4,
-                margin: const EdgeInsets.only(bottom: AppSpacing.xl),
-                decoration: BoxDecoration(
-                  color: AppColors.cardBorder,
-                  borderRadius: BorderRadius.circular(2),
+    AppBottomSheet.show(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              children: [
+                _AttachmentOption(
+                  icon: Icons.camera_alt,
+                  label: 'Kamera',
+                  color: AppColors.primary,
+                  onTap: () {
+                    Get.back();
+                    AppSnackbar.warning('Yakında',
+                        message: 'Kamera özelliği yakında!');
+                  },
                 ),
-              ),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                children: [
-                  _AttachmentOption(
-                    icon: Icons.camera_alt,
-                    label: 'Kamera',
-                    color: AppColors.primary,
-                    onTap: () {
-                      Get.back();
-                      AppSnackbar.warning('Yakında',
-                          message: 'Kamera özelliği yakında!');
-                    },
-                  ),
-                  _AttachmentOption(
-                    icon: Icons.photo_library,
-                    label: 'Galeri',
-                    color: AppColors.accent,
-                    onTap: () {
-                      Get.back();
-                      AppSnackbar.warning('Yakında',
-                          message: 'Galeri özelliği yakında!');
-                    },
-                  ),
-                  _AttachmentOption(
-                    icon: Icons.insert_drive_file,
-                    label: 'Dosya',
-                    color: AppColors.warning,
-                    onTap: () {
-                      Get.back();
-                      AppSnackbar.warning('Yakında',
-                          message: 'Dosya paylaşımı yakında!');
-                    },
-                  ),
-                  _AttachmentOption(
-                    icon: Icons.location_on,
-                    label: 'Konum',
-                    color: AppColors.online,
-                    onTap: () {
-                      Get.back();
-                      AppSnackbar.warning('Yakında',
-                          message: 'Konum paylaşımı yakında!');
-                    },
-                  ),
-                ],
-              ),
-              AppSpacing.vLg,
-            ],
-          ),
+                _AttachmentOption(
+                  icon: Icons.photo_library,
+                  label: 'Galeri',
+                  color: AppColors.accent,
+                  onTap: () {
+                    Get.back();
+                    AppSnackbar.warning('Yakında',
+                        message: 'Galeri özelliği yakında!');
+                  },
+                ),
+                _AttachmentOption(
+                  icon: Icons.insert_drive_file,
+                  label: 'Dosya',
+                  color: AppColors.warning,
+                  onTap: () {
+                    Get.back();
+                    AppSnackbar.warning('Yakında',
+                        message: 'Dosya paylaşımı yakında!');
+                  },
+                ),
+                _AttachmentOption(
+                  icon: Icons.location_on,
+                  label: 'Konum',
+                  color: AppColors.online,
+                  onTap: () {
+                    Get.back();
+                    AppSnackbar.warning('Yakında',
+                        message: 'Konum paylaşımı yakında!');
+                  },
+                ),
+              ],
+            ),
+            AppSpacing.vLg,
+          ],
         ),
       ),
     );

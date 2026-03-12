@@ -245,7 +245,14 @@ class _UniBadge extends StatelessWidget {
         children: [
           const Icon(Icons.school, color: AppColors.textOnPrimary, size: 10),
           const SizedBox(width: 3),
-          Text(name, style: AppTextStyles.badge),
+          Flexible(
+            child: Text(
+              name,
+              style: AppTextStyles.badge,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
         ],
       ),
     );

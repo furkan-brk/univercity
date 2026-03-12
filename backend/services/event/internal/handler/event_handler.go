@@ -80,6 +80,9 @@ func (h *EventHandler) ListEvents(c *fiber.Ctx) error {
 // GET /event/events/:id
 func (h *EventHandler) GetEvent(c *fiber.Ctx) error {
 	eventID := c.Params("id")
+	if !mw.ValidUUID(eventID) {
+		return c.Status(400).JSON(fiber.Map{"error": "invalid id format"})
+	}
 	viewerID := mw.CurrentUserID(c)
 
 	event, err := h.repo.GetByID(c.Context(), eventID, viewerID)
@@ -92,6 +95,9 @@ func (h *EventHandler) GetEvent(c *fiber.Ctx) error {
 // POST /event/events/:id/attend
 func (h *EventHandler) AttendEvent(c *fiber.Ctx) error {
 	eventID := c.Params("id")
+	if !mw.ValidUUID(eventID) {
+		return c.Status(400).JSON(fiber.Map{"error": "invalid id format"})
+	}
 	userID := mw.CurrentUserID(c)
 
 	if err := h.repo.Attend(c.Context(), eventID, userID); err != nil {
@@ -103,6 +109,9 @@ func (h *EventHandler) AttendEvent(c *fiber.Ctx) error {
 // DELETE /event/events/:id/attend
 func (h *EventHandler) LeaveEvent(c *fiber.Ctx) error {
 	eventID := c.Params("id")
+	if !mw.ValidUUID(eventID) {
+		return c.Status(400).JSON(fiber.Map{"error": "invalid id format"})
+	}
 	userID := mw.CurrentUserID(c)
 
 	if err := h.repo.Leave(c.Context(), eventID, userID); err != nil {
@@ -114,6 +123,9 @@ func (h *EventHandler) LeaveEvent(c *fiber.Ctx) error {
 // GET /event/events/:id/attendees
 func (h *EventHandler) GetAttendees(c *fiber.Ctx) error {
 	eventID := c.Params("id")
+	if !mw.ValidUUID(eventID) {
+		return c.Status(400).JSON(fiber.Map{"error": "invalid id format"})
+	}
 	limit, offset := mw.PaginationParams(c)
 
 	attendees, err := h.repo.GetAttendees(c.Context(), eventID, limit, offset)

@@ -83,16 +83,36 @@ func (r *EventRepo) List(ctx context.Context, universityID, viewerID string, lim
 			&e.Location, &e.EventDate, &e.MaxAttendees, &e.CreatedAt); err != nil {
 			return nil, err
 		}
-		if viewerID != "" {
-			if err := r.db.QueryRow(ctx, `SELECT EXISTS(SELECT 1 FROM event_attendees WHERE event_id=$1 AND user_id=$2)`, e.ID, viewerID).Scan(&e.IsAttending); err != nil {
-				log.Printf("warn: attendance check failed for event=%s user=%s: %v", e.ID, viewerID, err)
-			}
-		}
 		events = append(events, &e)
 	}
 	if events == nil {
 		events = []*domain.Event{}
 	}
+
+	// Batch check attendance for viewer (instead of N+1 individual queries)
+	if viewerID != "" && len(events) > 0 {
+		ids := make([]string, len(events))
+		for i, e := range events {
+			ids[i] = e.ID
+		}
+
+		attendRows, err := r.db.Query(ctx,
+			`SELECT event_id FROM event_attendees WHERE user_id = $1 AND event_id = ANY($2)`,
+			viewerID, ids)
+		if err == nil {
+			attendSet := make(map[string]bool)
+			for attendRows.Next() {
+				var eid string
+				attendRows.Scan(&eid)
+				attendSet[eid] = true
+			}
+			attendRows.Close()
+			for _, e := range events {
+				e.IsAttending = attendSet[e.ID]
+			}
+		}
+	}
+
 	return events, nil
 }
 

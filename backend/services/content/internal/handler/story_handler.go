@@ -53,6 +53,9 @@ func (h *StoryHandler) GetActiveStories(c *fiber.Ctx) error {
 // GET /content/stories/:id
 func (h *StoryHandler) GetStory(c *fiber.Ctx) error {
 	storyID := c.Params("id")
+	if !mw.ValidUUID(storyID) {
+		return c.Status(400).JSON(fiber.Map{"error": "invalid id format"})
+	}
 	viewerID := mw.CurrentUserID(c)
 
 	story, err := h.repo.GetByID(c.Context(), storyID, viewerID)
@@ -65,6 +68,9 @@ func (h *StoryHandler) GetStory(c *fiber.Ctx) error {
 // POST /content/stories/:id/view
 func (h *StoryHandler) ViewStory(c *fiber.Ctx) error {
 	storyID := c.Params("id")
+	if !mw.ValidUUID(storyID) {
+		return c.Status(400).JSON(fiber.Map{"error": "invalid id format"})
+	}
 	userID := mw.CurrentUserID(c)
 
 	if err := h.repo.ViewStory(c.Context(), storyID, userID); err != nil {

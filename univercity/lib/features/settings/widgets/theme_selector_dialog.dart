@@ -4,6 +4,7 @@ import 'package:unipp/core/theme/app_colors.dart';
 import 'package:unipp/core/theme/app_radius.dart';
 import 'package:unipp/core/theme/app_spacing.dart';
 import 'package:unipp/core/theme/app_text_styles.dart';
+import 'package:unipp/shared/widgets/app_snackbar.dart';
 
 class ThemeSelectorDialog extends StatelessWidget {
   const ThemeSelectorDialog({super.key});
@@ -66,15 +67,7 @@ class ThemeSelectorDialog extends StatelessWidget {
               isSelected: selected == 'dark',
               onTap: () {
                 Get.back();
-                Get.snackbar(
-                  'Yakında',
-                  'Koyu tema desteği yakında eklenecek',
-                  snackPosition: SnackPosition.BOTTOM,
-                  backgroundColor: AppColors.warning,
-                  colorText: AppColors.darkText,
-                  borderRadius: AppRadius.sm,
-                  margin: const EdgeInsets.all(12),
-                );
+                AppSnackbar.warning('Yakında', message: 'Koyu tema desteği yakında eklenecek');
               },
             ),
             _ThemeOption(
@@ -83,15 +76,7 @@ class ThemeSelectorDialog extends StatelessWidget {
               isSelected: selected == 'system',
               onTap: () {
                 Get.back();
-                Get.snackbar(
-                  'Yakında',
-                  'Sistem teması desteği yakında eklenecek',
-                  snackPosition: SnackPosition.BOTTOM,
-                  backgroundColor: AppColors.warning,
-                  colorText: AppColors.darkText,
-                  borderRadius: AppRadius.sm,
-                  margin: const EdgeInsets.all(12),
-                );
+                AppSnackbar.warning('Yakında', message: 'Sistem teması desteği yakında eklenecek');
               },
             ),
             AppSpacing.vMd,

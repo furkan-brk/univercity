@@ -413,9 +413,7 @@ class _GamificationStatRow extends StatelessWidget {
       final pts = gCtrl!.points.value;
       final earnedCount = gCtrl.badges.where((b) => b.isEarned).length;
 
-      // Streak: TODO -- backend'den gelecek; simdilik totalPoints'ten mock hesap
-      final streakDays =
-          pts != null ? ((pts.totalPoints ~/ 50).clamp(0, 30)) : 0;
+      final streakDays = pts?.streakDays ?? 0;
       final streakLabel = streakDays > 0 ? '$streakDays gun' : '--';
 
       return Row(

@@ -43,6 +43,15 @@ class _InUniversityFeed extends StatelessWidget {
           itemBuilder: (_, __) => const PostCardSkeleton(),
         );
       }
+      if (controller.errorMessage.value != null &&
+          controller.inUniFeed.isEmpty) {
+        return AppEmptyState(
+          icon: Icons.error_outline,
+          title: controller.errorMessage.value!,
+          onRefresh: () => controller.loadInUniFeed(refresh: true),
+          refreshLabel: 'Tekrar Dene',
+        );
+      }
       if (controller.inUniFeed.isEmpty) {
         return _EmptyFeed(
             onRefresh: () => controller.loadInUniFeed(refresh: true));
@@ -108,6 +117,15 @@ class _BetweenFeedState extends State<_BetweenFeed> {
         return ListView.builder(
           itemCount: 3,
           itemBuilder: (_, __) => const PostCardSkeleton(),
+        );
+      }
+      if (controller.errorMessage.value != null &&
+          controller.betweenFeed.isEmpty) {
+        return AppEmptyState(
+          icon: Icons.error_outline,
+          title: controller.errorMessage.value!,
+          onRefresh: () => controller.loadBetweenFeed(refresh: true),
+          refreshLabel: 'Tekrar Dene',
         );
       }
       if (controller.betweenFeed.isEmpty) {
@@ -233,11 +251,13 @@ class _FeaturedBanner extends StatelessWidget {
         ),
         boxShadow: AppShadows.colored(AppColors.accent),
       ),
+      clipBehavior: Clip.hardEdge,
       child: Padding(
         padding: const EdgeInsets.all(AppSpacing.xl),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisSize: MainAxisSize.min,
           children: [
             Row(
               children: [
@@ -255,12 +275,16 @@ class _FeaturedBanner extends StatelessWidget {
             Text(
               'Üniversiteler arası etkinlikler',
               style: AppTextStyles.h4.copyWith(color: AppColors.textOnDark),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
             ),
             const SizedBox(height: AppSpacing.xs),
             Text(
               'Tüm üniversitelerden gündem',
               style: AppTextStyles.bodySm
                   .copyWith(color: AppColors.textOnDarkMuted),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
             ),
           ],
         ),

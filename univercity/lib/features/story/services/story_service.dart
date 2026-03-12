@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:get/get.dart';
 import 'package:unipp/core/api/api_client.dart';
+import 'package:unipp/core/api/api_exception.dart';
 import 'package:unipp/features/story/models/story_model.dart';
 
 class StoryService {
@@ -14,8 +15,8 @@ class StoryService {
       final data = response.data as Map<String, dynamic>;
       final list = data['stories'] as List<dynamic>? ?? [];
       return list.map((e) => Story.fromJson(e as Map<String, dynamic>)).toList();
-    } on DioException catch (_) {
-      return [];
+    } on DioException catch (e) {
+      throw ApiException.fromDio(e);
     }
   }
 
@@ -23,8 +24,8 @@ class StoryService {
     try {
       final response = await _api.get('/content/stories/$id');
       return Story.fromJson(response.data as Map<String, dynamic>);
-    } on DioException catch (_) {
-      return null;
+    } on DioException catch (e) {
+      throw ApiException.fromDio(e);
     }
   }
 
@@ -38,8 +39,8 @@ class StoryService {
         'type': type,
       });
       return Story.fromJson(response.data as Map<String, dynamic>);
-    } on DioException catch (_) {
-      return null;
+    } on DioException catch (e) {
+      throw ApiException.fromDio(e);
     }
   }
 
@@ -47,8 +48,8 @@ class StoryService {
     try {
       await _api.post('/content/stories/$id/view');
       return true;
-    } on DioException catch (_) {
-      return false;
+    } on DioException catch (e) {
+      throw ApiException.fromDio(e);
     }
   }
 }

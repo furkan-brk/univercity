@@ -80,6 +80,9 @@ func (h *PostHandler) GetFeed(c *fiber.Ctx) error {
 // GET /content/posts/:id
 func (h *PostHandler) GetPost(c *fiber.Ctx) error {
 	postID := c.Params("id")
+	if !mw.ValidUUID(postID) {
+		return c.Status(400).JSON(fiber.Map{"error": "invalid id format"})
+	}
 	viewerID := mw.CurrentUserID(c)
 
 	post, err := h.repo.GetByID(c.Context(), postID, viewerID)
@@ -92,9 +95,50 @@ func (h *PostHandler) GetPost(c *fiber.Ctx) error {
 	return c.JSON(post)
 }
 
+// GET /content/posts/trending?limit=&offset=
+func (h *PostHandler) GetTrendingPosts(c *fiber.Ctx) error {
+	limit, offset := mw.PaginationParams(c)
+	viewerID := mw.CurrentUserID(c)
+
+	posts, err := h.repo.GetTrendingPosts(c.Context(), viewerID, limit, offset)
+	if err != nil {
+		return c.Status(500).JSON(fiber.Map{"error": "trending fetch failed"})
+	}
+	return c.JSON(fiber.Map{"posts": posts, "limit": limit, "offset": offset})
+}
+
+// GET /content/posts/search?q=&limit=&offset=
+func (h *PostHandler) SearchPosts(c *fiber.Ctx) error {
+	q := strings.TrimSpace(c.Query("q"))
+	if q == "" {
+		return c.JSON(fiber.Map{"posts": []any{}})
+	}
+	limit, offset := mw.PaginationParams(c)
+	viewerID := mw.CurrentUserID(c)
+
+	posts, err := h.repo.SearchPosts(c.Context(), q, viewerID, limit, offset)
+	if err != nil {
+		return c.Status(500).JSON(fiber.Map{"error": "search failed"})
+	}
+	return c.JSON(fiber.Map{"posts": posts, "limit": limit, "offset": offset})
+}
+
+// GET /content/tags/trending?limit=
+func (h *PostHandler) GetTrendingTags(c *fiber.Ctx) error {
+	limit := c.QueryInt("limit", 20)
+	tags, err := h.repo.GetTrendingTags(c.Context(), limit)
+	if err != nil {
+		return c.Status(500).JSON(fiber.Map{"error": "trending tags fetch failed"})
+	}
+	return c.JSON(tags)
+}
+
 // POST /content/posts/:id/like
 func (h *PostHandler) LikePost(c *fiber.Ctx) error {
 	postID := c.Params("id")
+	if !mw.ValidUUID(postID) {
+		return c.Status(400).JSON(fiber.Map{"error": "invalid id format"})
+	}
 	userID := mw.CurrentUserID(c)
 
 	liked, count, err := h.repo.LikePost(c.Context(), postID, userID)
@@ -120,6 +164,9 @@ func (h *PostHandler) GetUserPosts(c *fiber.Ctx) error {
 // POST /content/posts/:id/save
 func (h *PostHandler) SavePost(c *fiber.Ctx) error {
 	postID := c.Params("id")
+	if !mw.ValidUUID(postID) {
+		return c.Status(400).JSON(fiber.Map{"error": "invalid id format"})
+	}
 	userID := mw.CurrentUserID(c)
 
 	saved, count, err := h.repo.SavePost(c.Context(), postID, userID)

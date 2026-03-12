@@ -13,25 +13,10 @@ import (
 	"github.com/univercity/services/club/internal/handler"
 )
 
-const sprint3Migration = `
-CREATE TABLE IF NOT EXISTS clubs (
-	id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-	name VARCHAR(100) NOT NULL,
-	description TEXT,
-	university_id UUID REFERENCES universities(id) NOT NULL,
-	creator_id UUID REFERENCES users(id) ON DELETE CASCADE NOT NULL,
-	avatar_url TEXT,
-	member_count INTEGER DEFAULT 0,
-	created_at TIMESTAMP DEFAULT NOW()
-);
-CREATE TABLE IF NOT EXISTS club_members (
-	club_id UUID REFERENCES clubs(id) ON DELETE CASCADE,
-	user_id UUID REFERENCES users(id) ON DELETE CASCADE,
-	role VARCHAR(20) DEFAULT 'member',
-	joined_at TIMESTAMP DEFAULT NOW(),
-	PRIMARY KEY (club_id, user_id)
-);
-`
+// Tables are managed by database migrations — no auto-migration here.
+// clubs: id, name, description, university_id, owner_id, category, logo_url,
+//        is_org_admin, is_verified, member_count, created_at
+// club_members: club_id, user_id, role, joined_at
 
 func main() {
 	ctx := context.Background()
@@ -42,10 +27,8 @@ func main() {
 	}
 	defer db.Close()
 
-	// Apply sprint 3 schema (idempotent)
-	if _, err := db.Exec(ctx, sprint3Migration); err != nil {
-		log.Printf("WARNING: sprint3 migration: %v", err)
-	}
+	// Tables managed by migrations — verify connectivity
+	log.Println("Database connected, tables expected from migrations")
 
 	app := fiber.New(fiber.Config{AppName: "UniApp Club Service"})
 	app.Use(cors.New())

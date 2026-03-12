@@ -50,7 +50,7 @@ class AppStatCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       margin: const EdgeInsets.fromLTRB(10, 20, 8, 20),
-      height: 101,
+      constraints: const BoxConstraints(minHeight: 101),
       decoration: BoxDecoration(
         gradient: gradient,
         borderRadius: BorderRadius.circular(AppRadius.xl),

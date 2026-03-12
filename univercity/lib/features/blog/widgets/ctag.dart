@@ -4,6 +4,7 @@ import 'package:unipp/core/theme/app_colors.dart';
 import 'package:unipp/core/theme/app_radius.dart';
 import 'package:unipp/core/theme/app_shadows.dart';
 import 'package:unipp/core/theme/app_text_styles.dart';
+import 'package:unipp/shared/widgets/app_snackbar.dart';
 
 /// Redesigned tag widget — pill-shaped with gradient background,
 /// category icon, colored shadow, and tap feedback.
@@ -29,19 +30,7 @@ class CTag extends StatelessWidget {
         if (onTap != null) {
           onTap!();
         } else {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(
-                '$tag icerikleri yaklasimda',
-                style: AppTextStyles.body,
-              ),
-              duration: const Duration(milliseconds: 800),
-              behavior: SnackBarBehavior.floating,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(AppRadius.sm),
-              ),
-            ),
-          );
+          AppSnackbar.info('$tag icerikleri yaklasimda');
         }
       },
       child: Container(

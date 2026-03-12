@@ -49,6 +49,9 @@ func (h *ChatHandler) GetConversations(c *fiber.Ctx) error {
 // GET /chat/conversations/:id/messages
 func (h *ChatHandler) GetMessages(c *fiber.Ctx) error {
 	convID := c.Params("id")
+	if !mw.ValidUUID(convID) {
+		return c.Status(400).JSON(fiber.Map{"error": "invalid id format"})
+	}
 	userID := mw.CurrentUserID(c)
 	limit, offset := mw.PaginationParams(c)
 
@@ -63,6 +66,9 @@ func (h *ChatHandler) GetMessages(c *fiber.Ctx) error {
 // POST /chat/conversations/:id/messages
 func (h *ChatHandler) SendMessage(c *fiber.Ctx) error {
 	convID := c.Params("id")
+	if !mw.ValidUUID(convID) {
+		return c.Status(400).JSON(fiber.Map{"error": "invalid id format"})
+	}
 	senderID := mw.CurrentUserID(c)
 
 	var body struct {

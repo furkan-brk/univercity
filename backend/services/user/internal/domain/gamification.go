@@ -3,14 +3,16 @@ package domain
 import "time"
 
 type UserPoints struct {
-	UserID      string    `json:"user_id"`
-	Username    string    `json:"username"`
-	DisplayName string    `json:"display_name"`
-	AvatarURL   *string   `json:"avatar_url"`
-	TotalPoints int       `json:"total_points"`
-	Level       int       `json:"level"`
-	LevelName   string    `json:"level_name"`
-	UpdatedAt   time.Time `json:"updated_at"`
+	UserID         string     `json:"user_id"`
+	Username       string     `json:"username"`
+	DisplayName    string     `json:"display_name"`
+	AvatarURL      *string    `json:"avatar_url"`
+	TotalPoints    int        `json:"total_points"`
+	Level          int        `json:"level"`
+	LevelName      string     `json:"level_name"`
+	StreakDays     int        `json:"streak_days"`
+	LastActiveDate *time.Time `json:"last_active_date,omitempty"`
+	UpdatedAt      time.Time  `json:"updated_at"`
 }
 
 type LeaderboardEntry struct {
