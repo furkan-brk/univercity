@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:unipp/core/theme/app_colors.dart';
 import 'package:unipp/core/theme/app_radius.dart';
+import 'package:unipp/core/theme/app_responsive.dart';
 import 'package:unipp/core/theme/app_shadows.dart';
 import 'package:unipp/core/theme/app_spacing.dart';
 import 'package:unipp/core/theme/app_text_styles.dart';
@@ -192,11 +193,12 @@ class _StoriesRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final storyController = Get.find<StoryController>();
+    final r = AppResponsive.of(context);
     return Obx(() {
       final authorEntries = storyController.storiesByAuthor.entries.toList();
       if (authorEntries.isEmpty) {
         return SizedBox(
-          height: 90,
+          height: r.storyRowHeight * 0.9,
           child: Center(
             child: Text(
               'Henüz hikaye yok',
@@ -206,7 +208,7 @@ class _StoriesRow extends StatelessWidget {
         );
       }
       return SizedBox(
-        height: 100,
+        height: r.storyRowHeight,
         child: ListView.separated(
           scrollDirection: Axis.horizontal,
           padding: const EdgeInsets.symmetric(
@@ -239,9 +241,10 @@ class _FeaturedBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final r = AppResponsive.of(context);
     return Container(
-      margin: const EdgeInsets.all(AppSpacing.md),
-      height: 140,
+      margin: EdgeInsets.all(r.scale(12)),
+      height: r.bannerHeight,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(AppRadius.md),
         gradient: LinearGradient(

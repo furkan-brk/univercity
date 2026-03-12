@@ -49,7 +49,11 @@ class _NavState extends State<Nav> {
 
     _logoutWorker = ever(_authController.user, (AppUser? user) {
       if (user == null) {
-        Get.offAllNamed(Routes.welcome);
+        // Defer navigation to avoid conflicts with synchronous Obx rebuilds
+        // triggered by the same user.value change.
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          Get.offAllNamed(Routes.welcome);
+        });
       }
     });
   }

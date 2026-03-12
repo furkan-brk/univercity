@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:unipp/core/theme/app_colors.dart';
 import 'package:unipp/core/theme/app_gradients.dart';
 import 'package:unipp/core/theme/app_radius.dart';
+import 'package:unipp/core/theme/app_responsive.dart';
 import 'package:unipp/core/theme/app_text_styles.dart';
 import 'package:unipp/features/explore/controllers/explore_controller.dart';
 import 'package:unipp/features/explore/services/explore_service.dart';
@@ -188,7 +189,7 @@ class _TrendingGrid extends StatelessWidget {
                 child: _TrendingTagStrip(tags: controller.trendingTags),
               ),
 
-            // 3-column grid using AppPostGridTile
+            // Adaptive grid using AppPostGridTile
             SliverPadding(
               padding: const EdgeInsets.all(2),
               sliver: SliverGrid(
@@ -209,8 +210,8 @@ class _TrendingGrid extends StatelessWidget {
                   },
                   childCount: controller.trendingPosts.length,
                 ),
-                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 3,
+                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: AppResponsive.of(context).gridColumns(minExtent: 120),
                   mainAxisSpacing: 2,
                   crossAxisSpacing: 2,
                 ),
@@ -223,14 +224,16 @@ class _TrendingGrid extends StatelessWidget {
   }
 
   Widget _buildShimmerGrid() {
-    return GridView.builder(
-      padding: const EdgeInsets.all(2),
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 3,
-        mainAxisSpacing: 2,
-        crossAxisSpacing: 2,
-      ),
-      itemCount: 15,
+    return LayoutBuilder(builder: (context, _) {
+      final cols = AppResponsive.of(context).gridColumns(minExtent: 120);
+      return GridView.builder(
+        padding: const EdgeInsets.all(2),
+        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: cols,
+          mainAxisSpacing: 2,
+          crossAxisSpacing: 2,
+        ),
+        itemCount: cols * 5,
       itemBuilder: (_, i) => TweenAnimationBuilder<double>(
         tween: Tween(begin: 0.3, end: 0.8),
         duration: const Duration(milliseconds: 800),
@@ -242,7 +245,8 @@ class _TrendingGrid extends StatelessWidget {
           ),
         ),
       ),
-    );
+      );
+    });
   }
 }
 
@@ -361,12 +365,13 @@ class _SearchResults extends StatelessWidget {
             AppSectionHeader(title: 'Icerikler', count: posts.length),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 2),
-              child: GridView.builder(
+              child: LayoutBuilder(builder: (context, _) {
+                return GridView.builder(
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
                 gridDelegate:
-                    const SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 3,
+                    SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: AppResponsive.of(context).gridColumns(minExtent: 120),
                   mainAxisSpacing: 2,
                   crossAxisSpacing: 2,
                 ),
@@ -382,7 +387,8 @@ class _SearchResults extends StatelessWidget {
                     isBetweenScope: post.scope == PostScope.between,
                   );
                 },
-              ),
+              );
+              }),
             ),
           ],
         ],
@@ -480,13 +486,15 @@ class _UniversityCard extends StatelessWidget {
           onTap: () {
             // TODO: navigate to university detail/feed
           },
-          child: Padding(
-            padding: const EdgeInsets.all(20),
+          child: LayoutBuilder(builder: (context, _) {
+            final r = AppResponsive.of(context);
+            return Padding(
+            padding: EdgeInsets.all(r.cardPadding),
             child: Row(
               children: [
                 Container(
-                  width: 52,
-                  height: 52,
+                  width: r.scale(52),
+                  height: r.scale(52),
                   decoration: BoxDecoration(
                     color: AppColors.glassWhiteLight,
                     borderRadius: BorderRadius.circular(14),
@@ -517,6 +525,8 @@ class _UniversityCard extends StatelessWidget {
                         style: AppTextStyles.h6.copyWith(
                           color: AppColors.textOnDark,
                         ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
                       const SizedBox(height: 4),
                       Row(
@@ -558,7 +568,8 @@ class _UniversityCard extends StatelessWidget {
                 const Icon(Icons.chevron_right, color: AppColors.textOnDarkMuted),
               ],
             ),
-          ),
+          );
+          }),
         ),
       ),
     );

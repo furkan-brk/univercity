@@ -150,6 +150,8 @@ class _EventCard extends StatelessWidget {
                         child: Text(
                           event.title,
                           style: AppTextStyles.cardTitle,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
                         ),
                       ),
                       ],

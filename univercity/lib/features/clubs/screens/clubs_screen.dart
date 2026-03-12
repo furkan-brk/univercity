@@ -139,6 +139,8 @@ class _ClubCard extends StatelessWidget {
                     Text(
                       club.name,
                       style: AppTextStyles.cardTitle.copyWith(fontSize: 15),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
                     const SizedBox(height: 4),
                     Text(

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:unipp/core/theme/app_colors.dart';
 import 'package:unipp/core/theme/app_radius.dart';
+import 'package:unipp/core/theme/app_responsive.dart';
 import 'package:unipp/core/theme/app_spacing.dart';
 import 'package:unipp/core/theme/app_text_styles.dart';
 import 'package:unipp/features/auth/controllers/auth_controller.dart';
@@ -24,6 +25,7 @@ class Profile extends StatelessWidget {
     final profileController = Get.find<ProfileController>();
     final gamificationController = Get.find<GamificationController>();
 
+    final r = AppResponsive.of(context);
     return Obx(() {
       final user = authController.user.value;
       return Scaffold(
@@ -126,10 +128,14 @@ class Profile extends StatelessWidget {
                           const Icon(Icons.school,
                               size: 14, color: AppColors.accent),
                           const SizedBox(width: AppSpacing.xs),
-                          Text(
-                            user?.universityName ?? '',
-                            style: AppTextStyles.bodySm
-                                .copyWith(color: AppColors.accent),
+                          Flexible(
+                            child: Text(
+                              user?.universityName ?? '',
+                              style: AppTextStyles.bodySm
+                                  .copyWith(color: AppColors.accent),
+                              overflow: TextOverflow.ellipsis,
+                              maxLines: 1,
+                            ),
                           ),
                         ],
                       ),

@@ -102,7 +102,8 @@
       "Bash(cd C:/Projeler/Univercity/backend/services/club && GOWORK=off go mod vendor 2>&1)",
       "Bash(curl -s http://localhost:8005/health 2>&1 && echo \"\" && curl -s http://localhost:8000/api/v1/club/clubs 2>&1)",
       "Bash(curl -s http://localhost:8000/api/v1/club/clubs 2>&1)",
-      "Bash(cd \"C:\\\\Projeler\\\\Univercity\" && rmdir \"univercity/lib/features/explore/widgets\" 2>/dev/null; rmdir \"univercity/lib/core/cache\" 2>/dev/null; echo \"Empty directories cleaned\")"
+      "Bash(cd \"C:\\\\Projeler\\\\Univercity\" && rmdir \"univercity/lib/features/explore/widgets\" 2>/dev/null; rmdir \"univercity/lib/core/cache\" 2>/dev/null; echo \"Empty directories cleaned\")",
+      "Bash(grep -r \"const EdgeInsets\\\\|const SizedBox\\\\|height:\\\\s*[0-9]\\\\|width:\\\\s*[0-9]\" /c/Projeler/Univercity/univercity/lib/shared/widgets/*.dart | head -30)"
     ]
   }
 }

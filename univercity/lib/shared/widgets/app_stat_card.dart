@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:unipp/core/theme/app_radius.dart';
+import 'package:unipp/core/theme/app_responsive.dart';
 import 'package:unipp/core/theme/app_shadows.dart';
 import 'package:unipp/core/theme/app_text_styles.dart';
 
@@ -48,16 +49,18 @@ class AppStatCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final r = AppResponsive.of(context);
     return Container(
-      margin: const EdgeInsets.fromLTRB(10, 20, 8, 20),
-      constraints: const BoxConstraints(minHeight: 101),
+      margin: EdgeInsets.fromLTRB(r.scale(10), r.scale(20), r.scale(8), r.scale(20)),
+      constraints: BoxConstraints(minHeight: r.scale(101)),
       decoration: BoxDecoration(
         gradient: gradient,
         borderRadius: BorderRadius.circular(AppRadius.xl),
         boxShadow: AppShadows.colored(shadowColor),
       ),
-      padding: const EdgeInsets.fromLTRB(15, 20, 30, 15),
+      padding: EdgeInsets.fromLTRB(r.scale(15), r.scale(20), r.scale(30), r.scale(15)),
       child: Column(
+        mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
@@ -77,7 +80,7 @@ class AppStatCard extends StatelessWidget {
           ),
           const SizedBox(height: 2),
           Text(subtitle, style: AppTextStyles.statCardSubtitle),
-          const Spacer(),
+          const SizedBox(height: 12),
           Align(
             alignment: Alignment.centerRight,
             child: Text(value, style: AppTextStyles.statCardValue),

@@ -63,23 +63,54 @@ class _LocationPickerScreenState extends State<LocationPickerScreen> {
   }
 
   Future<void> _goToCurrentLocation() async {
-    bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
-    if (!serviceEnabled) return;
+    try {
+      bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
+      if (!serviceEnabled) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Konum servisi kapalı. Lütfen ayarlardan açın.')),
+          );
+        }
+        return;
+      }
 
-    LocationPermission permission = await Geolocator.checkPermission();
-    if (permission == LocationPermission.denied) {
-      permission = await Geolocator.requestPermission();
-      if (permission == LocationPermission.denied) return;
+      LocationPermission permission = await Geolocator.checkPermission();
+      if (permission == LocationPermission.denied) {
+        permission = await Geolocator.requestPermission();
+        if (permission == LocationPermission.denied) {
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(content: Text('Konum izni reddedildi.')),
+            );
+          }
+          return;
+        }
+      }
+      if (permission == LocationPermission.deniedForever) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Konum izni kalıcı olarak reddedildi. Ayarlardan açın.')),
+          );
+        }
+        return;
+      }
+
+      final pos = await Geolocator.getCurrentPosition(
+        locationSettings: const LocationSettings(timeLimit: Duration(seconds: 10)),
+      );
+      final latLng = LatLng(pos.latitude, pos.longitude);
+      await _mapController?.animateCamera(CameraUpdate.newLatLngZoom(latLng, 16));
+      setState(() {
+        _pickedLocation = latLng;
+      });
+      await _reverseGeocode(latLng);
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Konum alınamadı: ${e.toString().split(':').last.trim()}')),
+        );
+      }
     }
-    if (permission == LocationPermission.deniedForever) return;
-
-    final pos = await Geolocator.getCurrentPosition();
-    final latLng = LatLng(pos.latitude, pos.longitude);
-    await _mapController?.animateCamera(CameraUpdate.newLatLngZoom(latLng, 16));
-    setState(() {
-      _pickedLocation = latLng;
-    });
-    await _reverseGeocode(latLng);
   }
 
   @override

@@ -138,6 +138,8 @@ class _TextPostBackground extends StatelessWidget {
               color: AppColors.bodyText,
             ),
             textAlign: TextAlign.center,
+            maxLines: 8,
+            overflow: TextOverflow.ellipsis,
           ),
         ),
       ),
@@ -176,6 +178,7 @@ class _AuthorHeader extends StatelessWidget {
                       '@${post.authorUsername}',
                       style: AppTextStyles.username
                           .copyWith(color: AppColors.textOnDark),
+                      maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),

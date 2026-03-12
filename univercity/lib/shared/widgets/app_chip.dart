@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:unipp/core/theme/app_colors.dart';
 import 'package:unipp/core/theme/app_radius.dart';
+import 'package:unipp/core/theme/app_responsive.dart';
 import 'package:unipp/core/theme/app_text_styles.dart';
 
 /// Unified chip / tab-filter widget used across events, activity, explore, etc.
 ///
-/// Replaces `_ScopeChip`, `_TabChip`, and explore `_TabChips` item.
+/// Responsive — padding and icon size scale with screen width via [AppResponsive].
 class AppChip extends StatelessWidget {
   final String label;
   final bool isSelected;
@@ -22,11 +23,16 @@ class AppChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final r = AppResponsive.of(context);
+
     return GestureDetector(
       onTap: onTap,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        padding: EdgeInsets.symmetric(
+          horizontal: r.scale(16),
+          vertical: r.scale(8),
+        ),
         decoration: BoxDecoration(
           color: isSelected ? AppColors.primary : AppColors.inputFill,
           borderRadius: BorderRadius.circular(AppRadius.chip),
@@ -37,15 +43,16 @@ class AppChip extends StatelessWidget {
             if (icon != null) ...[
               Icon(
                 icon,
-                size: 16,
+                size: r.scale(16),
                 color: isSelected ? Colors.white : Colors.grey.shade600,
               ),
-              const SizedBox(width: 6),
+              SizedBox(width: r.scale(6)),
             ],
             Text(
               label,
               style: AppTextStyles.chipLabel.copyWith(
                 color: isSelected ? Colors.white : Colors.grey.shade600,
+                fontSize: r.sp(AppTextStyles.chipLabel.fontSize ?? 13),
               ),
             ),
           ],

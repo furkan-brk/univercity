@@ -154,9 +154,13 @@ class _CommentTile extends StatelessWidget {
                 children: [
                   Row(
                     children: [
-                      Text(
-                        comment.authorUsername,
-                        style: AppTextStyles.username,
+                      Flexible(
+                        child: Text(
+                          comment.authorUsername,
+                          style: AppTextStyles.username,
+                          overflow: TextOverflow.ellipsis,
+                          maxLines: 1,
+                        ),
                       ),
                       AppSpacing.hSm,
                       Text(
@@ -257,7 +261,7 @@ class _CommentInput extends StatelessWidget {
         left: AppSpacing.lg,
         right: AppSpacing.sm,
         top: AppSpacing.sm,
-        bottom: MediaQuery.of(context).viewInsets.bottom + AppSpacing.sm,
+        bottom: AppSpacing.sm,
       ),
       child: Row(
         children: [

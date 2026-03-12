@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:unipp/core/theme/app_colors.dart';
 import 'package:unipp/core/theme/app_radius.dart';
+import 'package:unipp/core/theme/app_responsive.dart';
 import 'package:unipp/core/theme/app_shadows.dart';
 import 'package:unipp/core/theme/app_text_styles.dart';
 import 'package:unipp/features/story/screens/story_screen.dart';
@@ -38,17 +39,19 @@ class StoryWid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final r = AppResponsive.of(context);
+    final ringSize = r.scale(64);
     return GestureDetector(
       onTap: () => Get.to(() => const StoryPageView(), arguments: authorIndex),
       child: SizedBox(
-        width: 68,
+        width: r.scale(68),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             // ── Ring container ────────────────────────────────────────────
             Container(
-              width: 64,
-              height: 64,
+              width: ringSize,
+              height: ringSize,
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(AppRadius.avatar),
                 boxShadow: _shadow,

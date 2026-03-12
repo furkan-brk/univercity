@@ -397,14 +397,19 @@ class _PodiumItem extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 8),
-        Text(
-          entry.username,
-          style: AppTextStyles.bodySm.copyWith(
-            fontSize: isFirst ? 14 : 13,
-            fontWeight: FontWeight.w600,
-            color: AppColors.textOnDark,
+        SizedBox(
+          width: 80,
+          child: Text(
+            entry.username,
+            style: AppTextStyles.bodySm.copyWith(
+              fontSize: isFirst ? 14 : 13,
+              fontWeight: FontWeight.w600,
+              color: AppColors.textOnDark,
+            ),
+            textAlign: TextAlign.center,
+            overflow: TextOverflow.ellipsis,
+            maxLines: 1,
           ),
-          overflow: TextOverflow.ellipsis,
         ),
         Text(
           '${entry.totalPoints} puan',

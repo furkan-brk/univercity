@@ -19,7 +19,7 @@ class Welcome extends StatefulWidget {
 
 class _WelcomeState extends State<Welcome> with SingleTickerProviderStateMixin {
   late final AuthController _authController;
-  late final Worker _sessionWorker;
+  Worker? _sessionWorker;
   late final AnimationController _animController;
   late final Animation<double> _fadeAnim;
   late final Animation<Offset> _slideAnim;
@@ -129,7 +129,7 @@ class _WelcomeState extends State<Welcome> with SingleTickerProviderStateMixin {
 
   @override
   void dispose() {
-    _sessionWorker.dispose();
+    _sessionWorker?.dispose();
     _animController.dispose();
     super.dispose();
   }

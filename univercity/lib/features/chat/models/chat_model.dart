@@ -94,8 +94,8 @@ class ChatMessage {
       id: json['id'] as String? ?? '',
       conversationId: json['conversation_id'] as String? ?? '',
       senderId: json['sender_id'] as String? ?? '',
-      senderName: json['sender_name'] as String?,
-      text: json['text'] as String? ?? '',
+      senderName: json['sender_username'] as String? ?? json['sender_name'] as String?,
+      text: json['content'] as String? ?? json['text'] as String? ?? '',
       createdAt: json['created_at'] != null
           ? DateTime.parse(json['created_at'] as String)
           : DateTime.now(),
@@ -109,8 +109,8 @@ class ChatMessage {
         'id': id,
         'conversation_id': conversationId,
         'sender_id': senderId,
-        'sender_name': senderName,
-        'text': text,
+        'sender_username': senderName,
+        'content': text,
         'created_at': createdAt.toIso8601String(),
         'is_me': isMe,
         'status': status.name,
