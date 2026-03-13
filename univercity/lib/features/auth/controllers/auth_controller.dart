@@ -157,12 +157,14 @@ class AuthController extends GetxController {
       // Storage hatası olsa bile çıkış yapılmalı
       debugPrint('Logout storage hatası: $e');
     } finally {
-      // Her durumda state temizlenmeli — navigate tetiklenir
+      // Her durumda state temizlenmeli
       user.value = null;
       otpSentEmail.value = null;
       detectedUniversity.value = null;
       needsUniversityLink.value = false;
       errorMessage.value = null;
+      // Explicit navigation — reactive listener'a güvenme
+      await Get.offAllNamed('/welcome');
     }
   }
 

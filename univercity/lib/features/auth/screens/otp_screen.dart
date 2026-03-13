@@ -256,7 +256,7 @@ class _OtpScreenState extends State<OtpScreen> {
                         )
                       : Text(
                           _isRegister ? 'Hesap Oluştur' : 'Doğrula & Giriş Yap',
-                          style: AppTextStyles.h5,
+                          style: AppTextStyles.h5.copyWith(color: AppColors.white),
                         ),
                 ),
               );

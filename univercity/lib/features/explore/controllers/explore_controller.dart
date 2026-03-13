@@ -122,6 +122,10 @@ class ExploreController extends GetxController {
       ]);
       searchResults.assignAll(results[0] as List<Post>);
       userResults.assignAll(results[1] as List<AppUser>);
+    } on ApiException catch (e) {
+      errorMessage.value = e.message;
+    } catch (_) {
+      errorMessage.value = 'Arama sirasinda bir hata olustu';
     } finally {
       isSearching.value = false;
     }

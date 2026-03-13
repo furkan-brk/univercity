@@ -190,7 +190,7 @@ class _UniversityLinkScreenState extends State<UniversityLinkScreen> {
                                     )
                                   : Text(
                                       'Doğrulama Kodu Gönder',
-                                      style: AppTextStyles.h5,
+                                      style: AppTextStyles.h5.copyWith(color: AppColors.white),
                                     ),
                             ),
                           ),

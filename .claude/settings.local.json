@@ -110,7 +110,10 @@
       "Bash(find \"/c/Projeler/Univercity/backend/pkg\" -name \"*.go\" -type f 2>/dev/null | head -10)",
       "Bash(for file:*)",
       "Bash(cd \"C:/Projeler/Univercity/univercity\" && dart analyze --no-pub 2>&1)",
-      "Bash(cd \"C:/Projeler/Univercity/univercity\" && dart analyze 2>&1)"
+      "Bash(cd \"C:/Projeler/Univercity/univercity\" && dart analyze 2>&1)",
+      "Bash(docker-compose restart:*)",
+      "Bash(docker-compose down:*)",
+      "Bash(python fix_json.py)"
     ]
   }
 }

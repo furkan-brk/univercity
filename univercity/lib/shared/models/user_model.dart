@@ -45,7 +45,7 @@ class AppUser {
       uniEmail: json['uni_email'] as String?,
       uniEmailVerified: json['uni_email_verified'] as bool? ?? false,
       username: json['username'] as String? ?? '',
-      displayName: json['display_name'] as String? ?? json['username'] as String,
+      displayName: json['display_name'] as String? ?? json['username'] as String? ?? '',
       bio: json['bio'] as String?,
       avatarUrl: json['avatar_url'] as String?,
       universityId: json['university_id'] as String?,

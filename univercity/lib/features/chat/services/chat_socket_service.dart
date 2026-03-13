@@ -58,6 +58,8 @@ class ChatSocketService extends GetxService {
       final uri = Uri.parse('$_baseWsUrl/chat/ws?token=$token');
       _channel = WebSocketChannel.connect(uri);
 
+      // Wait for the WebSocket handshake to complete before marking connected
+      await _channel!.ready;
       isConnected.value = true;
       _reconnectAttempts = 0;
 

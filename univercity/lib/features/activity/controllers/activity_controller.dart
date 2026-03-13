@@ -96,13 +96,17 @@ class ActivityController extends GetxController {
 
   /// Mark a single notification as read.
   Future<void> markAsRead(String id) async {
-    final success = await _activityService.markAsRead(id);
-    if (success) {
-      final idx = notifications.indexWhere((n) => n.id == id);
-      if (idx != -1) {
-        notifications[idx] = notifications[idx].copyWith(isRead: true);
-        _applyFilter();
+    try {
+      final success = await _activityService.markAsRead(id);
+      if (success) {
+        final idx = notifications.indexWhere((n) => n.id == id);
+        if (idx != -1) {
+          notifications[idx] = notifications[idx].copyWith(isRead: true);
+          _applyFilter();
+        }
       }
+    } catch (_) {
+      // Mark-as-read is non-critical; silently ignore
     }
   }
 

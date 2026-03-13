@@ -39,6 +39,10 @@ class AuthManager {
   }
 
   Future<void> logout() async {
-    await _storage.deleteAll();
+    await Future.wait([
+      _storage.delete(key: _keyAccessToken),
+      _storage.delete(key: _keyRefreshToken),
+      _storage.delete(key: _keyUser),
+    ]);
   }
 }

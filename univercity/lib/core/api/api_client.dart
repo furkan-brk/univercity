@@ -26,7 +26,7 @@ class ApiClient {
     // 1. Runtime override (from dev settings / Hive)
     if (_runtimeUrl != null && _runtimeUrl!.isNotEmpty) return _runtimeUrl!;
     // 2. Compile-time override (--dart-define)
-    if (_envUrl.isNotEmpty) return _envUrl;
+    if (_envUrl.isNotEmpty) return _ensureApiV1(_envUrl);
     // 3. Auto-detect platform
     if (!kIsWeb && Platform.isAndroid) {
       return 'http://10.0.2.2:8000/api/v1';
@@ -35,14 +35,24 @@ class ApiClient {
   }
 
   /// Change the API base URL at runtime. Persists to Hive for next app launch.
+  /// Automatically appends /api/v1 if missing.
   static void setBaseUrl(String url) {
-    _runtimeUrl = url;
+    _runtimeUrl = _ensureApiV1(url);
     try {
       final box = Hive.box('settings');
-      box.put('api_base_url', url);
+      box.put('api_base_url', _runtimeUrl);
     } catch (_) {
       // Hive not initialized yet, runtime-only
     }
+  }
+
+  /// Ensures the URL ends with /api/v1
+  static String _ensureApiV1(String rawUrl) {
+    final url = rawUrl.trimRight().replaceAll(RegExp(r'/+$'), '');
+    if (!url.endsWith('/api/v1')) {
+      return '$url/api/v1';
+    }
+    return url;
   }
 
   /// Load persisted base URL from Hive (call once at app startup)
@@ -51,7 +61,7 @@ class ApiClient {
       final box = Hive.box('settings');
       final saved = box.get('api_base_url') as String?;
       if (saved != null && saved.isNotEmpty) {
-        _runtimeUrl = saved;
+        _runtimeUrl = _ensureApiV1(saved);
       }
     } catch (_) {
       // Box not open yet
@@ -119,8 +129,12 @@ class ApiClient {
             final response = await _dio.fetch(error.requestOptions);
             return handler.resolve(response);
           } else {
-            // Refresh failed — clear tokens and redirect to login
-            await _storage.deleteAll();
+            // Refresh failed — clear auth tokens and redirect to login
+            await Future.wait([
+              _storage.delete(key: 'access_token'),
+              _storage.delete(key: 'refresh_token'),
+              _storage.delete(key: 'current_user'),
+            ]);
             await Get.offAllNamed('/welcome');
             return handler.reject(error);
           }

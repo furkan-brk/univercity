@@ -69,12 +69,19 @@ class _NavState extends State<Nav> {
     setState(() => _currentSection = section);
   }
 
+  // Stable page references for Explore, Create, Activity, Profile
+  // Home depends on _currentSection, so it's rebuilt when section changes
+  static const _explore = Explore();
+  static const _create = Create();
+  static const _activity = Activity();
+  static const _profile = Profile();
+
   List<Widget> get _pages => [
         Home(section: _currentSection),
-        const Explore(),
-        const Create(),
-        const Activity(),
-        const Profile(),
+        _explore,
+        _create,
+        _activity,
+        _profile,
       ];
 
   @override

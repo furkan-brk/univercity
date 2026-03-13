@@ -52,10 +52,16 @@ class ProfileController extends GetxController {
 
   /// Refresh own profile data from backend
   Future<void> refreshMyProfile() async {
-    final updated = await _userService.getMe();
-    if (updated != null) {
-      _authController.user.value = updated;
-      await _authController.checkSession();
+    try {
+      final updated = await _userService.getMe();
+      if (updated != null) {
+        _authController.user.value = updated;
+        await _authController.checkSession();
+      }
+    } on ApiException catch (e) {
+      errorMessage.value = e.message;
+    } catch (_) {
+      errorMessage.value = 'Profil yenilenemedi';
     }
   }
 

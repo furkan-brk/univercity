@@ -40,7 +40,9 @@ class FileController extends GetxController {
       if (file != null && file.files.isNotEmpty) {
         final first = file.files.first;
         pickedFile.value = first;
-        pickedFileAsFile.value = File(first.path.toString());
+        if (first.path != null) {
+          pickedFileAsFile.value = File(first.path!);
+        }
       }
     } on PlatformException catch (e) {
       AppLogger.error('Failed to pick file', e);

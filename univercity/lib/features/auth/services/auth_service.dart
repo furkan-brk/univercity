@@ -18,6 +18,18 @@ class AuthService {
 
   AuthService(this._api);
 
+  /// Safely extract error message from DioException response
+  String? _extractError(DioException e) {
+    final data = e.response?.data;
+    if (data is Map<String, dynamic>) {
+      return data['error'] as String?;
+    }
+    if (data is String && data.isNotEmpty) {
+      return data;
+    }
+    return null;
+  }
+
   /// Returns university name if email is edu.tr, null otherwise
   String? detectUniversity(String email) => University.nameFromEmail(email);
 
@@ -39,7 +51,7 @@ class AuthService {
     } on DioException catch (e) {
       return AuthResult(
         success: false,
-        error: e.response?.data?['error'] as String? ?? 'Bağlantı hatası',
+        error: _extractError(e) ?? 'Bağlantı hatası',
       );
     }
   }
@@ -90,7 +102,7 @@ class AuthService {
     } on DioException catch (e) {
       return AuthResult(
         success: false,
-        error: e.response?.data?['error'] as String? ?? 'OTP doğrulama hatası',
+        error: _extractError(e) ?? 'OTP doğrulama hatası',
       );
     }
   }
@@ -103,7 +115,7 @@ class AuthService {
     } on DioException catch (e) {
       return AuthResult(
         success: false,
-        error: e.response?.data?['error'] as String? ?? 'Hata oluştu',
+        error: _extractError(e) ?? 'Hata oluştu',
       );
     }
   }
@@ -142,9 +154,11 @@ class AuthService {
         if (domain != null) userJson['university_domain'] = domain;
         if (universityName != null) userJson['university_name'] = universityName;
 
-        // Merge server user data if available
+        // Merge server user data if available (preserve local enrichment)
         if (data['user'] != null) {
           final serverUser = Map<String, dynamic>.from(data['user'] as Map);
+          // Remove null values from server response so they don't overwrite local enrichment
+          serverUser.removeWhere((key, value) => value == null);
           userJson.addAll(serverUser);
         }
 
@@ -157,7 +171,7 @@ class AuthService {
     } on DioException catch (e) {
       return AuthResult(
         success: false,
-        error: e.response?.data?['error'] as String? ?? 'Üniversite OTP doğrulama hatası',
+        error: _extractError(e) ?? 'Üniversite OTP doğrulama hatası',
       );
     }
   }

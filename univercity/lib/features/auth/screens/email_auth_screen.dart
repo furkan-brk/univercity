@@ -260,7 +260,7 @@ class _EmailAuthScreenState extends State<EmailAuthScreen> {
                         )
                       : Text(
                           'Devam Et',
-                          style: AppTextStyles.h5,
+                          style: AppTextStyles.h5.copyWith(color: AppColors.white),
                         ),
                 ),
               );

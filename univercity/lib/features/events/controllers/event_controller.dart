@@ -81,7 +81,8 @@ class EventController extends GetxController {
           selectedEvent.value = updated;
         }
         // XP hook: refresh points when user attends an event (+15 XP)
-        if (!event.isAttending) {
+        if (!event.isAttending &&
+            Get.isRegistered<GamificationController>()) {
           Get.find<GamificationController>().refreshPoints().ignore();
         }
       }
