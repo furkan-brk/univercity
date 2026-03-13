@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:unipp/core/theme/app_colors.dart';
 import 'package:unipp/core/theme/app_radius.dart';
+import 'package:unipp/core/theme/app_responsive.dart';
 import 'package:unipp/core/theme/app_shadows.dart';
 import 'package:unipp/core/theme/app_text_styles.dart';
 import 'package:unipp/features/blog/models/blog_model.dart';
@@ -142,8 +143,10 @@ class _BlogViewScreenState extends State<BlogViewScreen> {
             slivers: [
               // Hero image with parallax
               SliverToBoxAdapter(
-                child: SizedBox(
-                  height: 300,
+                child: Builder(builder: (context) {
+                  final r = AppResponsive.of(context);
+                  return SizedBox(
+                  height: r.scale(300),
                   child: Stack(
                     fit: StackFit.expand,
                     children: [
@@ -265,13 +268,16 @@ class _BlogViewScreenState extends State<BlogViewScreen> {
                       ),
                     ],
                   ),
-                ),
+                  );
+                }),
               ),
 
               // Article body
               SliverToBoxAdapter(
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
+                child: Builder(builder: (context) {
+                  final r = AppResponsive.of(context);
+                  return Padding(
+                  padding: EdgeInsets.all(r.screenPadding),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -285,7 +291,7 @@ class _BlogViewScreenState extends State<BlogViewScreen> {
                         child: Row(
                           children: [
                             CircleAvatar(
-                              radius: 22,
+                              radius: r.scale(22),
                               backgroundColor:
                                   tagColor.withValues(alpha: 0.15),
                               child: Text(
@@ -429,7 +435,8 @@ class _BlogViewScreenState extends State<BlogViewScreen> {
                       const SizedBox(height: 80),
                     ],
                   ),
-                ),
+                );
+                }),
               ),
             ],
           ),

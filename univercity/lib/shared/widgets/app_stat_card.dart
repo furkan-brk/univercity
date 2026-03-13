@@ -100,10 +100,14 @@ class AppStatCard extends StatelessWidget {
           SizedBox(height: r.scale(AppSpacing.md)),
           Align(
             alignment: Alignment.centerRight,
-            child: Text(
-              value,
-              style: AppTextStyles.statCardValue.copyWith(
-                fontSize: r.sp(AppTextStyles.statCardValue.fontSize ?? 20),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerRight,
+              child: Text(
+                value,
+                style: AppTextStyles.statCardValue.copyWith(
+                  fontSize: r.sp(AppTextStyles.statCardValue.fontSize ?? 20),
+                ),
               ),
             ),
           ),

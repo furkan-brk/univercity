@@ -135,11 +135,12 @@ class AppPostGridTile extends StatelessWidget {
             Positioned(
               top: r.scale(4),
               left: r.scale(4),
-              child: AppUniversityBadge(
-                name: universityName!.length > 8
-                    ? '${universityName!.substring(0, 8)}...'
-                    : universityName!,
-                size: AppUniversityBadgeSize.compact,
+              child: ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: r.scale(90)),
+                child: AppUniversityBadge(
+                  name: universityName!,
+                  size: AppUniversityBadgeSize.compact,
+                ),
               ),
             ),
         ],

@@ -22,5 +22,8 @@ type Post struct {
 	Scope              string    `json:"scope"`
 	IsOrganicFeatured  bool      `json:"is_organic_featured"`
 	IsManualFeatured   bool      `json:"is_manual_featured"`
+	Latitude           *float64  `json:"latitude,omitempty"`
+	Longitude          *float64  `json:"longitude,omitempty"`
+	LocationName       *string   `json:"location_name,omitempty"`
 	CreatedAt          time.Time `json:"created_at"`
 }

@@ -27,7 +27,7 @@ class AppChip extends StatelessWidget {
 
     final bgColor = isSelected ? AppColors.primary : AppColors.inputFill;
     final fgColor =
-        isSelected ? Colors.white : AppColors.secondaryText;
+        isSelected ? Colors.white : AppColors.iconDefault;
 
     return Material(
       color: bgColor,

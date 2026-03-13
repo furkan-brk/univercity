@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:unipp/core/theme/app_colors.dart';
 import 'package:unipp/core/theme/app_gradients.dart';
 import 'package:unipp/core/theme/app_radius.dart';
+import 'package:unipp/core/theme/app_responsive.dart';
 import 'package:unipp/core/theme/app_spacing.dart';
 import 'package:unipp/core/theme/app_text_styles.dart';
 import 'package:unipp/shared/widgets/app_empty_state.dart';
@@ -25,7 +26,7 @@ class UniversityDetailScreen extends StatelessWidget {
           headerSliverBuilder: (context, innerBoxIsScrolled) => [
             // ── Hero header ──
             SliverAppBar(
-              expandedHeight: 220,
+              expandedHeight: AppResponsive.of(context).scale(220),
               pinned: true,
               backgroundColor: AppColors.secondary,
               foregroundColor: AppColors.white,
@@ -49,26 +50,32 @@ class UniversityDetailScreen extends StatelessWidget {
                       Positioned(
                         top: -40,
                         right: -30,
-                        child: Container(
-                          width: 160,
-                          height: 160,
+                        child: Builder(builder: (context) {
+                          final r = AppResponsive.of(context);
+                          return Container(
+                          width: r.scale(160),
+                          height: r.scale(160),
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
                             color: AppColors.white.withValues(alpha: 0.05),
                           ),
-                        ),
+                          );
+                        }),
                       ),
                       Positioned(
                         bottom: -20,
                         left: -20,
-                        child: Container(
-                          width: 100,
-                          height: 100,
+                        child: Builder(builder: (ctx) {
+                          final r = AppResponsive.of(ctx);
+                          return Container(
+                          width: r.scale(100),
+                          height: r.scale(100),
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
                             color: AppColors.white.withValues(alpha: 0.04),
                           ),
-                        ),
+                          );
+                        }),
                       ),
                       // University icon
                       Center(
@@ -76,19 +83,22 @@ class UniversityDetailScreen extends StatelessWidget {
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             const SizedBox(height: 40),
-                            Container(
-                              width: 72,
-                              height: 72,
+                            Builder(builder: (ctx) {
+                              final r = AppResponsive.of(ctx);
+                              return Container(
+                              width: r.scale(72),
+                              height: r.scale(72),
                               decoration: BoxDecoration(
                                 shape: BoxShape.circle,
                                 color: AppColors.white.withValues(alpha: 0.15),
                               ),
-                              child: const Icon(
+                              child: Icon(
                                 Icons.school,
-                                size: 36,
+                                size: r.scale(36),
                                 color: AppColors.white,
                               ),
-                            ),
+                              );
+                            }),
                             AppSpacing.vMd,
                             if (city.isNotEmpty)
                               Container(

@@ -6,6 +6,7 @@ import 'package:get/get.dart';
 import 'package:unipp/core/api/api_client.dart';
 import 'package:unipp/core/theme/app_colors.dart';
 import 'package:unipp/core/theme/app_radius.dart';
+import 'package:unipp/core/theme/app_responsive.dart';
 import 'package:unipp/core/theme/app_text_styles.dart';
 import 'package:unipp/features/auth/controllers/auth_controller.dart';
 import 'package:unipp/features/settings/controllers/settings_controller.dart';
@@ -35,13 +36,13 @@ class AppSettings extends StatelessWidget {
             final user = auth.user.value;
             return Container(
               color: AppColors.cardBg,
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
+              padding: EdgeInsets.symmetric(horizontal: AppResponsive.of(context).screenPadding, vertical: 20),
               child: Row(
                 children: [
                   AppAvatar(
                     url: user?.avatarUrl,
                     displayName: user?.username ?? '?',
-                    radius: 32,
+                    radius: AppResponsive.of(context).scale(32),
                   ),
                   const SizedBox(width: 14),
                   Expanded(
@@ -181,7 +182,7 @@ class AppSettings extends StatelessWidget {
             icon: FontAwesomeIcons.server,
             label: 'API URL',
             trailing: SizedBox(
-              width: 160,
+              width: AppResponsive.of(Get.context!).scale(160),
               child: Text(
                 ApiClient.baseUrl,
                 style: AppTextStyles.caption.copyWith(

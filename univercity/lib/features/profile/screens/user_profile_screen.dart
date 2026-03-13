@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 import 'package:unipp/core/theme/app_colors.dart';
 import 'package:unipp/core/theme/app_gradients.dart';
 import 'package:unipp/core/theme/app_radius.dart';
+import 'package:unipp/core/theme/app_responsive.dart';
 import 'package:unipp/core/theme/app_spacing.dart';
 import 'package:unipp/core/theme/app_text_styles.dart';
 import 'package:unipp/features/feed/widgets/post_card.dart';
@@ -70,7 +71,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
           slivers: [
             // ── Cinematic SliverAppBar ───────────────────────────────
             SliverAppBar(
-              expandedHeight: 200,
+              expandedHeight: AppResponsive.of(context).scale(200),
               pinned: true,
               backgroundColor: AppColors.secondary,
               foregroundColor: AppColors.textOnDark,
@@ -112,7 +113,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                     // Centred avatar with gradient ring
                     Center(
                       child: _GradientRingAvatar(
-                        radius: 48,
+                        radius: AppResponsive.of(context).profileAvatarRadius,
                         avatarUrl: user.avatarUrl,
                         displayName: user.displayName,
                       ),
@@ -179,7 +180,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                     // Follow button — gradient pill
                     Obx(() => SizedBox(
                           width: double.infinity,
-                          height: 48,
+                          height: AppResponsive.of(context).scale(48),
                           child: GestureDetector(
                             onTap: () {
                               HapticFeedback.lightImpact();
@@ -308,8 +309,9 @@ class _StatCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final r = AppResponsive.of(context);
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+      padding: EdgeInsets.symmetric(horizontal: r.scale(18), vertical: r.scale(10)),
       decoration: BoxDecoration(
         color: AppColors.sectionBg,
         borderRadius: BorderRadius.circular(AppRadius.sm),

@@ -6,6 +6,7 @@ import 'package:get/get.dart';
 import 'package:pinput/pinput.dart';
 import 'package:unipp/core/theme/app_colors.dart';
 import 'package:unipp/core/theme/app_radius.dart';
+import 'package:unipp/core/theme/app_responsive.dart';
 import 'package:unipp/core/theme/app_text_styles.dart';
 import 'package:unipp/features/auth/controllers/auth_controller.dart';
 import 'package:unipp/routes/app_routes.dart';
@@ -40,6 +41,7 @@ class _OtpScreenState extends State<OtpScreen> {
   Timer? _timer;
 
   bool get _isRegister => _mode == 'register';
+  bool get _isUniversityLink => _mode == 'university_link';
 
   @override
   void initState() {
@@ -64,7 +66,10 @@ class _OtpScreenState extends State<OtpScreen> {
   void _setupListeners() {
     _userWorker = ever(_authController.user, (user) {
       if (user != null) {
-        if (_authController.needsUniversityLink.value) {
+        if (_isUniversityLink) {
+          // University link OTP verified — go home
+          Get.offAllNamed(Routes.nav);
+        } else if (_authController.needsUniversityLink.value) {
           Get.offAllNamed(Routes.universityLink);
         } else {
           Get.offAllNamed(Routes.nav);
@@ -106,10 +111,11 @@ class _OtpScreenState extends State<OtpScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final r = AppResponsive.of(context);
     final defaultTheme = PinTheme(
-      width: 52,
-      height: 56,
-      textStyle: const TextStyle(fontSize: 22, fontWeight: FontWeight.w600),
+      width: r.scale(52),
+      height: r.scale(56),
+      textStyle: TextStyle(fontSize: r.sp(22), fontWeight: FontWeight.w600),
       decoration: BoxDecoration(
         border: Border.all(color: AppColors.iconLight),
         borderRadius: BorderRadius.circular(10),
@@ -124,7 +130,7 @@ class _OtpScreenState extends State<OtpScreen> {
         foregroundColor: AppColors.darkText,
       ),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.symmetric(horizontal: 28.0),
+        padding: EdgeInsets.symmetric(horizontal: r.scale(28)),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -228,7 +234,7 @@ class _OtpScreenState extends State<OtpScreen> {
               final isLoading = _authController.isLoading.value;
               return SizedBox(
                 width: double.infinity,
-                height: 52,
+                height: r.scale(52),
                 child: ElevatedButton(
                   onPressed: isLoading ? null : _submit,
                   style: ElevatedButton.styleFrom(
@@ -293,7 +299,13 @@ class _OtpScreenState extends State<OtpScreen> {
       return;
     }
 
-    if (_isRegister) {
+    if (_isUniversityLink) {
+      // University link mode: verify university OTP
+      _authController.verifyUniversityOtp(
+        uniEmail: _email,
+        otp: otp,
+      );
+    } else if (_isRegister) {
       final username = _usernameController.text.trim();
       final displayName = _displayNameController.text.trim();
       if (username.isEmpty || displayName.isEmpty) {

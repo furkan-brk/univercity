@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:unipp/core/theme/app_colors.dart';
+import 'package:unipp/core/theme/app_responsive.dart';
 import 'package:unipp/core/theme/app_spacing.dart';
 import 'package:unipp/core/theme/app_text_styles.dart';
 import 'package:unipp/shared/widgets/app_avatar.dart';
@@ -175,11 +176,14 @@ class _CallTile extends StatelessWidget {
         horizontal: AppSpacing.lg,
         vertical: AppSpacing.xs,
       ),
-      leading: AppAvatar(
+      leading: Builder(builder: (context) {
+        final r = AppResponsive.of(context);
+        return AppAvatar(
         url: call.avatarUrl,
         displayName: call.name,
-        radius: 24,
-      ),
+        radius: r.scale(24),
+      );
+      }),
       title: Text(
         call.name,
         style: AppTextStyles.h6.copyWith(

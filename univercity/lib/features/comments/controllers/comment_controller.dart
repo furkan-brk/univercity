@@ -73,20 +73,33 @@ class CommentController extends GetxController {
     if (postId == null) return;
     final index = comments.indexWhere((c) => c.id == comment.id);
     if (index < 0) return;
+    // Optimistic update
     comments[index] = comment.copyWith(
       isLiked: !comment.isLiked,
       likeCount: comment.isLiked
           ? comment.likeCount - 1
           : comment.likeCount + 1,
     );
-    await _service.likeComment(postId!, comment.id);
+    try {
+      await _service.likeComment(postId!, comment.id);
+    } catch (_) {
+      // Revert optimistic update on failure
+      final revertIndex = comments.indexWhere((c) => c.id == comment.id);
+      if (revertIndex >= 0) {
+        comments[revertIndex] = comment;
+      }
+    }
   }
 
   Future<void> deleteComment(Comment comment) async {
     if (postId == null) return;
-    final success = await _service.deleteComment(postId!, comment.id);
-    if (success) {
-      comments.removeWhere((c) => c.id == comment.id);
+    try {
+      final success = await _service.deleteComment(postId!, comment.id);
+      if (success) {
+        comments.removeWhere((c) => c.id == comment.id);
+      }
+    } catch (_) {
+      Get.snackbar('Hata', 'Yorum silinemedi');
     }
   }
 }

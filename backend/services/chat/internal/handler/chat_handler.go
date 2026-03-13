@@ -90,7 +90,7 @@ func (h *ChatHandler) SendMessage(c *fiber.Ctx) error {
 		return c.Status(500).JSON(fiber.Map{"error": "send message failed: " + err.Error()})
 	}
 
-	// Push real-time event to recipient
+	// Push real-time event to recipient with IsMe=false
 	rows, queryErr := h.db.Query(c.Context(),
 		`SELECT user_id FROM conversation_participants WHERE conversation_id=$1 AND user_id != $2`,
 		convID, senderID,
@@ -100,7 +100,9 @@ func (h *ChatHandler) SendMessage(c *fiber.Ctx) error {
 		for rows.Next() {
 			var recipientID string
 			if rows.Scan(&recipientID) == nil {
-				h.hub.SendToUser(recipientID, "message.new", msg)
+				recipientMsg := *msg
+				recipientMsg.IsMe = false
+				h.hub.SendToUser(recipientID, "message.new", &recipientMsg)
 			}
 		}
 	}

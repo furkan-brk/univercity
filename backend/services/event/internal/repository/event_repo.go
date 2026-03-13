@@ -35,10 +35,10 @@ func (r *EventRepo) GetByID(ctx context.Context, eventID, viewerID string) (*dom
 	var e domain.Event
 	err := r.db.QueryRow(ctx, `
 		SELECT id, title, description, university_id, club_id, creator_id, location,
-		       event_date, max_attendees, created_at
+		       event_date, max_attendees, attendee_count, image_url, created_at
 		FROM events WHERE id = $1
 	`, eventID).Scan(&e.ID, &e.Title, &e.Description, &e.UniversityID, &e.ClubID, &e.CreatorID,
-		&e.Location, &e.EventDate, &e.MaxAttendees, &e.CreatedAt)
+		&e.Location, &e.EventDate, &e.MaxAttendees, &e.AttendeeCount, &e.ImageURL, &e.CreatedAt)
 	if err != nil {
 		return nil, err
 	}
@@ -56,7 +56,7 @@ func (r *EventRepo) List(ctx context.Context, universityID, viewerID string, lim
 	if universityID != "" {
 		query = `
 		SELECT id, title, description, university_id, club_id, creator_id, location,
-		       event_date, max_attendees, created_at
+		       event_date, max_attendees, attendee_count, image_url, created_at
 		FROM events WHERE university_id = $1
 		ORDER BY event_date ASC
 		LIMIT $2 OFFSET $3`
@@ -64,7 +64,7 @@ func (r *EventRepo) List(ctx context.Context, universityID, viewerID string, lim
 	} else {
 		query = `
 		SELECT id, title, description, university_id, club_id, creator_id, location,
-		       event_date, max_attendees, created_at
+		       event_date, max_attendees, attendee_count, image_url, created_at
 		FROM events
 		ORDER BY event_date ASC
 		LIMIT $1 OFFSET $2`
@@ -80,7 +80,7 @@ func (r *EventRepo) List(ctx context.Context, universityID, viewerID string, lim
 	for rows.Next() {
 		var e domain.Event
 		if err := rows.Scan(&e.ID, &e.Title, &e.Description, &e.UniversityID, &e.ClubID, &e.CreatorID,
-			&e.Location, &e.EventDate, &e.MaxAttendees, &e.CreatedAt); err != nil {
+			&e.Location, &e.EventDate, &e.MaxAttendees, &e.AttendeeCount, &e.ImageURL, &e.CreatedAt); err != nil {
 			return nil, err
 		}
 		events = append(events, &e)

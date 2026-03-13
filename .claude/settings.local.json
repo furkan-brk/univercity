@@ -104,7 +104,13 @@
       "Bash(curl -s http://localhost:8000/api/v1/club/clubs 2>&1)",
       "Bash(cd \"C:\\\\Projeler\\\\Univercity\" && rmdir \"univercity/lib/features/explore/widgets\" 2>/dev/null; rmdir \"univercity/lib/core/cache\" 2>/dev/null; echo \"Empty directories cleaned\")",
       "Bash(grep -r \"const EdgeInsets\\\\|const SizedBox\\\\|height:\\\\s*[0-9]\\\\|width:\\\\s*[0-9]\" /c/Projeler/Univercity/univercity/lib/shared/widgets/*.dart | head -30)",
-      "Bash(cd C:/Projeler/Univercity && docker-compose up -d --build 2>&1)"
+      "Bash(cd C:/Projeler/Univercity && docker-compose up -d --build 2>&1)",
+      "Bash(/tmp/all_files.txt:*)",
+      "Read(//tmp/**)",
+      "Bash(find \"/c/Projeler/Univercity/backend/pkg\" -name \"*.go\" -type f 2>/dev/null | head -10)",
+      "Bash(for file:*)",
+      "Bash(cd \"C:/Projeler/Univercity/univercity\" && dart analyze --no-pub 2>&1)",
+      "Bash(cd \"C:/Projeler/Univercity/univercity\" && dart analyze 2>&1)"
     ]
   }
 }

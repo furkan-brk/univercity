@@ -24,10 +24,14 @@ var OptionalAuth = mw.OptionalAuth
 // POST /content/posts
 func (h *PostHandler) CreatePost(c *fiber.Ctx) error {
 	var body struct {
-		Type    string   `json:"type"`
-		Content string   `json:"content"`
-		Scope   string   `json:"scope"`
-		Tags    []string `json:"tags"`
+		Type         string   `json:"type"`
+		Content      string   `json:"content"`
+		Scope        string   `json:"scope"`
+		Tags         []string `json:"tags"`
+		ImageURL     string   `json:"image_url"`
+		Latitude     *float64 `json:"latitude"`
+		Longitude    *float64 `json:"longitude"`
+		LocationName string   `json:"location_name"`
 	}
 	if err := c.BodyParser(&body); err != nil {
 		return c.Status(400).JSON(fiber.Map{"error": "invalid body"})
@@ -49,6 +53,7 @@ func (h *PostHandler) CreatePost(c *fiber.Ctx) error {
 		mw.CurrentUserID(c),
 		mw.CurrentUniversityID(c),
 		body.Type, body.Content, body.Scope, body.Tags,
+		body.ImageURL, body.Latitude, body.Longitude, body.LocationName,
 	)
 	if err != nil {
 		return c.Status(500).JSON(fiber.Map{"error": "create post failed: " + err.Error()})

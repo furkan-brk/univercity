@@ -16,7 +16,6 @@ class StoryWid extends StatelessWidget {
   final String authorId;
   final String username;
   final String? avatarUrl;
-  final String authorLevel;
   final bool isViewed;
   final int authorIndex;
 
@@ -25,7 +24,6 @@ class StoryWid extends StatelessWidget {
     required this.authorId,
     required this.username,
     this.avatarUrl,
-    this.authorLevel = 'newcomer',
     this.isViewed = false,
     this.authorIndex = 0,
   });

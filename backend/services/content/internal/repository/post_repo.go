@@ -24,6 +24,7 @@ const postSelectSQL = `
 		p.type, p.content, p.media_urls, p.tags,
 		p.like_count, p.comment_count, p.save_count,
 		p.scope, p.is_organic_featured, p.is_manual_featured,
+		p.latitude, p.longitude, p.location_name,
 		p.created_at
 	FROM posts p
 	JOIN users u ON u.id = p.author_id
@@ -40,6 +41,7 @@ func scanPost(row pgx.Row, _ string) (*domain.Post, error) {
 		&p.Type, &p.Content, &mediaURLs, &tags,
 		&p.LikeCount, &p.CommentCount, &p.SaveCount,
 		&p.Scope, &p.IsOrganicFeatured, &p.IsManualFeatured,
+		&p.Latitude, &p.Longitude, &p.LocationName,
 		&p.CreatedAt,
 	)
 	if err != nil {
@@ -59,21 +61,30 @@ func scanPost(row pgx.Row, _ string) (*domain.Post, error) {
 }
 
 // CreatePost inserts a new post and returns its ID.
-func (r *PostRepo) CreatePost(ctx context.Context, authorID, universityID, postType, content, scope string, tags []string) (*domain.Post, error) {
+func (r *PostRepo) CreatePost(ctx context.Context, authorID, universityID, postType, content, scope string, tags []string, imageURL string, latitude, longitude *float64, locationName string) (*domain.Post, error) {
 	var uniID *string
 	if universityID != "" {
 		uniID = &universityID
 	}
+	var imgURL *string
+	if imageURL != "" {
+		imgURL = &imageURL
+	}
+	var locName *string
+	if locationName != "" {
+		locName = &locationName
+	}
 
 	var id string
 	err := r.db.QueryRow(ctx, `
-		INSERT INTO posts (author_id, university_id, type, content, tags, scope)
-		VALUES ($1, $2, $3, $4, $5, $6)
+		INSERT INTO posts (author_id, university_id, type, content, tags, scope, latitude, longitude, location_name)
+		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
 		RETURNING id
-	`, authorID, uniID, postType, content, tags, scope).Scan(&id)
+	`, authorID, uniID, postType, content, tags, scope, latitude, longitude, locName).Scan(&id)
 	if err != nil {
 		return nil, err
 	}
+	_ = imgURL // image_url handled via media_urls for now
 	return r.GetByID(ctx, id, authorID)
 }
 

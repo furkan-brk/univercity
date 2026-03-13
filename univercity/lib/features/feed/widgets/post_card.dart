@@ -14,9 +14,8 @@ import 'package:unipp/core/theme/app_spacing.dart';
 import 'package:unipp/core/theme/app_text_styles.dart';
 import 'package:unipp/features/feed/controllers/feed_controller.dart';
 import 'package:unipp/features/feed/models/post_model.dart';
-import 'package:unipp/features/gamification/widgets/level_ring_avatar.dart';
-import 'package:unipp/features/gamification/widgets/point_toast_widget.dart';
 import 'package:unipp/routes/app_routes.dart';
+import 'package:unipp/shared/widgets/app_avatar.dart';
 
 /// Nallagram-inspired full-bleed post card.
 /// – 450px tall rounded card with CachedNetworkImage
@@ -157,13 +156,14 @@ class _AuthorHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        LevelRingAvatar(
-          imageUrl: post.authorAvatarUrl,
-          displayName: post.authorUsername,
-          level: post.authorLevel ?? 'newcomer',
-          radius: 20,
+        GestureDetector(
           onTap: () =>
               Get.toNamed(AppRoutes.userProfile, arguments: post.authorUsername),
+          child: AppAvatar(
+            url: post.authorAvatarUrl,
+            displayName: post.authorUsername,
+            radius: 20,
+          ),
         ),
         const SizedBox(width: AppSpacing.sm),
         Expanded(
@@ -323,14 +323,6 @@ class _FrostedLikeButton extends StatelessWidget {
             post: current,
             onTap: () {
               ctrl.toggleLike(current);
-              if (!current.isLiked) {
-                PointToastWidget.show(
-                  innerContext,
-                  label: '+5 puan',
-                  icon: Icons.favorite_rounded,
-                  color: AppColors.primary,
-                );
-              }
             },
           ),
         );

@@ -7,7 +7,6 @@ import 'package:unipp/core/theme/app_responsive.dart';
 import 'package:unipp/core/theme/app_text_styles.dart';
 import 'package:unipp/features/activity/controllers/activity_controller.dart';
 import 'package:unipp/features/activity/models/notification_model.dart';
-import 'package:unipp/features/gamification/controllers/gamification_controller.dart';
 import 'package:unipp/routes/app_routes.dart';
 import 'package:unipp/shared/widgets/app_chip.dart';
 import 'package:unipp/shared/widgets/app_empty_state.dart';
@@ -19,11 +18,12 @@ import 'package:unipp/shared/widgets/app_user_tile.dart';
 
 /// Nallagram-inspired Activity / Notifications screen.
 /// -- Gradient stat cards (New Followers pink, Unfollowed purple)
-/// -- Gamification row (Streak + Badges)
 /// -- Suggestion list with follow button
 /// -- Tab-filtered notification feed
 class Activity extends StatelessWidget {
   const Activity({super.key});
+
+  static bool _timeagoInitialized = false;
 
   @override
   Widget build(BuildContext context) {
@@ -32,8 +32,11 @@ class Activity extends StatelessWidget {
         ? Get.find<ActivityController>()
         : null;
 
-    // Set Turkish locale for timeago
-    timeago.setLocaleMessages('tr', timeago.TrMessages());
+    // Set Turkish locale for timeago (once)
+    if (!_timeagoInitialized) {
+      timeago.setLocaleMessages('tr', timeago.TrMessages());
+      _timeagoInitialized = true;
+    }
 
     return Scaffold(
       backgroundColor: AppColors.cardBg,
@@ -98,8 +101,6 @@ class Activity extends StatelessWidget {
                         ),
                       ],
                     ),
-                    // Row 2: Gamification cards
-                    const _GamificationStatRow(),
                   ],
                 ),
               ),
@@ -373,82 +374,3 @@ class _SuggestionTileWrapperState extends State<_SuggestionTileWrapper> {
   }
 }
 
-// -- Gamification stat row (Streak + Badges) ------------------------------------
-class _GamificationStatRow extends StatelessWidget {
-  const _GamificationStatRow();
-
-  @override
-  Widget build(BuildContext context) {
-    GamificationController? gCtrl;
-    try {
-      gCtrl = Get.find<GamificationController>();
-    } catch (_) {
-      gCtrl = null;
-    }
-
-    if (gCtrl == null) {
-      return Row(
-        children: [
-          Expanded(
-            child: AppStatCard(
-              title: 'Haftalik Seri',
-              subtitle: '--',
-              value: '--',
-              gradient: AppGradients.streak,
-              shadowColor: AppColors.trendingGreen,
-              icon: Icons.local_fire_department,
-            ),
-          ),
-          Expanded(
-            child: AppStatCard(
-              title: 'Kazanilan',
-              subtitle: 'Toplam rozet',
-              value: '--',
-              gradient: AppGradients.badges,
-              shadowColor: AppColors.trendingOrange,
-              icon: Icons.military_tech_rounded,
-            ),
-          ),
-        ],
-      );
-    }
-
-    return Obx(() {
-      final pts = gCtrl!.points.value;
-      final earnedCount = gCtrl.badges.where((b) => b.isEarned).length;
-
-      final streakDays = pts?.streakDays ?? 0;
-      final streakLabel = streakDays > 0 ? '$streakDays gun' : '--';
-
-      return Row(
-        children: [
-          Expanded(
-            child: AppStatCard(
-              title: 'Haftalik Seri',
-              subtitle: 'Aktif seri',
-              value: streakLabel,
-              gradient: AppGradients.streak,
-              shadowColor: AppColors.trendingGreen,
-              icon: Icons.local_fire_department,
-            ),
-          ),
-          Expanded(
-            child: GestureDetector(
-              onTap: () => Get.toNamed(AppRoutes.badges),
-              child: AppStatCard(
-                title: 'Kazanilan',
-                subtitle: 'Toplam rozet',
-                value: gCtrl.badgesLoading.value
-                    ? '...'
-                    : '$earnedCount rozet',
-                gradient: AppGradients.badges,
-                shadowColor: AppColors.trendingOrange,
-                icon: Icons.military_tech_rounded,
-              ),
-            ),
-          ),
-        ],
-      );
-    });
-  }
-}

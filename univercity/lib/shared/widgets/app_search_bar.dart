@@ -52,6 +52,7 @@ class AppSearchBar extends StatelessWidget {
                               color: Colors.grey.shade400, size: r.scale(18)),
                           onPressed: () {
                             controller!.clear();
+                            onChanged?.call('');
                             onClear?.call();
                           },
                         )

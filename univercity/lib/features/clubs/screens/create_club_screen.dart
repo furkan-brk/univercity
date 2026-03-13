@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:unipp/core/theme/app_colors.dart';
 import 'package:unipp/core/theme/app_radius.dart';
+import 'package:unipp/core/theme/app_responsive.dart';
 import 'package:unipp/core/theme/app_spacing.dart';
 import 'package:unipp/core/theme/app_text_styles.dart';
 import 'package:unipp/features/clubs/controllers/club_controller.dart';
@@ -110,9 +111,11 @@ class _CreateClubScreenState extends State<CreateClubScreen> {
                   AppSnackbar.warning('Yakında',
                       message: 'Logo yükleme özelliği yakında!');
                 },
-                child: Container(
-                  width: 100,
-                  height: 100,
+                child: Builder(builder: (context) {
+                  final r = AppResponsive.of(context);
+                  return Container(
+                  width: r.scale(100),
+                  height: r.scale(100),
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     color: AppColors.sectionBg,
@@ -122,13 +125,13 @@ class _CreateClubScreenState extends State<CreateClubScreen> {
                       strokeAlign: BorderSide.strokeAlignOutside,
                     ),
                   ),
-                  child: const Column(
+                  child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Icon(Icons.camera_alt_outlined,
-                          size: 28, color: AppColors.hintText),
-                      SizedBox(height: 4),
-                      Text(
+                          size: r.scale(28), color: AppColors.hintText),
+                      const SizedBox(height: 4),
+                      const Text(
                         'Logo',
                         style: TextStyle(
                           fontSize: 11,
@@ -137,7 +140,8 @@ class _CreateClubScreenState extends State<CreateClubScreen> {
                       ),
                     ],
                   ),
-                ),
+                );
+                }),
               ),
             ),
             AppSpacing.vXxl,
@@ -215,9 +219,11 @@ class _CreateClubScreenState extends State<CreateClubScreen> {
             AppSpacing.vXxl,
 
             // ── Submit ──
-            SizedBox(
+            Builder(builder: (context) {
+              final r = AppResponsive.of(context);
+              return SizedBox(
               width: double.infinity,
-              height: 52,
+              height: r.scale(52),
               child: ElevatedButton(
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.primary,
@@ -245,7 +251,8 @@ class _CreateClubScreenState extends State<CreateClubScreen> {
                         ),
                       ),
               ),
-            ),
+            );
+            }),
             AppSpacing.vXxxl,
           ],
         ),

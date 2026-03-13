@@ -1,5 +1,6 @@
 import 'package:get/get.dart';
 import 'package:unipp/core/api/api_exception.dart';
+import 'package:unipp/core/utils/app_logger.dart';
 import 'package:unipp/features/story/models/story_model.dart';
 import 'package:unipp/features/story/services/story_service.dart';
 import 'package:unipp/shared/widgets/app_snackbar.dart';
@@ -60,26 +61,31 @@ class StoryController extends GetxController {
   }
 
   Future<void> viewStory(String storyId) async {
-    final success = await _storyService.viewStory(storyId);
-    if (success) {
-      final index = stories.indexWhere((s) => s.id == storyId);
-      if (index >= 0) {
-        final old = stories[index];
-        stories[index] = Story(
-          id: old.id,
-          authorId: old.authorId,
-          authorUsername: old.authorUsername,
-          authorAvatarUrl: old.authorAvatarUrl,
-          authorLevel: old.authorLevel,
-          universityId: old.universityId,
-          mediaUrl: old.mediaUrl,
-          type: old.type,
-          viewCount: old.viewCount + 1,
-          isViewed: true,
-          expiresAt: old.expiresAt,
-          createdAt: old.createdAt,
-        );
+    try {
+      final success = await _storyService.viewStory(storyId);
+      if (success) {
+        final index = stories.indexWhere((s) => s.id == storyId);
+        if (index >= 0) {
+          final old = stories[index];
+          stories[index] = Story(
+            id: old.id,
+            authorId: old.authorId,
+            authorUsername: old.authorUsername,
+            authorAvatarUrl: old.authorAvatarUrl,
+            authorLevel: old.authorLevel,
+            universityId: old.universityId,
+            mediaUrl: old.mediaUrl,
+            type: old.type,
+            viewCount: old.viewCount + 1,
+            isViewed: true,
+            expiresAt: old.expiresAt,
+            createdAt: old.createdAt,
+          );
+        }
       }
+    } catch (e) {
+      // Silent fail — story view is non-critical
+      AppLogger.error('viewStory failed: $e');
     }
   }
 

@@ -109,12 +109,42 @@ class AuthController extends GetxController {
         detectedUniversity.value =
             _authService.detectUniversity(uniEmail.trim());
         isEduEmail.value = true;
-        needsUniversityLink.value = false;
+        // Do NOT set needsUniversityLink = false here;
+        // only set it after successful OTP verification
       } else {
         errorMessage.value = result.error ?? 'Hata oluştu';
       }
     } catch (e) {
       errorMessage.value = 'Bağlantı hatası: $e';
+    } finally {
+      isLoading.value = false;
+    }
+  }
+
+  /// Verify university OTP (user already logged in)
+  Future<void> verifyUniversityOtp({
+    required String uniEmail,
+    required String otp,
+  }) async {
+    isLoading.value = true;
+    errorMessage.value = null;
+
+    try {
+      final result = await _authService.verifyUniversityOtp(
+        uniEmail: uniEmail,
+        otp: otp,
+      );
+
+      if (result.success) {
+        if (result.user != null) {
+          user.value = result.user;
+        }
+        needsUniversityLink.value = false;
+      } else {
+        errorMessage.value = result.error ?? 'Doğrulama başarısız';
+      }
+    } catch (e) {
+      errorMessage.value = 'Doğrulama hatası: $e';
     } finally {
       isLoading.value = false;
     }

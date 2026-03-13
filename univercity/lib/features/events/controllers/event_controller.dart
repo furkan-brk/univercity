@@ -3,6 +3,7 @@ import 'package:unipp/core/api/api_exception.dart';
 import 'package:unipp/features/events/models/event_model.dart';
 import 'package:unipp/features/events/services/event_service.dart';
 import 'package:unipp/features/gamification/controllers/gamification_controller.dart';
+import 'package:unipp/shared/widgets/app_snackbar.dart';
 
 class EventController extends GetxController {
   final EventService _eventService = Get.find<EventService>();
@@ -53,30 +54,39 @@ class EventController extends GetxController {
 
   Future<void> loadEventDetail(String id) async {
     isLoading.value = true;
-    selectedEvent.value = await _eventService.getEvent(id);
-    isLoading.value = false;
+    try {
+      selectedEvent.value = await _eventService.getEvent(id);
+    } catch (_) {
+      AppSnackbar.error('Etkinlik detayı yüklenemedi');
+    } finally {
+      isLoading.value = false;
+    }
   }
 
   Future<void> toggleAttendance(Event event) async {
-    final index = events.indexWhere((e) => e.id == event.id);
-    bool success;
-    if (event.isAttending) {
-      success = await _eventService.cancelAttendance(event.id);
-    } else {
-      success = await _eventService.attendEvent(event.id);
-    }
-    if (success) {
-      final updated = event.copyWith(
-        isAttending: !event.isAttending,
-      );
-      if (index >= 0) events[index] = updated;
-      if (selectedEvent.value?.id == event.id) {
-        selectedEvent.value = updated;
+    try {
+      final index = events.indexWhere((e) => e.id == event.id);
+      bool success;
+      if (event.isAttending) {
+        success = await _eventService.cancelAttendance(event.id);
+      } else {
+        success = await _eventService.attendEvent(event.id);
       }
-      // XP hook: refresh points when user attends an event (+15 XP)
-      if (!event.isAttending) {
-        Get.find<GamificationController>().refreshPoints().ignore();
+      if (success) {
+        final updated = event.copyWith(
+          isAttending: !event.isAttending,
+        );
+        if (index >= 0) events[index] = updated;
+        if (selectedEvent.value?.id == event.id) {
+          selectedEvent.value = updated;
+        }
+        // XP hook: refresh points when user attends an event (+15 XP)
+        if (!event.isAttending) {
+          Get.find<GamificationController>().refreshPoints().ignore();
+        }
       }
+    } catch (_) {
+      AppSnackbar.error('Katılım durumu güncellenemedi');
     }
   }
 
@@ -93,14 +103,18 @@ class EventController extends GetxController {
     String? clubId,
     int? maxAttendees,
   }) async {
-    await _eventService.createEvent(
-      title: title,
-      eventDate: eventDate,
-      description: description,
-      location: location,
-      clubId: clubId,
-      maxAttendees: maxAttendees,
-    );
-    await fetchEvents(refresh: true);
+    try {
+      await _eventService.createEvent(
+        title: title,
+        eventDate: eventDate,
+        description: description,
+        location: location,
+        clubId: clubId,
+        maxAttendees: maxAttendees,
+      );
+      await fetchEvents(refresh: true);
+    } catch (_) {
+      AppSnackbar.error('Etkinlik oluşturulamadı');
+    }
   }
 }

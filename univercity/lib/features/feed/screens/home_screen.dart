@@ -9,8 +9,6 @@ import 'package:unipp/core/theme/app_text_styles.dart';
 import 'package:unipp/features/feed/controllers/feed_controller.dart';
 import 'package:unipp/features/feed/widgets/post_card.dart';
 import 'package:unipp/features/feed/widgets/story_widget.dart';
-import 'package:unipp/features/gamification/widgets/daily_progress_bar.dart';
-import 'package:unipp/features/gamification/widgets/mini_leaderboard_widget.dart';
 import 'package:unipp/features/story/controllers/story_controller.dart';
 import 'package:unipp/shared/widgets/app_empty_state.dart';
 import 'package:unipp/shared/widgets/hamburger_menu.dart';
@@ -63,8 +61,6 @@ class _InUniversityFeed extends StatelessWidget {
         child: CustomScrollView(
           slivers: [
             SliverToBoxAdapter(child: _StoriesRow()),
-            const SliverToBoxAdapter(child: DailyProgressBar()),
-            const SliverToBoxAdapter(child: MiniLeaderboardWidget()),
             SliverList(
               delegate: SliverChildBuilderDelegate(
                 (context, index) {
@@ -225,7 +221,6 @@ class _StoriesRow extends StatelessWidget {
               authorId: entry.key,
               username: firstStory.authorUsername,
               avatarUrl: firstStory.authorAvatarUrl,
-              authorLevel: firstStory.authorLevel,
               isViewed: allViewed,
               authorIndex: i,
             );

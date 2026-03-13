@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io' show Platform;
+import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -37,6 +38,10 @@ class ChatSocketService extends GetxService {
   final StreamController<Map<String, dynamic>> _controller =
       StreamController<Map<String, dynamic>>.broadcast();
 
+  int _reconnectAttempts = 0;
+  Timer? _reconnectTimer;
+  static const int _maxReconnectAttempts = 5;
+
   /// Stream of incoming WS events: `{ event: String, data: Map }`
   Stream<Map<String, dynamic>> get messageStream => _controller.stream;
 
@@ -54,6 +59,7 @@ class ChatSocketService extends GetxService {
       _channel = WebSocketChannel.connect(uri);
 
       isConnected.value = true;
+      _reconnectAttempts = 0;
 
       _channelSubscription = _channel!.stream.listen(
         (raw) {
@@ -66,18 +72,35 @@ class ChatSocketService extends GetxService {
         },
         onDone: () {
           isConnected.value = false;
+          _scheduleReconnect();
         },
         onError: (_) {
           isConnected.value = false;
+          _scheduleReconnect();
         },
       );
     } catch (_) {
       isConnected.value = false;
+      _scheduleReconnect();
     }
+  }
+
+  /// Schedules a reconnection attempt with exponential backoff.
+  void _scheduleReconnect() {
+    if (_reconnectAttempts >= _maxReconnectAttempts) return;
+    _reconnectTimer?.cancel();
+    final delaySec = math.min(30, 2 * math.pow(2, _reconnectAttempts)).toInt();
+    _reconnectAttempts++;
+    _reconnectTimer = Timer(Duration(seconds: delaySec), () {
+      connect();
+    });
   }
 
   /// Disconnects the WebSocket but keeps the stream controller alive.
   void disconnect() {
+    _reconnectTimer?.cancel();
+    _reconnectTimer = null;
+    _reconnectAttempts = _maxReconnectAttempts; // Prevent auto-reconnect
     _channelSubscription?.cancel();
     _channelSubscription = null;
     _channel?.sink.close();
@@ -87,6 +110,7 @@ class ChatSocketService extends GetxService {
 
   @override
   void onClose() {
+    _reconnectTimer?.cancel();
     disconnect();
     _controller.close();
     super.onClose();

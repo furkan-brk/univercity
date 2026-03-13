@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:unipp/core/theme/app_colors.dart';
 import 'package:unipp/core/theme/app_radius.dart';
+import 'package:unipp/core/theme/app_responsive.dart';
 import 'package:unipp/core/theme/app_spacing.dart';
 import 'package:unipp/core/theme/app_text_styles.dart';
 import 'package:unipp/features/auth/controllers/auth_controller.dart';
@@ -43,7 +44,7 @@ class HamburgerMenu extends StatelessWidget {
                   AppAvatar(
                     url: user?.avatarUrl,
                     displayName: user?.displayName ?? '?',
-                    radius: 28,
+                    radius: AppResponsive.of(context).scale(28),
                   ),
                   const SizedBox(height: AppSpacing.md),
                   Text(

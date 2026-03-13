@@ -122,6 +122,7 @@ class ApiClient {
             // Refresh failed — clear tokens and redirect to login
             await _storage.deleteAll();
             await Get.offAllNamed('/welcome');
+            return handler.reject(error);
           }
         }
         return handler.next(error);
@@ -147,6 +148,10 @@ class ApiClient {
         data: {'refresh_token': refreshToken},
       );
       await _storage.write(key: 'access_token', value: response.data['access_token']);
+      final newRefresh = response.data['refresh_token'] as String?;
+      if (newRefresh != null) {
+        await _storage.write(key: 'refresh_token', value: newRefresh);
+      }
       _refreshCompleter!.complete(true);
       return true;
     } catch (_) {

@@ -95,7 +95,7 @@ class AuthService {
     }
   }
 
-  /// Link university email for Gmail users
+  /// Link university email for Gmail users — sends OTP to uni email
   Future<AuthResult> linkUniversityEmail(String uniEmail) async {
     try {
       await _api.post('/auth/link-university', data: {'uni_email': uniEmail});
@@ -104,6 +104,60 @@ class AuthService {
       return AuthResult(
         success: false,
         error: e.response?.data?['error'] as String? ?? 'Hata oluştu',
+      );
+    }
+  }
+
+  /// Verify university OTP (user is already logged in, uses Bearer token)
+  Future<AuthResult> verifyUniversityOtp({
+    required String uniEmail,
+    required String otp,
+  }) async {
+    try {
+      final response = await _api.post('/auth/verify-university-otp', data: {
+        'uni_email': uniEmail,
+        'otp': otp,
+      });
+
+      final data = response.data as Map<String, dynamic>;
+
+      // Save new tokens if returned
+      final accessToken = data['access_token'] as String?;
+      final refreshToken = data['refresh_token'] as String?;
+      if (accessToken != null && refreshToken != null) {
+        await _authManager.saveTokens(
+          accessToken: accessToken,
+          refreshToken: refreshToken,
+        );
+      }
+
+      // Update current user with university info
+      final currentUser = await _authManager.getCurrentUser();
+      if (currentUser != null) {
+        final domain = extractUniversityDomain(uniEmail);
+        final universityName = detectUniversity(uniEmail);
+        final userJson = currentUser.toJson();
+        userJson['uni_email'] = uniEmail;
+        userJson['uni_email_verified'] = true;
+        if (domain != null) userJson['university_domain'] = domain;
+        if (universityName != null) userJson['university_name'] = universityName;
+
+        // Merge server user data if available
+        if (data['user'] != null) {
+          final serverUser = Map<String, dynamic>.from(data['user'] as Map);
+          userJson.addAll(serverUser);
+        }
+
+        final updatedUser = AppUser.fromJson(userJson);
+        await _authManager.saveUser(updatedUser);
+        return AuthResult(success: true, user: updatedUser);
+      }
+
+      return const AuthResult(success: true);
+    } on DioException catch (e) {
+      return AuthResult(
+        success: false,
+        error: e.response?.data?['error'] as String? ?? 'Üniversite OTP doğrulama hatası',
       );
     }
   }

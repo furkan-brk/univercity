@@ -396,28 +396,33 @@ class _TweetComposerState extends State<_TweetComposer> {
     final content = _contentCtrl.text.trim();
     if (content.isEmpty) return;
     setState(() => _isPosting = true);
-    final postService = Get.find<PostService>();
-    final post = await postService.createPost(
-      content: content,
-      type: 'tweet',
-      scope: _scope,
-      latitude: _selectedLocation?.latitude,
-      longitude: _selectedLocation?.longitude,
-      locationName: _selectedLocation?.displayName,
-    );
-    setState(() => _isPosting = false);
-    if (post != null) {
-      if (Get.isRegistered<FeedController>()) {
-        Get.find<FeedController>().addPost(post);
+    try {
+      final postService = Get.find<PostService>();
+      final post = await postService.createPost(
+        content: content,
+        type: 'tweet',
+        scope: _scope,
+        latitude: _selectedLocation?.latitude,
+        longitude: _selectedLocation?.longitude,
+        locationName: _selectedLocation?.displayName,
+      );
+      if (post != null) {
+        if (Get.isRegistered<FeedController>()) {
+          Get.find<FeedController>().addPost(post);
+        }
+        // XP hook: refresh points after tweet creation (+10 XP)
+        if (Get.isRegistered<GamificationController>()) {
+          Get.find<GamificationController>().refreshPoints().ignore();
+        }
+        Get.back();
+        AppSnackbar.success('Paylaşıldı!', message: 'Gönderin yayınlandı');
+      } else {
+        AppSnackbar.error('Hata', message: 'Gönderi yayınlanamadı');
       }
-      // XP hook: refresh points after tweet creation (+10 XP)
-      if (Get.isRegistered<GamificationController>()) {
-        Get.find<GamificationController>().refreshPoints().ignore();
-      }
-      Get.back();
-      AppSnackbar.success('Paylaşıldı!', message: 'Gönderin yayınlandı');
-    } else {
-      AppSnackbar.error('Hata', message: 'Gönderi yayınlanamadı');
+    } catch (e) {
+      AppSnackbar.error('Hata', message: 'Gönderi yayınlanamadı: $e');
+    } finally {
+      if (mounted) setState(() => _isPosting = false);
     }
   }
 

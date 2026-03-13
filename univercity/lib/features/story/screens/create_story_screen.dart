@@ -6,6 +6,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:unipp/core/api/upload_service.dart';
 import 'package:unipp/core/theme/app_colors.dart';
 import 'package:unipp/core/theme/app_radius.dart';
+import 'package:unipp/core/theme/app_responsive.dart';
 import 'package:unipp/core/theme/app_text_styles.dart';
 import 'package:unipp/features/gamification/widgets/point_toast_widget.dart';
 import 'package:unipp/shared/widgets/app_snackbar.dart';
@@ -457,11 +458,12 @@ class _CircleButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final r = AppResponsive.of(context);
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        width: 40,
-        height: 40,
+        width: r.scale(40),
+        height: r.scale(40),
         decoration: BoxDecoration(
           color: AppColors.black.withValues(alpha: 0.38),
           shape: BoxShape.circle,

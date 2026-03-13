@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:unipp/core/theme/app_colors.dart';
 import 'package:unipp/core/theme/app_radius.dart';
+import 'package:unipp/core/theme/app_responsive.dart';
 import 'package:unipp/core/theme/app_text_styles.dart';
 import 'package:unipp/features/auth/controllers/auth_controller.dart';
 import 'package:unipp/features/profile/controllers/profile_controller.dart';
@@ -75,10 +76,12 @@ class _EditProfileState extends State<EditProfile> {
               )),
         ],
       ),
-      body: Form(
+      body: Builder(builder: (context) {
+        final r = AppResponsive.of(context);
+        return Form(
         key: _formKey,
         child: ListView(
-          padding: const EdgeInsets.all(20),
+          padding: EdgeInsets.all(r.screenPadding),
           children: [
             Text('Ad Soyad',
                 style: AppTextStyles.caption.copyWith(fontWeight: FontWeight.w600)),
@@ -125,7 +128,8 @@ class _EditProfileState extends State<EditProfile> {
             ),
           ],
         ),
-      ),
+      );
+      }),
     );
   }
 }

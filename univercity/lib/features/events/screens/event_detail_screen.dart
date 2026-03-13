@@ -8,6 +8,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:unipp/core/theme/app_colors.dart';
 import 'package:unipp/core/theme/app_gradients.dart';
 import 'package:unipp/core/theme/app_radius.dart';
+import 'package:unipp/core/theme/app_responsive.dart';
 import 'package:unipp/core/theme/app_text_styles.dart';
 import 'package:unipp/features/events/controllers/event_controller.dart';
 
@@ -97,7 +98,7 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
           slivers: [
             // Hero image sliver app bar — expandedHeight: 260
             SliverAppBar(
-              expandedHeight: 260,
+              expandedHeight: AppResponsive.of(context).scale(260),
               pinned: true,
               backgroundColor: AppColors.secondary,
               foregroundColor: AppColors.white,
@@ -127,8 +128,10 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
               ),
             ),
             SliverToBoxAdapter(
-              child: Padding(
-                padding: const EdgeInsets.all(20),
+              child: Builder(builder: (context) {
+                final r = AppResponsive.of(context);
+                return Padding(
+                padding: EdgeInsets.all(r.screenPadding),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -168,7 +171,7 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
                         ClipRRect(
                           borderRadius: BorderRadius.circular(AppRadius.md),
                           child: SizedBox(
-                            height: 180,
+                            height: r.scale(180),
                             child: Stack(
                               children: [
                                 GoogleMap(
@@ -206,7 +209,7 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
                         )
                       else if (_isGeocoding)
                         Container(
-                          height: 180,
+                          height: r.scale(180),
                           decoration: BoxDecoration(
                             color: AppColors.sectionBg,
                             borderRadius: BorderRadius.circular(AppRadius.md),
@@ -241,7 +244,8 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
                     const SizedBox(height: 100), // Space for FAB
                   ],
                 ),
-              ),
+                );
+              }),
             ),
           ],
         );
@@ -255,9 +259,11 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
             HapticFeedback.mediumImpact();
             _ctrl.toggleAttendance(event);
           },
-          child: Container(
+          child: Builder(builder: (context) {
+            final r = AppResponsive.of(context);
+            return Container(
             padding:
-                const EdgeInsets.symmetric(horizontal: 28, vertical: 15),
+                EdgeInsets.symmetric(horizontal: r.scale(28), vertical: r.scale(15)),
             decoration: BoxDecoration(
               gradient: event.isAttending
                   ? const LinearGradient(
@@ -305,7 +311,8 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
                 ),
               ],
             ),
-          ),
+            );
+          }),
         );
       }),
       floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
@@ -313,14 +320,17 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
   }
 
   Widget _buildGradientHeader() {
-    return Container(
+    return Builder(builder: (context) {
+      final r = AppResponsive.of(context);
+      return Container(
       decoration: const BoxDecoration(
         gradient: AppGradients.purpleDark,
       ),
       child: Center(
-        child: Icon(Icons.event, size: 72, color: AppColors.white.withValues(alpha: 0.54)),
+        child: Icon(Icons.event, size: r.scale(72), color: AppColors.white.withValues(alpha: 0.54)),
       ),
-    );
+      );
+    });
   }
 }
 

@@ -2,9 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:unipp/core/theme/app_colors.dart';
+import 'package:unipp/core/theme/app_responsive.dart';
 import 'package:unipp/core/theme/app_text_styles.dart';
-import 'package:unipp/features/gamification/widgets/level_ring_avatar.dart';
 import 'package:unipp/features/story/controllers/story_controller.dart';
+import 'package:unipp/shared/widgets/app_avatar.dart';
 import 'package:unipp/features/story/models/story_model.dart';
 import 'package:timeago/timeago.dart' as timeago;
 
@@ -139,7 +140,7 @@ class _StoryPageViewState extends State<StoryPageView> {
                   top: 0,
                   left: 0,
                   right: 0,
-                  height: 160,
+                  height: AppResponsive.of(context).scale(160),
                   child: Container(
                     decoration: BoxDecoration(
                       gradient: LinearGradient(
@@ -181,12 +182,10 @@ class _StoryPageViewState extends State<StoryPageView> {
                   right: 12,
                   child: Row(
                     children: [
-                      LevelRingAvatar(
-                        radius: 16,
-                        level: story.authorLevel,
+                      AppAvatar(
+                        radius: AppResponsive.of(context).scale(16),
                         displayName: story.authorUsername,
-                        imageUrl: story.authorAvatarUrl,
-                        glowEnabled: true,
+                        url: story.authorAvatarUrl,
                       ),
                       const SizedBox(width: 8),
                       Expanded(

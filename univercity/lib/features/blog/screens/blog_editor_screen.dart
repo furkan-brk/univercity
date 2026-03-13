@@ -6,6 +6,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:unipp/core/api/upload_service.dart';
 import 'package:unipp/core/theme/app_colors.dart';
 import 'package:unipp/core/theme/app_radius.dart';
+import 'package:unipp/core/theme/app_responsive.dart';
 import 'package:unipp/core/theme/app_text_styles.dart';
 import 'package:unipp/features/blog/models/blog_model.dart';
 import 'package:unipp/shared/widgets/app_snackbar.dart';
@@ -172,13 +173,15 @@ class _BlogEditorScreenState extends State<BlogEditorScreen> {
             // ── Cover image ───────────────────────────────────────────
             GestureDetector(
               onTap: _pickCoverImage,
-              child: _coverImage != null
+              child: Builder(builder: (context) {
+                final r = AppResponsive.of(context);
+                return _coverImage != null
                   ? Stack(
                       children: [
                         Image.file(
                           _coverImage!,
                           width: double.infinity,
-                          height: 200,
+                          height: r.scale(200),
                           fit: BoxFit.cover,
                         ),
                         // Overlay gradient
@@ -226,7 +229,7 @@ class _BlogEditorScreenState extends State<BlogEditorScreen> {
                     )
                   : Container(
                       width: double.infinity,
-                      height: 160,
+                      height: r.scale(160),
                       color: AppColors.inputFill,
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
@@ -242,7 +245,8 @@ class _BlogEditorScreenState extends State<BlogEditorScreen> {
                           ),
                         ],
                       ),
-                    ),
+                    );
+              }),
             ),
 
             Padding(
@@ -523,15 +527,18 @@ class _ToolbarButton extends StatelessWidget {
       message: tooltip,
       child: GestureDetector(
         onTap: onTap,
-        child: Container(
-          width: 36,
-          height: 36,
+        child: Builder(builder: (context) {
+          final r = AppResponsive.of(context);
+          return Container(
+          width: r.scale(36),
+          height: r.scale(36),
           decoration: BoxDecoration(
             color: AppColors.inputFill,
             borderRadius: BorderRadius.circular(AppRadius.xs),
           ),
-          child: Icon(icon, size: 18, color: AppColors.iconDefault),
-        ),
+          child: Icon(icon, size: r.scale(18), color: AppColors.iconDefault),
+        );
+        }),
       ),
     );
   }

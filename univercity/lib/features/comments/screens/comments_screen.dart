@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:unipp/core/theme/app_colors.dart';
 import 'package:unipp/core/theme/app_gradients.dart';
+import 'package:unipp/core/theme/app_responsive.dart';
 import 'package:unipp/core/theme/app_spacing.dart';
 import 'package:unipp/core/theme/app_text_styles.dart';
 import 'package:unipp/features/comments/controllers/comment_controller.dart';
@@ -134,17 +135,18 @@ class _CommentTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final r = AppResponsive.of(context);
     return GestureDetector(
       onLongPress: () => _showDeleteDialog(context),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        padding: EdgeInsets.symmetric(horizontal: r.screenPadding, vertical: 8),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             AppAvatar(
               url: comment.authorAvatarUrl,
               displayName: comment.authorUsername,
-              radius: 18,
+              radius: r.scale(18),
               bgColor: AppColors.universityBlueBg,
             ),
             AppSpacing.hMd,

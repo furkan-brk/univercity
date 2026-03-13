@@ -17,6 +17,7 @@ import 'package:unipp/shared/widgets/app_section_header.dart';
 import 'package:unipp/shared/widgets/app_university_badge.dart';
 import 'package:unipp/shared/widgets/app_user_tile.dart';
 import 'package:unipp/shared/widgets/skeleton_loader.dart';
+import 'package:unipp/routes/app_routes.dart';
 
 /// Nallagram-inspired Explore screen with:
 /// - Debounced search bar
@@ -483,9 +484,10 @@ class _UniversityCard extends StatelessWidget {
         color: Colors.transparent,
         child: InkWell(
           borderRadius: BorderRadius.circular(AppRadius.md),
-          onTap: () {
-            // TODO: navigate to university detail/feed
-          },
+          onTap: () => Get.toNamed(Routes.universityDetail, arguments: {
+            'name': university.name,
+            'city': university.city,
+          }),
           child: LayoutBuilder(builder: (context, _) {
             final r = AppResponsive.of(context);
             return Padding(

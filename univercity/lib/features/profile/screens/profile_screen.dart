@@ -7,12 +7,8 @@ import 'package:unipp/core/theme/app_spacing.dart';
 import 'package:unipp/core/theme/app_text_styles.dart';
 import 'package:unipp/features/auth/controllers/auth_controller.dart';
 import 'package:unipp/features/feed/widgets/post_card.dart';
-import 'package:unipp/features/gamification/controllers/gamification_controller.dart';
-import 'package:unipp/features/gamification/widgets/badge_showcase_widget.dart';
-import 'package:unipp/features/gamification/widgets/level_badge_widget.dart';
-import 'package:unipp/features/gamification/widgets/level_ring_avatar.dart';
-import 'package:unipp/features/gamification/widgets/points_card_widget.dart';
 import 'package:unipp/features/profile/controllers/profile_controller.dart';
+import 'package:unipp/shared/widgets/app_avatar.dart';
 import 'package:unipp/routes/app_routes.dart';
 import 'package:unipp/shared/widgets/app_empty_state.dart';
 
@@ -23,7 +19,6 @@ class Profile extends StatelessWidget {
   Widget build(BuildContext context) {
     final authController = Get.find<AuthController>();
     final profileController = Get.find<ProfileController>();
-    final gamificationController = Get.find<GamificationController>();
 
     final r = AppResponsive.of(context);
     return Obx(() {
@@ -35,7 +30,6 @@ class Profile extends StatelessWidget {
           onRefresh: () async {
             await profileController.refreshMyProfile();
             await profileController.loadMyPosts(refresh: true);
-            await gamificationController.fetchPoints();
           },
           child: CustomScrollView(
             slivers: [
@@ -44,20 +38,15 @@ class Profile extends StatelessWidget {
                   children: [
                     const SizedBox(height: AppSpacing.xxl),
 
-                    // ── Avatar with level ring ──────────────────────────
+                    // ── Avatar ───────────────────────────────────────
                     Stack(
                       alignment: Alignment.bottomRight,
                       children: [
-                        Obx(() {
-                          final pts = gamificationController.points.value;
-                          return LevelRingAvatar(
-                            imageUrl: user?.avatarUrl,
-                            displayName: user?.displayName ?? '?',
-                            level: pts?.level ?? 'newcomer',
-                            radius: r.profileAvatarRadius,
-                            glowEnabled: true,
-                          );
-                        }),
+                        AppAvatar(
+                          url: user?.avatarUrl,
+                          displayName: user?.displayName ?? '?',
+                          radius: r.profileAvatarRadius,
+                        ),
                         Semantics(
                           label: 'Profili düzenle',
                           button: true,
@@ -87,14 +76,6 @@ class Profile extends StatelessWidget {
                       user?.displayName ?? 'Kullanıcı',
                       style: AppTextStyles.h4,
                     ),
-                    const SizedBox(height: AppSpacing.xs),
-
-                    // ── Level badge ─────────────────────────────────────
-                    Obx(() {
-                      final pts = gamificationController.points.value;
-                      if (pts == null) return const SizedBox.shrink();
-                      return LevelBadgeWidget(userPoints: pts, compact: true);
-                    }),
                     const SizedBox(height: AppSpacing.xs),
 
                     // ── Username ────────────────────────────────────────
@@ -174,18 +155,6 @@ class Profile extends StatelessWidget {
                         ),
                       ),
                     ),
-                    const SizedBox(height: AppSpacing.lg),
-
-                    // ── Points card ─────────────────────────────────────
-                    Obx(() {
-                      final pts = gamificationController.points.value;
-                      if (pts == null) return const SizedBox.shrink();
-                      return PointsCardWidget(userPoints: pts);
-                    }),
-                    const SizedBox(height: AppSpacing.lg),
-
-                    // ── Badge showcase ──────────────────────────────────
-                    const BadgeShowcaseWidget(),
                     const SizedBox(height: AppSpacing.lg),
 
                     // ── Edit profile button ─────────────────────────────

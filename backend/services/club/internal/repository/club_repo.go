@@ -2,6 +2,7 @@ package repository
 
 import (
 	"context"
+	"fmt"
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -138,6 +139,13 @@ func (r *ClubRepo) Join(ctx context.Context, clubID, userID string) error {
 }
 
 func (r *ClubRepo) Leave(ctx context.Context, clubID, userID string) error {
+	// Prevent club owner from leaving
+	var ownerID string
+	err := r.db.QueryRow(ctx, `SELECT owner_id FROM clubs WHERE id = $1`, clubID).Scan(&ownerID)
+	if err == nil && ownerID == userID {
+		return fmt.Errorf("club owner cannot leave")
+	}
+
 	tx, err := r.db.Begin(ctx)
 	if err != nil {
 		return err

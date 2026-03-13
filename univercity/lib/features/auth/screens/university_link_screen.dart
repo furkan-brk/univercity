@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:unipp/core/theme/app_colors.dart';
 import 'package:unipp/core/theme/app_radius.dart';
+import 'package:unipp/core/theme/app_responsive.dart';
 import 'package:unipp/core/theme/app_text_styles.dart';
 import 'package:unipp/features/auth/controllers/auth_controller.dart';
 import 'package:unipp/routes/app_routes.dart';
@@ -38,7 +39,7 @@ class _UniversityLinkScreenState extends State<UniversityLinkScreen> {
           Routes.otp,
           arguments: {
             'email': email,
-            'mode': 'register', // uni link her zaman yeni doğrulama
+            'mode': 'university_link',
             'detected_university': _authController.detectedUniversity.value,
             'is_edu_email': _authController.isEduEmail.value,
           },
@@ -84,8 +85,10 @@ class _UniversityLinkScreenState extends State<UniversityLinkScreen> {
       ),
       body: SafeArea(
         child: LayoutBuilder(
-          builder: (context, constraints) => SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(horizontal: 28.0),
+          builder: (context, constraints) {
+            final r = AppResponsive.of(context);
+            return SingleChildScrollView(
+            padding: EdgeInsets.symmetric(horizontal: r.scale(28)),
             child: ConstrainedBox(
               constraints: BoxConstraints(minHeight: constraints.maxHeight),
               child: IntrinsicHeight(
@@ -164,7 +167,7 @@ class _UniversityLinkScreenState extends State<UniversityLinkScreen> {
                         children: [
                           SizedBox(
                             width: double.infinity,
-                            height: 52,
+                            height: r.scale(52),
                             child: ElevatedButton(
                               onPressed: _isValidEduEmail && !isLoading
                                   ? () => _authController.linkUniversityEmail(
@@ -215,7 +218,8 @@ class _UniversityLinkScreenState extends State<UniversityLinkScreen> {
                 ),
               ),
             ),
-          ),
+          );
+          },
         ),
       ),
     );

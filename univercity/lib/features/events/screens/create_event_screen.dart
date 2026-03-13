@@ -4,6 +4,7 @@ import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:intl/intl.dart';
 import 'package:unipp/core/theme/app_colors.dart';
 import 'package:unipp/core/theme/app_radius.dart';
+import 'package:unipp/core/theme/app_responsive.dart';
 import 'package:unipp/core/theme/app_text_styles.dart';
 import 'package:unipp/features/events/controllers/event_controller.dart';
 import 'package:unipp/features/events/widgets/location_picker_screen.dart';
@@ -114,8 +115,10 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
       ),
       body: Form(
         key: _formKey,
-        child: ListView(
-          padding: const EdgeInsets.all(20),
+        child: Builder(builder: (context) {
+          final r = AppResponsive.of(context);
+          return ListView(
+          padding: EdgeInsets.all(r.screenPadding),
           children: [
             // Title
             const _SectionLabel('Etkinlik Adı'),
@@ -165,7 +168,7 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
               ClipRRect(
                 borderRadius: BorderRadius.circular(AppRadius.sm),
                 child: SizedBox(
-                  height: 150,
+                  height: r.scale(150),
                   child: GoogleMap(
                     initialCameraPosition: CameraPosition(
                       target: _pickedLatLng!,
@@ -205,7 +208,7 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
             // Submit
             SizedBox(
               width: double.infinity,
-              height: 52,
+              height: r.scale(52),
               child: ElevatedButton(
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.primary,
@@ -236,7 +239,8 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
             ),
             const SizedBox(height: 40),
           ],
-        ),
+        );
+        }),
       ),
     );
   }

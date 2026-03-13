@@ -11,10 +11,12 @@ type Event struct {
 	CreatorID    *string `json:"creator_id,omitempty"`
 	Location     *string `json:"location,omitempty"`
 	EventDate    time.Time `json:"event_date"`
-	MaxAttendees *int    `json:"max_attendees,omitempty"`
-	CreatedAt    time.Time `json:"created_at"`
+	MaxAttendees  *int    `json:"max_attendees,omitempty"`
+	AttendeeCount int    `json:"attendee_count"`
+	ImageURL      *string `json:"image_url,omitempty"`
+	CreatedAt     time.Time `json:"created_at"`
 	// Computed fields (not in DB)
-	IsAttending  bool `json:"is_attending"`
+	IsAttending   bool `json:"is_attending"`
 }
 
 type EventAttendee struct {

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:unipp/core/theme/app_colors.dart';
+import 'package:unipp/core/theme/app_responsive.dart';
 import 'package:unipp/core/theme/app_text_styles.dart';
 import 'package:unipp/features/chat/controllers/chat_controller.dart';
 import 'package:unipp/features/profile/services/user_service.dart';
@@ -134,7 +135,7 @@ class _NewMessageChatState extends State<NewMessageChat> {
           leading: AppAvatar(
             url: user.avatarUrl,
             displayName: user.displayName,
-            radius: 24,
+            radius: AppResponsive.of(context).scale(24),
           ),
           title: Text(
             user.displayName,

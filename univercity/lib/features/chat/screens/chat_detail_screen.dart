@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:unipp/core/theme/app_animations.dart';
 import 'package:unipp/core/theme/app_colors.dart';
 import 'package:unipp/core/theme/app_radius.dart';
+import 'package:unipp/core/theme/app_responsive.dart';
 import 'package:unipp/core/theme/app_spacing.dart';
 import 'package:unipp/core/theme/app_text_styles.dart';
 import 'package:unipp/features/chat/controllers/chat_controller.dart';
@@ -93,7 +94,7 @@ class ChatDetailScreen extends GetView<ChatController> {
             Stack(
               children: [
                 CircleAvatar(
-                  radius: 18,
+                  radius: AppResponsive.of(context).scale(18),
                   backgroundColor: AppColors.avatarFallbackBg,
                   backgroundImage:
                       controller.currentParticipantAvatar.value != null
@@ -117,8 +118,8 @@ class ChatDetailScreen extends GetView<ChatController> {
                     bottom: 0,
                     right: 0,
                     child: Container(
-                      width: 10,
-                      height: 10,
+                      width: AppResponsive.of(context).scale(10),
+                      height: AppResponsive.of(context).scale(10),
                       decoration: BoxDecoration(
                         color: AppColors.online,
                         shape: BoxShape.circle,
@@ -471,11 +472,14 @@ class _AttachmentOption extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          CircleAvatar(
-            radius: 28,
+          Builder(builder: (context) {
+            final r = AppResponsive.of(context);
+            return CircleAvatar(
+            radius: r.scale(28),
             backgroundColor: color.withValues(alpha: 0.12),
-            child: Icon(icon, color: color, size: 24),
-          ),
+            child: Icon(icon, color: color, size: r.scale(24)),
+          );
+          }),
           AppSpacing.vSm,
           Text(
             label,

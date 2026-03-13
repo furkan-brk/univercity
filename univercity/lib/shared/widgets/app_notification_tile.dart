@@ -75,7 +75,7 @@ class AppNotificationTile extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _buildMessage(r),
+                  _buildMessage(context, r),
                   const SizedBox(height: AppSpacing.xs),
                   Text(
                     timeago.format(notification.createdAt, locale: locale),
@@ -96,7 +96,7 @@ class AppNotificationTile extends StatelessWidget {
     );
   }
 
-  Widget _buildMessage(AppResponsive r) {
+  Widget _buildMessage(BuildContext context, AppResponsive r) {
     final actorStyle = AppTextStyles.notifActor.copyWith(
       fontSize: r.sp(AppTextStyles.notifActor.fontSize ?? 13),
     );
@@ -139,6 +139,7 @@ class AppNotificationTile extends StatelessWidget {
     return RichText(
       maxLines: 2,
       overflow: TextOverflow.ellipsis,
+      textScaler: MediaQuery.textScalerOf(context),
       text: TextSpan(
         children: [
           TextSpan(text: '$icon ', style: TextStyle(fontSize: r.sp(14))),

@@ -96,6 +96,9 @@ func (h *ClubHandler) LeaveClub(c *fiber.Ctx) error {
 	userID := mw.CurrentUserID(c)
 
 	if err := h.repo.Leave(c.Context(), clubID, userID); err != nil {
+		if err.Error() == "club owner cannot leave" {
+			return c.Status(400).JSON(fiber.Map{"error": "Kulüp sahibi ayrılamaz"})
+		}
 		return c.Status(500).JSON(fiber.Map{"error": "leave failed"})
 	}
 	return c.JSON(fiber.Map{"message": "left"})

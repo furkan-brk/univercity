@@ -57,6 +57,12 @@ CREATE TABLE IF NOT EXISTS story_views (
 );
 `
 
+const sprintLocationMigration = `
+ALTER TABLE posts ADD COLUMN IF NOT EXISTS latitude DOUBLE PRECISION;
+ALTER TABLE posts ADD COLUMN IF NOT EXISTS longitude DOUBLE PRECISION;
+ALTER TABLE posts ADD COLUMN IF NOT EXISTS location_name TEXT;
+`
+
 const indexMigration = `
 CREATE INDEX IF NOT EXISTS idx_posts_university_id ON posts(university_id);
 CREATE INDEX IF NOT EXISTS idx_posts_scope ON posts(scope);
@@ -125,6 +131,10 @@ func main() {
 	if _, err := db.Exec(ctx, sprintBMigration); err != nil {
 		log.Printf("WARNING: sprintB migration: %v", err)
 	}
+	// Apply location columns migration (idempotent)
+	if _, err := db.Exec(ctx, sprintLocationMigration); err != nil {
+		log.Printf("WARNING: location migration: %v", err)
+	}
 	// Apply database indexes (idempotent)
 	if _, err := db.Exec(ctx, indexMigration); err != nil {
 		log.Printf("WARNING: index migration: %v", err)
@@ -137,6 +147,12 @@ func main() {
 	h := handler.New(db)
 	sh := handler.NewStoryHandler(db)
 	ch := handler.NewCommentHandler(db)
+	uh := handler.NewUploadHandler()
+
+	// Upload routes
+	upload := app.Group("/upload")
+	upload.Post("/file", handler.AuthMiddleware, uh.UploadFile)
+	app.Static("/upload/files", "./uploads")
 
 	content := app.Group("/content")
 

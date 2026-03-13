@@ -5,6 +5,7 @@ import 'package:unipp/core/theme/app_animations.dart';
 import 'package:unipp/core/theme/app_colors.dart';
 import 'package:unipp/core/theme/app_gradients.dart';
 import 'package:unipp/core/theme/app_radius.dart';
+import 'package:unipp/core/theme/app_responsive.dart';
 import 'package:unipp/core/theme/app_shadows.dart';
 import 'package:unipp/core/theme/app_spacing.dart';
 import 'package:unipp/core/theme/app_text_styles.dart';
@@ -90,13 +91,14 @@ class _ClubDetailScreenState extends State<ClubDetailScreen> {
   }
 
   Widget _buildHeader(Club club) {
+    final r = AppResponsive.of(context);
     return Center(
       child: Column(
         children: [
           // Avatar with gradient ring
           Container(
-            width: 104,
-            height: 104,
+            width: r.scale(104),
+            height: r.scale(104),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(AppRadius.full),
               gradient: AppGradients.storyUnviewed,
@@ -110,7 +112,7 @@ class _ClubDetailScreenState extends State<ClubDetailScreen> {
               ),
               padding: const EdgeInsets.all(2),
               child: AppAvatar(
-                radius: 46,
+                radius: r.scale(46),
                 url: club.logoUrl,
                 displayName: club.name,
                 bgColor: AppColors.universityBlueBg,
@@ -139,8 +141,8 @@ class _ClubDetailScreenState extends State<ClubDetailScreen> {
           AppSpacing.vLg,
           // Join/Leave gradient pill button
           SizedBox(
-            width: 200,
-            height: 48,
+            width: r.scale(200),
+            height: r.scale(48),
             child: GestureDetector(
               onTap: () {
                 HapticFeedback.mediumImpact();
@@ -237,6 +239,7 @@ class _MemberTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ringColor = _roleFgColor(member.role);
+    final r = AppResponsive.of(context);
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 6),
@@ -244,8 +247,8 @@ class _MemberTile extends StatelessWidget {
         children: [
           // Gradient ring avatar
           Container(
-            width: 44,
-            height: 44,
+            width: r.scale(44),
+            height: r.scale(44),
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               gradient: LinearGradient(

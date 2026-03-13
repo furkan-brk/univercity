@@ -73,24 +73,32 @@ class ClubController extends GetxController {
   }
 
   Future<void> joinClub(String id) async {
-    final success = await _clubService.joinClub(id);
-    if (success) {
-      await fetchClub(id);
-      await fetchClubs();
-      AppSnackbar.success('Kulübe katıldınız');
-    } else {
-      AppSnackbar.error('Kulübe katılamadı');
+    try {
+      final success = await _clubService.joinClub(id);
+      if (success) {
+        await fetchClub(id);
+        await fetchClubs();
+        AppSnackbar.success('Kulübe katıldınız');
+      } else {
+        AppSnackbar.error('Kulübe katılamadı');
+      }
+    } catch (_) {
+      AppSnackbar.error('Kulübe katılırken hata oluştu');
     }
   }
 
   Future<void> leaveClub(String id) async {
-    final success = await _clubService.leaveClub(id);
-    if (success) {
-      await fetchClub(id);
-      await fetchClubs();
-      AppSnackbar.success('Kulüpten ayrıldınız');
-    } else {
-      AppSnackbar.error('Kulüpten ayrılamadı');
+    try {
+      final success = await _clubService.leaveClub(id);
+      if (success) {
+        await fetchClub(id);
+        await fetchClubs();
+        AppSnackbar.success('Kulüpten ayrıldınız');
+      } else {
+        AppSnackbar.error('Kulüpten ayrılamadı');
+      }
+    } catch (_) {
+      AppSnackbar.error('Kulüpten ayrılırken hata oluştu');
     }
   }
 }

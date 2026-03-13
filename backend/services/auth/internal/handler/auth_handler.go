@@ -53,39 +53,7 @@ func (h *AuthHandler) verifyAndDeleteOTP(ctx context.Context, email, code string
 }
 
 // ─── JWT ─────────────────────────────────────────────────────────────────────
-
-type jwtClaims struct {
-	UserID       string `json:"user_id"`
-	UniversityID string `json:"university_id"`
-	Role         string `json:"role"`
-	Username     string `json:"username"`
-	jwt.RegisteredClaims
-}
-
-func generateTokens(userID, universityID, role, username string) (access, refresh string, err error) {
-	accessToken := jwt.NewWithClaims(jwt.SigningMethodHS256, jwtClaims{
-		UserID:       userID,
-		UniversityID: universityID,
-		Role:         role,
-		Username:     username,
-		RegisteredClaims: jwt.RegisteredClaims{
-			ExpiresAt: jwt.NewNumericDate(time.Now().Add(15 * time.Minute)),
-			IssuedAt:  jwt.NewNumericDate(time.Now()),
-		},
-	})
-	access, err = accessToken.SignedString(jwtpkg.Secret())
-	if err != nil {
-		return
-	}
-
-	refreshToken := jwt.NewWithClaims(jwt.SigningMethodHS256, jwt.RegisteredClaims{
-		Subject:   userID,
-		ExpiresAt: jwt.NewNumericDate(time.Now().Add(30 * 24 * time.Hour)),
-		IssuedAt:  jwt.NewNumericDate(time.Now()),
-	})
-	refresh, err = refreshToken.SignedString(jwtpkg.Secret())
-	return
-}
+// Uses jwtpkg.Claims and jwtpkg.Generate from the shared pkg/jwt package.
 
 // ─── Handlers ────────────────────────────────────────────────────────────────
 
@@ -180,7 +148,7 @@ func (h *AuthHandler) VerifyOTP(c *fiber.Ctx) error {
 	if user.UniversityID != nil {
 		uniIDStr = *user.UniversityID
 	}
-	access, refresh, err := generateTokens(user.ID, uniIDStr, user.Role, user.Username)
+	access, refresh, err := jwtpkg.Generate(user.ID, uniIDStr, user.Role, user.Username)
 	if err != nil {
 		return c.Status(500).JSON(fiber.Map{"error": "token generation failed"})
 	}
@@ -285,7 +253,7 @@ func (h *AuthHandler) RefreshToken(c *fiber.Ctx) error {
 		uniIDStr = *user.UniversityID
 	}
 
-	access, refresh, err := generateTokens(user.ID, uniIDStr, user.Role, user.Username)
+	access, refresh, err := jwtpkg.Generate(user.ID, uniIDStr, user.Role, user.Username)
 	if err != nil {
 		return c.Status(500).JSON(fiber.Map{"error": "token generation failed"})
 	}
@@ -304,16 +272,10 @@ func (h *AuthHandler) VerifyUniversityOTP(c *fiber.Ctx) error {
 		return c.Status(401).JSON(fiber.Map{"error": "unauthorized"})
 	}
 	tokenStr := strings.TrimPrefix(auth, "Bearer ")
-	token, err := jwt.ParseWithClaims(tokenStr, &jwtClaims{}, func(t *jwt.Token) (any, error) {
-		if _, ok := t.Method.(*jwt.SigningMethodHMAC); !ok {
-			return nil, fmt.Errorf("unexpected signing method")
-		}
-		return jwtpkg.Secret(), nil
-	})
-	if err != nil || !token.Valid {
+	claims, err := jwtpkg.Validate(tokenStr)
+	if err != nil {
 		return c.Status(401).JSON(fiber.Map{"error": "invalid token"})
 	}
-	claims := token.Claims.(*jwtClaims)
 	userID := claims.UserID
 
 	var body struct {
@@ -351,7 +313,7 @@ func (h *AuthHandler) VerifyUniversityOTP(c *fiber.Ctx) error {
 	if universityID != nil {
 		uniIDStr = *universityID
 	}
-	access, refresh, err := generateTokens(userID, uniIDStr, claims.Role, claims.Username)
+	access, refresh, err := jwtpkg.Generate(userID, uniIDStr, claims.Role, claims.Username)
 	if err != nil {
 		return c.Status(500).JSON(fiber.Map{"error": "token generation failed"})
 	}
