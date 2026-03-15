@@ -1,4 +1,4 @@
-enum MessageStatus { sent, delivered, read }
+enum MessageStatus { sending, failed, sent, delivered, read }
 
 class ChatConversation {
   final String id;
@@ -70,22 +70,26 @@ class ChatMessage {
   final String id;
   final String conversationId;
   final String senderId;
-  final String? senderName;
-  final String text;
+  final String? senderUsername;
+  final String content;
+  final String type;
   final DateTime createdAt;
   final bool isMe;
   final MessageStatus status;
+  final DateTime? readAt;
   final String? replyToId;
 
   const ChatMessage({
     required this.id,
     required this.conversationId,
     required this.senderId,
-    this.senderName,
-    required this.text,
+    this.senderUsername,
+    required this.content,
+    this.type = 'text',
     required this.createdAt,
     required this.isMe,
     this.status = MessageStatus.sent,
+    this.readAt,
     this.replyToId,
   });
 
@@ -94,13 +98,17 @@ class ChatMessage {
       id: json['id'] as String? ?? '',
       conversationId: json['conversation_id'] as String? ?? '',
       senderId: json['sender_id'] as String? ?? '',
-      senderName: json['sender_username'] as String? ?? json['sender_name'] as String?,
-      text: json['content'] as String? ?? json['text'] as String? ?? '',
+      senderUsername: json['sender_username'] as String?,
+      content: json['content'] as String? ?? '',
+      type: json['type'] as String? ?? 'text',
       createdAt: json['created_at'] != null
           ? DateTime.parse(json['created_at'] as String)
           : DateTime.now(),
       isMe: json['is_me'] as bool? ?? false,
       status: _statusFromString(json['status'] as String? ?? 'sent'),
+      readAt: json['read_at'] != null
+          ? DateTime.parse(json['read_at'] as String)
+          : null,
       replyToId: json['reply_to_id'] as String?,
     );
   }
@@ -109,16 +117,50 @@ class ChatMessage {
         'id': id,
         'conversation_id': conversationId,
         'sender_id': senderId,
-        'sender_username': senderName,
-        'content': text,
+        'sender_username': senderUsername,
+        'content': content,
+        'type': type,
         'created_at': createdAt.toIso8601String(),
         'is_me': isMe,
         'status': status.name,
+        'read_at': readAt?.toIso8601String(),
         'reply_to_id': replyToId,
       };
 
+  ChatMessage copyWith({
+    String? id,
+    String? conversationId,
+    String? senderId,
+    String? senderUsername,
+    String? content,
+    String? type,
+    DateTime? createdAt,
+    bool? isMe,
+    MessageStatus? status,
+    DateTime? readAt,
+    String? replyToId,
+  }) {
+    return ChatMessage(
+      id: id ?? this.id,
+      conversationId: conversationId ?? this.conversationId,
+      senderId: senderId ?? this.senderId,
+      senderUsername: senderUsername ?? this.senderUsername,
+      content: content ?? this.content,
+      type: type ?? this.type,
+      createdAt: createdAt ?? this.createdAt,
+      isMe: isMe ?? this.isMe,
+      status: status ?? this.status,
+      readAt: readAt ?? this.readAt,
+      replyToId: replyToId ?? this.replyToId,
+    );
+  }
+
   static MessageStatus _statusFromString(String s) {
     switch (s) {
+      case 'sending':
+        return MessageStatus.sending;
+      case 'failed':
+        return MessageStatus.failed;
       case 'delivered':
         return MessageStatus.delivered;
       case 'read':

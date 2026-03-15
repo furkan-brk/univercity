@@ -61,3 +61,30 @@ func (h *GamificationHandler) GetBadges(c *fiber.Ctx) error {
 	}
 	return c.JSON(fiber.Map{"badges": badges})
 }
+
+// POST /user/gamification/add-points (internal or authenticated)
+// Allows awarding points from any service via HTTP.
+func (h *GamificationHandler) AddPoints(c *fiber.Ctx) error {
+	userID := mw.CurrentUserID(c)
+	var body struct {
+		Points int    `json:"points"`
+		Reason string `json:"reason"`
+	}
+	if err := c.BodyParser(&body); err != nil {
+		return c.Status(400).JSON(fiber.Map{"error": "invalid body"})
+	}
+	if body.Points <= 0 || body.Points > 100 {
+		return c.Status(400).JSON(fiber.Map{"error": "points must be between 1 and 100"})
+	}
+
+	if err := h.repo.AddPoints(c.Context(), userID, body.Points, body.Reason); err != nil {
+		return c.Status(500).JSON(fiber.Map{"error": "add points failed"})
+	}
+
+	// Return updated points
+	points, err := h.repo.GetPoints(c.Context(), userID)
+	if err != nil {
+		return c.Status(500).JSON(fiber.Map{"error": "fetch points failed"})
+	}
+	return c.JSON(points)
+}

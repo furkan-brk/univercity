@@ -1,4 +1,6 @@
+import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
+import 'package:unipp/core/api/api_exception.dart';
 import 'package:unipp/features/activity/models/notification_model.dart';
 import 'package:unipp/features/activity/services/activity_service.dart';
 import 'package:unipp/features/profile/services/user_service.dart';
@@ -42,7 +44,12 @@ class ActivityController extends GetxController {
       final stats = await _activityService.getStats();
       newFollowers.value = stats['new_followers'] ?? 0;
       unfollowed.value = stats['unfollowed'] ?? 0;
-    } catch (_) {
+    } on ApiException catch (e) {
+      debugPrint('ActivityController._loadStats API error: $e');
+      newFollowers.value = 0;
+      unfollowed.value = 0;
+    } catch (e) {
+      debugPrint('ActivityController._loadStats unexpected error: $e');
       newFollowers.value = 0;
       unfollowed.value = 0;
     }
@@ -53,7 +60,11 @@ class ActivityController extends GetxController {
     try {
       final results = await _userService.searchUsers('');
       suggestions.assignAll(results);
-    } catch (_) {
+    } on ApiException catch (e) {
+      debugPrint('ActivityController._loadSuggestions API error: $e');
+      suggestions.clear();
+    } catch (e) {
+      debugPrint('ActivityController._loadSuggestions unexpected error: $e');
       suggestions.clear();
     } finally {
       isLoading.value = false;
@@ -67,8 +78,11 @@ class ActivityController extends GetxController {
       final result = await _activityService.getNotifications();
       notifications.assignAll(result);
       _applyFilter();
+    } on ApiException catch (e) {
+      notificationsError.value = e.message;
     } catch (e) {
-      notificationsError.value = e.toString();
+      debugPrint('ActivityController._loadNotifications unexpected error: $e');
+      notificationsError.value = 'Beklenmeyen bir hata oluştu';
     } finally {
       notificationsLoading.value = false;
     }

@@ -1,6 +1,7 @@
 package hub
 
 import (
+	"encoding/json"
 	"log"
 	"time"
 
@@ -10,22 +11,44 @@ import (
 const (
 	writeWait  = 10 * time.Second
 	pongWait   = 60 * time.Second
-	pingPeriod = (pongWait * 9) / 10
+	pingPeriod = 30 * time.Second
 	maxMsgSize = 4096
 )
 
+// IncomingMessage represents a message received from a WebSocket client.
+type IncomingMessage struct {
+	Type           string `json:"type"`            // "typing", "read", "ping"
+	ConversationID string `json:"conversation_id"` // required for typing/read
+	MessageID      string `json:"message_id"`      // required for read receipts
+}
+
+// MessageHandler is a callback invoked by the client when it receives
+// a typed message from the WebSocket connection.
+type MessageHandler func(userID string, msg IncomingMessage)
+
 type Client struct {
-	UserID string
-	hub    *Hub
-	conn   *websocket.Conn
-	send   chan []byte
+	UserID    string
+	hub       *Hub
+	conn      *websocket.Conn
+	send      chan []byte
+	onMessage MessageHandler
 }
 
 func NewClient(userID string, hub *Hub, conn *websocket.Conn) *Client {
-	return &Client{UserID: userID, hub: hub, conn: conn, send: make(chan []byte, 32)}
+	return &Client{
+		UserID: userID,
+		hub:    hub,
+		conn:   conn,
+		send:   make(chan []byte, 32),
+	}
 }
 
-// ReadPump reads from WS and discards (chat send goes via REST)
+// SetMessageHandler sets the handler for incoming client messages.
+func (c *Client) SetMessageHandler(h MessageHandler) {
+	c.onMessage = h
+}
+
+// ReadPump reads from WS and dispatches typed messages to the handler.
 func (c *Client) ReadPump() {
 	defer func() {
 		c.hub.Unregister(c)
@@ -38,14 +61,35 @@ func (c *Client) ReadPump() {
 		return nil
 	})
 	for {
-		_, _, err := c.conn.ReadMessage()
+		_, data, err := c.conn.ReadMessage()
 		if err != nil {
 			break
+		}
+
+		// Try to parse as a typed message
+		var msg IncomingMessage
+		if err := json.Unmarshal(data, &msg); err != nil {
+			continue // ignore malformed messages
+		}
+
+		// Handle client-side pong/ping as application-level keepalive
+		if msg.Type == "ping" {
+			pong, _ := json.Marshal(map[string]string{"event": "pong"})
+			select {
+			case c.send <- pong:
+			default:
+			}
+			continue
+		}
+
+		// Dispatch to handler
+		if c.onMessage != nil && msg.Type != "" {
+			c.onMessage(c.UserID, msg)
 		}
 	}
 }
 
-// WritePump writes queued messages to the client.
+// WritePump writes queued messages to the client and sends periodic pings.
 func (c *Client) WritePump() {
 	ticker := time.NewTicker(pingPeriod)
 	defer func() {

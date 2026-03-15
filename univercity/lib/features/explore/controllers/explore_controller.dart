@@ -1,5 +1,7 @@
 import 'dart:async';
+import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
+import 'package:hive/hive.dart';
 import 'package:unipp/core/api/api_exception.dart';
 import 'package:unipp/features/explore/services/explore_service.dart';
 import 'package:unipp/features/feed/models/post_model.dart';
@@ -33,11 +35,15 @@ class ExploreController extends GetxController {
   // ── Tab state ──────────────────────────────────────────────────────────
   final currentTab = ExploreTab.trending.obs;
 
+  // ── Search history ────────────────────────────────────────────────────
+  final searchHistory = <String>[].obs;
+
   Timer? _debounce;
 
   @override
   void onInit() {
     super.onInit();
+    _loadSearchHistory();
     _loadInitialData();
   }
 
@@ -65,7 +71,7 @@ class ExploreController extends GetxController {
     } on ApiException catch (e) {
       errorMessage.value = e.message;
     } catch (_) {
-      errorMessage.value = 'Beklenmeyen bir hata olustu';
+      errorMessage.value = 'Beklenmeyen bir hata oluştu';
     } finally {
       trendingLoading.value = false;
     }
@@ -79,7 +85,7 @@ class ExploreController extends GetxController {
     } on ApiException catch (e) {
       errorMessage.value = e.message;
     } catch (_) {
-      errorMessage.value = 'Beklenmeyen bir hata olustu';
+      errorMessage.value = 'Beklenmeyen bir hata oluştu';
     } finally {
       universitiesLoading.value = false;
     }
@@ -89,10 +95,12 @@ class ExploreController extends GetxController {
     try {
       final tags = await _service.getTrendingTags();
       trendingTags.assignAll(tags);
-    } on ApiException catch (_) {
-      // Tags are non-critical; silently ignore
-    } catch (_) {
-      // Tags are non-critical; silently ignore
+    } on ApiException catch (e) {
+      // Tags are non-critical but log for debugging
+      debugPrint('ExploreController.loadTrendingTags API error: $e');
+    } catch (e) {
+      // Tags are non-critical but log for debugging
+      debugPrint('ExploreController.loadTrendingTags unexpected error: $e');
     }
   }
 
@@ -122,12 +130,60 @@ class ExploreController extends GetxController {
       ]);
       searchResults.assignAll(results[0] as List<Post>);
       userResults.assignAll(results[1] as List<AppUser>);
+      // Save to search history after successful search (fire-and-forget)
+      _saveSearch(query).ignore();
     } on ApiException catch (e) {
       errorMessage.value = e.message;
     } catch (_) {
-      errorMessage.value = 'Arama sirasinda bir hata olustu';
+      errorMessage.value = 'Arama sırasında bir hata oluştu';
     } finally {
       isSearching.value = false;
+    }
+  }
+
+  // ── Search history persistence ──────────────────────────────────────────
+  void _loadSearchHistory() {
+    try {
+      final box = Hive.box('settings');
+      final history = (box.get('search_history') as List<dynamic>?)?.cast<String>() ?? [];
+      searchHistory.assignAll(history);
+    } catch (e) {
+      debugPrint('ExploreController._loadSearchHistory error: $e');
+    }
+  }
+
+  Future<void> _saveSearch(String query) async {
+    if (query.trim().isEmpty) return;
+    try {
+      final box = Hive.box('settings');
+      List<String> history = (box.get('search_history') as List<dynamic>?)?.cast<String>() ?? [];
+      history.remove(query); // Remove duplicate
+      history.insert(0, query);
+      if (history.length > 10) history = history.sublist(0, 10);
+      await box.put('search_history', history);
+      searchHistory.assignAll(history);
+    } catch (e) {
+      debugPrint('ExploreController._saveSearch error: $e');
+    }
+  }
+
+  Future<void> clearSearchHistory() async {
+    try {
+      final box = Hive.box('settings');
+      await box.delete('search_history');
+      searchHistory.clear();
+    } catch (e) {
+      debugPrint('ExploreController.clearSearchHistory error: $e');
+    }
+  }
+
+  void removeSearchHistoryItem(String query) {
+    searchHistory.remove(query);
+    try {
+      final box = Hive.box('settings');
+      box.put('search_history', searchHistory.toList());
+    } catch (e) {
+      debugPrint('ExploreController.removeSearchHistoryItem error: $e');
     }
   }
 

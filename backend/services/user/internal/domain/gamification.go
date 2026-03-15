@@ -26,14 +26,15 @@ type LeaderboardEntry struct {
 }
 
 type Badge struct {
-	ID             string     `json:"id"`
-	Name           string     `json:"name"`
-	Description    string     `json:"description"`
-	IconURL        string     `json:"icon_url"`
-	Category       string     `json:"category"`
-	RequiredPoints int        `json:"required_points"`
-	IsEarned       bool       `json:"is_earned"`
-	EarnedAt       *time.Time `json:"earned_at"`
+	ID              string     `json:"id"`
+	Name            string     `json:"name"`
+	Description     string     `json:"description"`
+	IconURL         string     `json:"icon_url"`
+	Category        string     `json:"category"`
+	RequiredPoints  int        `json:"required_points"`
+	IsEarned        bool       `json:"is_earned"`
+	EarnedAt        *time.Time `json:"earned_at"`
+	CurrentProgress int        `json:"current_progress"`
 }
 
 func LevelFromPoints(points int) (level int, name string) {

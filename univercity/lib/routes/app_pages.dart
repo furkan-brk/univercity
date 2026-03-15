@@ -76,7 +76,7 @@ class AppPages {
     ),
     GetPage(
       name: Routes.blog,
-      page: () => BlogHome(),
+      page: () => const BlogHome(),
     ),
     GetPage(
       name: Routes.createPost,

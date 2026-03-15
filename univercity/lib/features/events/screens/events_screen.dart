@@ -35,7 +35,7 @@ class EventsScreen extends StatelessWidget {
                 child: Row(
                   children: [
                     AppChip(
-                      label: 'Tumunu Goster',
+                      label: 'Tümünü Göster',
                       isSelected:
                           controller.currentUniversityId.value == null,
                       onTap: () => controller.filterByUniversity(null),
@@ -76,8 +76,8 @@ class EventsScreen extends StatelessWidget {
         if (controller.events.isEmpty) {
           return AppEmptyState(
             icon: Icons.event_outlined,
-            title: 'Henuz etkinlik yok',
-            subtitle: 'Yeni etkinlikler burada gorunecek',
+            title: 'Henüz etkinlik yok',
+            subtitle: 'Yeni etkinlikler burada görünecek',
             onRefresh: () => controller.fetchEvents(refresh: true),
           );
         }
@@ -111,8 +111,8 @@ class _EventCard extends StatelessWidget {
 
   String _formatDate(DateTime date) {
     final months = [
-      'Oca', 'Sub', 'Mar', 'Nis', 'May', 'Haz',
-      'Tem', 'Agu', 'Eyl', 'Eki', 'Kas', 'Ara'
+      'Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz',
+      'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'
     ];
     return '${date.day} ${months[date.month - 1]} ${date.year}';
   }
@@ -195,7 +195,7 @@ class _EventCard extends StatelessWidget {
                       const SizedBox(width: 4),
                       if (event.maxAttendees != null)
                         Text(
-                          'Maks ${event.maxAttendees} kisi',
+                          'Maks ${event.maxAttendees} kişi',
                           style: AppTextStyles.meta,
                         ),
                       const Spacer(),
@@ -215,7 +215,7 @@ class _EventCard extends StatelessWidget {
                                 : null,
                           ),
                           child: Text(
-                            event.isAttending ? 'Katiliyorum' : 'Katil',
+                            event.isAttending ? 'Katılıyorum' : 'Katıl',
                             style: AppTextStyles.buttonLabel.copyWith(
                               color: event.isAttending
                                   ? AppColors.verified

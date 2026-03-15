@@ -48,9 +48,9 @@ class BlogCategory {
 }
 
 const List<BlogCategory> blogCategories = [
-  BlogCategory(name: 'Tumu', color: Color(0xFF1A1A2E), icon: Icons.apps_rounded),
-  BlogCategory(name: 'Yazilim', color: Color(0xFFE91E63), icon: Icons.code_rounded),
-  BlogCategory(name: 'Tasarim', color: Color(0xFF4CAF50), icon: Icons.palette_rounded),
+  BlogCategory(name: 'Tümü', color: Color(0xFF1A1A2E), icon: Icons.apps_rounded),
+  BlogCategory(name: 'Yazılım', color: Color(0xFFE91E63), icon: Icons.code_rounded),
+  BlogCategory(name: 'Tasarım', color: Color(0xFF4CAF50), icon: Icons.palette_rounded),
   BlogCategory(name: 'Kariyer', color: Color(0xFFFF5722), icon: Icons.trending_up_rounded),
   BlogCategory(name: 'Bilim', color: Color(0xFF2196F3), icon: Icons.science_rounded),
   BlogCategory(name: 'Seyahat', color: Color(0xFF00BCD4), icon: Icons.flight_rounded),
@@ -72,10 +72,10 @@ class DiscoverTag {
 }
 
 const List<DiscoverTag> discoverTags = [
-  DiscoverTag(name: 'Yazilim', color: Color(0xFFE91E63), icon: Icons.code_rounded),
+  DiscoverTag(name: 'Yazılım', color: Color(0xFFE91E63), icon: Icons.code_rounded),
   DiscoverTag(name: 'Seyahat', color: Color(0xFF2196F3), icon: Icons.flight_rounded),
   DiscoverTag(name: 'Flutter', color: Color(0xFFFF9800), icon: Icons.flutter_dash),
-  DiscoverTag(name: 'Tasarim', color: Color(0xFF4CAF50), icon: Icons.palette_rounded),
+  DiscoverTag(name: 'Tasarım', color: Color(0xFF4CAF50), icon: Icons.palette_rounded),
   DiscoverTag(name: 'Sanat', color: Color(0xFF00BCD4), icon: Icons.brush_rounded),
   DiscoverTag(name: 'Kariyer', color: Color(0xFFFF5722), icon: Icons.trending_up_rounded),
   DiscoverTag(name: 'Teknoloji', color: Color(0xFF673AB7), icon: Icons.memory_rounded),
@@ -85,70 +85,70 @@ const List<DiscoverTag> discoverTags = [
 
 List<BlogShrink> allData = [
   BlogShrink(
-    title: 'Kullanicilarin Sevecegi Sistemler Tasarlamak',
-    subtitle: 'UX tasariminda kullanici odakli yaklasimlar',
+    title: 'Kullanıcıların Seveceği Sistemler Tasarlamak',
+    subtitle: 'UX tasarımında kullanıcı odaklı yaklaşımlar',
     comments: 24,
-    time: '5 dk once',
+    time: '5 dk önce',
     author: 'Ayse Yilmaz',
     authorAvatar: '',
-    university: 'Bogazici Universitesi',
+    university: 'Boğaziçi Üniversitesi',
     text:
-        'Kullanici deneyimi tasarimi, modern yazilim gelistirmenin en kritik bilesenidir. '
-        'Kullanicilarin bir sistemi benimsemesi icin, sistemin onlarin ihtiyaclarina '
-        'dogal bir sekilde cevap vermesi gerekir. Bu yaklasim, sadece gorunumu degil, '
-        'fonksiyonellik akisini, geri bildirim mekanizmalarini ve erisebilirligi de kapsar.\n\n'
-        'Arastirmalar gosteriyor ki, kullanici merkezli tasarim yaklasimi ile gelistirilen '
-        'urunler, geleneksel yontemlerle gelistirilenlere kiyasla %40 daha yuksek '
-        'benimseme oranina sahiptir. Bu fark, ozellikle universite ogrencileri gibi '
-        'teknolojiye yakin kullanici kitleleri icin bile gecerlidir.\n\n'
-        'Iyi bir UX tasarimi icin dikkat edilmesi gereken temel prensipler:\n'
-        '1. Tutarlilik: Tum arayuzde ayni kaliplari kullanin\n'
-        '2. Geri bildirim: Her eylem icin aninda geri bildirim saglayin\n'
-        '3. Basitlik: Karmasik gorevleri kucuk adimlara bolen\n'
-        '4. Erisebilirlik: Herkesin kullanabilecegi tasarimlar olusturun',
+        'Kullanıcı deneyimi tasarımı, modern yazılım geliştirmenin en kritik bileşenidir. '
+        'Kullanıcıların bir sistemi benimsemesi için, sistemin onların ihtiyaçlarına '
+        'doğal bir şekilde cevap vermesi gerekir. Bu yaklaşım, sadece görünümü değil, '
+        'fonksiyonellik akışını, geri bildirim mekanizmalarını ve erişebilirliği de kapsar.\n\n'
+        'Araştırmalar gösteriyor ki, kullanıcı merkezli tasarım yaklaşımı ile geliştirilen '
+        'ürünler, geleneksel yöntemlerle geliştirilenlere kıyasla %40 daha yüksek '
+        'benimseme oranına sahiptir. Bu fark, özellikle üniversite öğrencileri gibi '
+        'teknolojiye yakın kullanıcı kitleleri için bile geçerlidir.\n\n'
+        'İyi bir UX tasarımı için dikkat edilmesi gereken temel prensipler:\n'
+        '1. Tutarlılık: Tüm arayüzde aynı kalıpları kullanın\n'
+        '2. Geri bildirim: Her eylem için anında geri bildirim sağlayın\n'
+        '3. Basitlik: Karmaşık görevleri küçük adımlara bölen\n'
+        '4. Erişebilirlik: Herkesin kullanabileceği tasarımlar oluşturun',
     image:
         'https://cdn.dribbble.com/users/3807693/screenshots/16959518/media/921b60038850f869f8ed703e36b8382d.jpg',
     tColor: const Color(0xFF9C27B0),
-    tName: 'Tasarim',
+    tName: 'Tasarım',
     readMinutes: 8,
     likes: 142,
   ),
   BlogShrink(
-    title: 'Flutter ile Cross-Platform Gelistirme',
-    subtitle: 'Tek kod tabani, coklu platform',
+    title: 'Flutter ile Cross-Platform Geliştirme',
+    subtitle: 'Tek kod tabanı, çoklu platform',
     comments: 18,
-    time: '15 dk once',
+    time: '15 dk önce',
     author: 'Mehmet Kaya',
     university: 'ODTU',
     text:
-        'Flutter, Google tarafindan gelistirilen acik kaynakli bir UI frameworkudur. '
-        'Tek bir kod tabanindan iOS, Android, web ve masaustu uygulamalari '
-        'gelistirmenize olanak tanir. Dart programlama dili uzerine kurulu olan '
-        'Flutter, yuksek performansli ve gorsel olarak etkileyici uygulamalar '
-        'olusturmak icin ideal bir secimdir.\n\n'
-        'Flutter\'in en buyuk avantajlarindan biri, hot reload ozelligidir. '
-        'Kod degisikliklerini aninda gorebilmeniz, gelistirme surecini onemli '
-        'olcude hizlandirir. Ayrica, zengin widget kutuphanesi sayesinde '
-        'karmasik arayuzleri kolayca olusturabilirsiniz.',
+        'Flutter, Google tarafından geliştirilen açık kaynaklı bir UI framework\'üdür. '
+        'Tek bir kod tabanından iOS, Android, web ve masaüstü uygulamaları '
+        'geliştirmenize olanak tanır. Dart programlama dili üzerine kurulu olan '
+        'Flutter, yüksek performanslı ve görsel olarak etkileyici uygulamalar '
+        'oluşturmak için ideal bir seçimdir.\n\n'
+        'Flutter\'ın en büyük avantajlarından biri, hot reload özelliğidir. '
+        'Kod değişikliklerini anında görebilmeniz, geliştirme sürecini önemli '
+        'ölçüde hızlandırır. Ayrıca, zengin widget kütüphanesi sayesinde '
+        'karmaşık arayüzleri kolayca oluşturabilirsiniz.',
     image:
         'https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=800',
     tColor: const Color(0xFF2196F3),
-    tName: 'Yazilim',
+    tName: 'Yazılım',
     readMinutes: 6,
     likes: 89,
   ),
   BlogShrink(
-    title: 'Universite Hayatinda Zaman Yonetimi',
-    subtitle: 'Basarili ogrencilerin sirlari',
+    title: 'Üniversite Hayatında Zaman Yönetimi',
+    subtitle: 'Başarılı öğrencilerin sırları',
     comments: 32,
-    time: '1 saat once',
+    time: '1 saat önce',
     author: 'Zeynep Demir',
-    university: 'Istanbul Teknik Universitesi',
+    university: 'İstanbul Teknik Üniversitesi',
     text:
-        'Universite hayati, akademik basari, sosyal aktiviteler ve kisisel gelisim '
-        'arasinda denge kurmayA gerektirir. Etkili zaman yonetimi, bu dengeyi '
-        'saglamanin anahtaridir. Calismalara gore, basarili ogrencilerin '
-        'cogunlugu belirli zaman yonetimi tekniklerini kullanmaktadir.',
+        'Üniversite hayatı, akademik başarı, sosyal aktiviteler ve kişisel gelişim '
+        'arasında denge kurmayı gerektirir. Etkili zaman yönetimi, bu dengeyi '
+        'sağlamanın anahtarıdır. Çalışmalara göre, başarılı öğrencilerin '
+        'çoğunluğu belirli zaman yönetimi tekniklerini kullanmaktadır.',
     image:
         'https://images.unsplash.com/photo-1434030216411-0b793f4b4173?w=800',
     tColor: const Color(0xFFFF5722),
@@ -158,15 +158,15 @@ List<BlogShrink> allData = [
   ),
   BlogShrink(
     title: 'Yapay Zeka ve Gelecek',
-    subtitle: 'AI teknolojilerinin dunyadaki etkisi',
+    subtitle: 'AI teknolojilerinin dünyadaki etkisi',
     comments: 45,
-    time: '2 saat once',
+    time: '2 saat önce',
     author: 'Ali Ozturk',
-    university: 'Sabanci Universitesi',
+    university: 'Sabancı Üniversitesi',
     text:
-        'Yapay zeka, gunumuzun en hizli gelisen teknoloji alanlarindan biridir. '
-        'Makine ogrenimi, derin ogrenme ve dogal dil isleme gibi alt dallar, '
-        'hayatimizin hemen her alaninda devrim yaratmaya devam ediyor.',
+        'Yapay zeka, günümüzün en hızlı gelişen teknoloji alanlarından biridir. '
+        'Makine öğrenimi, derin öğrenme ve doğal dil işleme gibi alt dallar, '
+        'hayatımızın hemen her alanında devrim yaratmaya devam ediyor.',
     image:
         'https://images.unsplash.com/photo-1677442136019-21780ecad995?w=800',
     tColor: const Color(0xFF673AB7),
@@ -176,16 +176,16 @@ List<BlogShrink> allData = [
   ),
   BlogShrink(
     title: 'Erasmus Deneyimim: Barselona',
-    subtitle: 'Bir donem yurtdisinda okumak',
+    subtitle: 'Bir dönem yurtdışında okumak',
     comments: 28,
-    time: '3 saat once',
+    time: '3 saat önce',
     author: 'Elif Sahin',
-    university: 'Koc Universitesi',
+    university: 'Koç Üniversitesi',
     text:
-        'Erasmus programi, universite ogrencileri icin essiz bir firsat sunar. '
-        'Barselona\'da gecirdigim bir donem, hem akademik hem de kisisel '
-        'gelisimim acisindan donum noktasi oldu. Farkli kulturlerle tanismak, '
-        'yeni bir dil ogrenmek ve bagimsiz yasamayi deneyimlemek paha bicilmezdi.',
+        'Erasmus programı, üniversite öğrencileri için eşsiz bir fırsat sunar. '
+        'Barselona\'da geçirdiğim bir dönem, hem akademik hem de kişisel '
+        'gelişimim açısından dönüm noktası oldu. Farklı kültürlerle tanışmak, '
+        'yeni bir dil öğrenmek ve bağımsız yaşamayı deneyimlemek paha biçilmezdi.',
     image:
         'https://images.unsplash.com/photo-1583422409516-2895a77efded?w=800',
     tColor: const Color(0xFF00BCD4),
@@ -194,16 +194,16 @@ List<BlogShrink> allData = [
     likes: 178,
   ),
   BlogShrink(
-    title: 'Minimalist Tasarim Ilkeleri',
-    subtitle: 'Az coktur: sadelikte guzellik',
+    title: 'Minimalist Tasarım İlkeleri',
+    subtitle: 'Az çoktur: sadelikte güzellik',
     comments: 15,
-    time: '5 saat once',
+    time: '5 saat önce',
     author: 'Can Yildiz',
-    university: 'Bilkent Universitesi',
+    university: 'Bilkent Üniversitesi',
     text:
-        'Minimalizm, sadece bir tasarim trendi degil, bir felsefedir. '
-        'Gereksiz unsurlari cikarip oze odaklanmak, hem gorsel hem de '
-        'fonksiyonel acisindan daha etkili sonuclar doguruyor.',
+        'Minimalizm, sadece bir tasarım trendi değil, bir felsefedir. '
+        'Gereksiz unsurları çıkarıp öze odaklanmak, hem görsel hem de '
+        'fonksiyonel açısından daha etkili sonuçlar doğuruyor.',
     image:
         'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=800',
     tColor: const Color(0xFF4CAF50),

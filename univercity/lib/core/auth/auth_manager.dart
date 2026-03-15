@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:unipp/shared/models/user_model.dart';
 
@@ -20,7 +21,11 @@ class AuthManager {
   }
 
   Future<void> saveUser(AppUser user) async {
-    await _storage.write(key: _keyUser, value: jsonEncode(user.toJson()));
+    try {
+      await _storage.write(key: _keyUser, value: jsonEncode(user.toJson()));
+    } catch (e) {
+      debugPrint('AuthManager.saveUser hatası: $e');
+    }
   }
 
   Future<String?> getAccessToken() => _storage.read(key: _keyAccessToken);
@@ -28,9 +33,14 @@ class AuthManager {
   Future<String?> getRefreshToken() => _storage.read(key: _keyRefreshToken);
 
   Future<AppUser?> getCurrentUser() async {
-    final json = await _storage.read(key: _keyUser);
-    if (json == null) return null;
-    return AppUser.fromJson(jsonDecode(json));
+    try {
+      final json = await _storage.read(key: _keyUser);
+      if (json == null) return null;
+      return AppUser.fromJson(jsonDecode(json));
+    } catch (e) {
+      debugPrint('AuthManager.getCurrentUser hatası: $e');
+      return null;
+    }
   }
 
   Future<bool> isLoggedIn() async {
@@ -39,6 +49,9 @@ class AuthManager {
   }
 
   Future<void> logout() async {
+    // Delete only auth-related keys. Using deleteAll() would also wipe
+    // any other secure-storage data (e.g. from third-party SDKs or
+    // future features that store sensitive user preferences).
     await Future.wait([
       _storage.delete(key: _keyAccessToken),
       _storage.delete(key: _keyRefreshToken),

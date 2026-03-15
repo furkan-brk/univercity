@@ -110,17 +110,17 @@ class AppNotificationTile extends StatelessWidget {
     switch (notification.type) {
       case NotificationType.like:
         icon = '\u{1F44D}';
-        message = ' gonderini begendi';
+        message = ' gönderini beğendi';
         break;
       case NotificationType.comment:
         icon = '\u{1F4AC}';
         message = notification.targetPreview != null
-            ? ' gonderine yorum yapti: ${notification.targetPreview}'
-            : ' gonderine yorum yapti';
+            ? ' gönderine yorum yaptı: ${notification.targetPreview}'
+            : ' gönderine yorum yaptı';
         break;
       case NotificationType.follow:
         icon = '\u{1F464}';
-        message = ' seni takip etmeye basladi';
+        message = ' seni takip etmeye başladı';
         break;
       case NotificationType.mention:
         icon = '\u{1F4CC}';
@@ -131,8 +131,8 @@ class AppNotificationTile extends StatelessWidget {
       case NotificationType.eventInvite:
         icon = '\u{1F4C5}';
         message = notification.targetPreview != null
-            ? ' seni etkinlige davet etti: ${notification.targetPreview}'
-            : ' seni etkinlige davet etti';
+            ? ' seni etkinliğe davet etti: ${notification.targetPreview}'
+            : ' seni etkinliğe davet etti';
         break;
     }
 

@@ -6,6 +6,7 @@ import 'package:unipp/core/theme/app_radius.dart';
 import 'package:unipp/core/theme/app_spacing.dart';
 import 'package:unipp/core/theme/app_text_styles.dart';
 import 'package:unipp/features/chat/controllers/chat_controller.dart';
+import 'package:unipp/features/chat/services/chat_socket_service.dart';
 import 'package:unipp/routes/app_routes.dart';
 import 'package:unipp/shared/widgets/app_conversation_tile.dart';
 import 'package:unipp/shared/widgets/app_empty_state.dart';
@@ -41,6 +42,9 @@ class ChatHome extends GetView<ChatController> {
       ),
       body: Column(
         children: [
+          // ── Connection status banner ───────────────────────────────────
+          _buildConnectionBanner(),
+
           // ── Search bar ─────────────────────────────────────────────────
           AppSearchBar(
             hint: 'Sohbet ara...',
@@ -68,9 +72,9 @@ class ChatHome extends GetView<ChatController> {
               if (controller.filteredConversations.isEmpty) {
                 return const AppEmptyState(
                   icon: Icons.chat_bubble_outline,
-                  title: 'Henuz mesajin yok',
+                  title: 'Henüz mesajın yok',
                   subtitle:
-                      'Yeni bir sohbet baslatmak icin\nsag alttaki butona dokun',
+                      'Yeni bir sohbet başlatmak için\nsağ alttaki butona dokun',
                 );
               }
               return RefreshIndicator(
@@ -115,7 +119,7 @@ class ChatHome extends GetView<ChatController> {
                               TextButton(
                                 onPressed: () =>
                                     Navigator.of(context).pop(false),
-                                child: Text('Iptal',
+                                child: Text('İptal',
                                     style: AppTextStyles.body.copyWith(
                                         color: AppColors.textSecondary)),
                               ),
@@ -170,5 +174,41 @@ class ChatHome extends GetView<ChatController> {
         child: const Icon(Icons.message, color: AppColors.onPrimary),
       ),
     );
+  }
+
+  Widget _buildConnectionBanner() {
+    final socketService = Get.find<ChatSocketService>();
+    return Obx(() {
+      if (socketService.isConnected.value) return const SizedBox.shrink();
+      return Container(
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.md,
+          vertical: AppSpacing.sm,
+        ),
+        color: AppColors.warningLight,
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const SizedBox(
+              width: 14,
+              height: 14,
+              child: CircularProgressIndicator(
+                strokeWidth: 2,
+                color: AppColors.warningBorder,
+              ),
+            ),
+            const SizedBox(width: AppSpacing.sm),
+            Text(
+              'Bağlanıyor...',
+              style: AppTextStyles.caption.copyWith(
+                color: AppColors.warningBorder,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
+        ),
+      );
+    });
   }
 }

@@ -116,7 +116,7 @@ class AppConversationTile extends StatelessWidget {
                   ),
                   SizedBox(height: r.scale(3)),
                   Text(
-                    lastMessage ?? 'Henuz mesaj yok',
+                    lastMessage ?? 'Henüz mesaj yok',
                     style: AppTextStyles.bodySm.copyWith(
                       fontSize: r.sp(AppTextStyles.bodySm.fontSize ?? 13),
                       color: hasUnread

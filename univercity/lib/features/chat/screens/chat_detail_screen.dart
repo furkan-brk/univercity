@@ -8,10 +8,12 @@ import 'package:unipp/core/theme/app_spacing.dart';
 import 'package:unipp/core/theme/app_text_styles.dart';
 import 'package:unipp/features/chat/controllers/chat_controller.dart';
 import 'package:unipp/features/chat/models/chat_model.dart';
+import 'package:unipp/features/chat/services/chat_socket_service.dart';
 import 'package:unipp/features/chat/widgets/message_bubble.dart';
 import 'package:unipp/shared/widgets/app_back_button.dart';
 import 'package:unipp/shared/widgets/app_bottom_sheet.dart';
 import 'package:unipp/shared/widgets/app_empty_state.dart';
+import 'package:unipp/shared/widgets/app_loading_indicator.dart';
 import 'package:unipp/shared/widgets/app_snackbar.dart';
 
 class ChatDetailScreen extends GetView<ChatController> {
@@ -19,16 +21,54 @@ class ChatDetailScreen extends GetView<ChatController> {
 
   @override
   Widget build(BuildContext context) {
+    final socketService = Get.find<ChatSocketService>();
+
     return Scaffold(
       backgroundColor: AppColors.chatBg,
       appBar: _buildAppBar(context),
       body: Column(
         children: [
-          // ── Message list ────────────────────────────────────────────────
+          // ── Connection status banner ──────────────────────────────────
+          Obx(() {
+            if (socketService.isConnected.value) {
+              return const SizedBox.shrink();
+            }
+            return Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.md,
+                vertical: AppSpacing.sm,
+              ),
+              color: AppColors.warningLight,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  SizedBox(
+                    width: 14,
+                    height: 14,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: AppColors.warningBorder,
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
+                  Text(
+                    'Bağlanıyor...',
+                    style: AppTextStyles.caption.copyWith(
+                      color: AppColors.warningBorder,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
+              ),
+            );
+          }),
+
+          // ── Message list ─────────────────────────────────────────────
           Expanded(
             child: Obx(() {
               if (controller.isMessagesLoading.value) {
-                return const Center(child: CircularProgressIndicator());
+                return const AppLoadingIndicator();
               }
               if (controller.messages.isEmpty) {
                 return const AppEmptyState(
@@ -37,31 +77,13 @@ class ChatDetailScreen extends GetView<ChatController> {
                   subtitle: 'Bir mesaj göndererek sohbeti başlat',
                 );
               }
-              return ListView.builder(
-                reverse: true,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.md,
-                  vertical: AppSpacing.sm,
-                ),
-                itemCount: controller.messages.length,
-                itemBuilder: (context, index) {
-                  final msg = controller
-                      .messages[controller.messages.length - 1 - index];
-                  final showDate = _shouldShowDate(index, msg);
-                  return Column(
-                    children: [
-                      if (showDate) _DateSeparator(date: msg.createdAt),
-                      MessageBubble(message: msg),
-                    ],
-                  );
-                },
-              );
+              return _MessageListView(controller: controller);
             }),
           ),
 
-          // ── Typing indicator ──────────────────────────────────────────
+          // ── Typing indicator ─────────────────────────────────────────
           Obx(() {
-            if (!controller.isTyping.value) return const SizedBox.shrink();
+            if (!controller.isTyping) return const SizedBox.shrink();
             return Align(
               alignment: Alignment.centerLeft,
               child: Padding(
@@ -69,12 +91,25 @@ class ChatDetailScreen extends GetView<ChatController> {
                   left: AppSpacing.lg,
                   bottom: AppSpacing.sm,
                 ),
-                child: const _TypingIndicator(),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const _TypingIndicator(),
+                    const SizedBox(width: AppSpacing.sm),
+                    Text(
+                      'yazıyor...',
+                      style: AppTextStyles.caption.copyWith(
+                        color: AppColors.textTertiary,
+                        fontStyle: FontStyle.italic,
+                      ),
+                    ),
+                  ],
+                ),
               ),
             );
           }),
 
-          // ── Input bar ──────────────────────────────────────────────────
+          // ── Input bar ────────────────────────────────────────────────
           _buildInputBar(context),
         ],
       ),
@@ -218,6 +253,7 @@ class ChatDetailScreen extends GetView<ChatController> {
                   textCapitalization: TextCapitalization.sentences,
                   maxLines: 4,
                   minLines: 1,
+                  onChanged: (_) => controller.sendTyping(),
                   decoration: InputDecoration(
                     hintText: 'Mesaj yaz...',
                     hintStyle: AppTextStyles.searchHint.copyWith(
@@ -252,7 +288,7 @@ class ChatDetailScreen extends GetView<ChatController> {
     );
   }
 
-  // ── Chat Options Bottom Sheet ────────────────────────────────────────────
+  // ── Chat Options Bottom Sheet ─────────────────────────────────────────────
   void _showChatOptionsSheet(BuildContext context) {
     AppBottomSheet.show(
       child: Column(
@@ -318,7 +354,7 @@ class ChatDetailScreen extends GetView<ChatController> {
     );
   }
 
-  // ── Attachment Picker ────────────────────────────────────────────────────
+  // ── Attachment Picker ─────────────────────────────────────────────────────
   void _showAttachmentPicker(BuildContext context) {
     AppBottomSheet.show(
       child: Padding(
@@ -378,7 +414,7 @@ class ChatDetailScreen extends GetView<ChatController> {
     );
   }
 
-  // ── Confirm Dialog ───────────────────────────────────────────────────────
+  // ── Confirm Dialog ────────────────────────────────────────────────────────
   void _showConfirmDialog(
     BuildContext context, {
     required String title,
@@ -415,10 +451,84 @@ class ChatDetailScreen extends GetView<ChatController> {
     );
   }
 
-  bool _shouldShowDate(int reversedIndex, ChatMessage msg) {
-    final realIndex = controller.messages.length - 1 - reversedIndex;
+}
+
+// ── Message List with Auto-Scroll ────────────────────────────────────────────
+class _MessageListView extends StatefulWidget {
+  final ChatController controller;
+  const _MessageListView({required this.controller});
+
+  @override
+  State<_MessageListView> createState() => _MessageListViewState();
+}
+
+class _MessageListViewState extends State<_MessageListView> {
+  final ScrollController _scrollController = ScrollController();
+
+  @override
+  void initState() {
+    super.initState();
+    // Listen to message list changes to auto-scroll
+    ever(widget.controller.messages, (_) => _scrollToBottom());
+  }
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  void _scrollToBottom() {
+    // The ListView is reversed, so scrolling to 0.0 is the bottom (latest message)
+    if (_scrollController.hasClients) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (_scrollController.hasClients) {
+          _scrollController.animateTo(
+            0.0,
+            duration: const Duration(milliseconds: 200),
+            curve: Curves.easeOut,
+          );
+        }
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Obx(() {
+      final messages = widget.controller.messages;
+      return ListView.builder(
+        controller: _scrollController,
+        reverse: true,
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.md,
+          vertical: AppSpacing.sm,
+        ),
+        itemCount: messages.length,
+        itemBuilder: (context, index) {
+          final msg = messages[messages.length - 1 - index];
+          final showDate = _shouldShowDate(index, msg, messages);
+          return Column(
+            children: [
+              if (showDate) _DateSeparator(date: msg.createdAt),
+              MessageBubble(
+                message: msg,
+                onRetry: msg.status == MessageStatus.failed
+                    ? () => widget.controller.retrySendMessage(msg.id)
+                    : null,
+              ),
+            ],
+          );
+        },
+      );
+    });
+  }
+
+  bool _shouldShowDate(
+      int reversedIndex, ChatMessage msg, List<ChatMessage> messages) {
+    final realIndex = messages.length - 1 - reversedIndex;
     if (realIndex == 0) return true;
-    final prev = controller.messages[realIndex - 1];
+    final prev = messages[realIndex - 1];
     return msg.createdAt.day != prev.createdAt.day ||
         msg.createdAt.month != prev.createdAt.month ||
         msg.createdAt.year != prev.createdAt.year;
@@ -494,7 +604,7 @@ class _AttachmentOption extends StatelessWidget {
   }
 }
 
-// ── Typing Indicator ─────────────────────────────────────────────────────────
+// ── Typing Indicator ────────────────────────────────────────────────────────
 class _TypingIndicator extends StatefulWidget {
   const _TypingIndicator();
 

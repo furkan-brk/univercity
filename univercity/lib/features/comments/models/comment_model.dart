@@ -3,6 +3,7 @@ class Comment {
   final String postId;
   final String authorId;
   final String authorUsername;
+  final String? authorDisplayName;
   final String? authorAvatarUrl;
   final String content;
   final int likeCount;
@@ -14,6 +15,7 @@ class Comment {
     required this.postId,
     required this.authorId,
     required this.authorUsername,
+    this.authorDisplayName,
     this.authorAvatarUrl,
     required this.content,
     this.likeCount = 0,
@@ -27,6 +29,7 @@ class Comment {
       postId: json['post_id'] as String? ?? '',
       authorId: json['author_id'] as String? ?? '',
       authorUsername: json['author_username'] as String? ?? '',
+      authorDisplayName: json['author_display_name'] as String?,
       authorAvatarUrl: json['author_avatar_url'] as String?,
       content: json['content'] as String? ?? '',
       likeCount: json['like_count'] as int? ?? 0,
@@ -42,6 +45,7 @@ class Comment {
         'post_id': postId,
         'author_id': authorId,
         'author_username': authorUsername,
+        'author_display_name': authorDisplayName,
         'author_avatar_url': authorAvatarUrl,
         'content': content,
         'like_count': likeCount,
@@ -54,6 +58,7 @@ class Comment {
         postId: postId,
         authorId: authorId,
         authorUsername: authorUsername,
+        authorDisplayName: authorDisplayName,
         authorAvatarUrl: authorAvatarUrl,
         content: content,
         likeCount: likeCount ?? this.likeCount,

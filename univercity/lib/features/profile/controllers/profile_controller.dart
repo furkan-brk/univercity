@@ -1,6 +1,9 @@
+import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 import 'package:unipp/core/api/api_exception.dart';
 import 'package:unipp/features/auth/controllers/auth_controller.dart';
+import 'package:unipp/features/blog/models/blog.dart';
+import 'package:unipp/features/blog/services/blog_service.dart';
 import 'package:unipp/features/feed/models/post_model.dart';
 import 'package:unipp/features/feed/services/post_service.dart';
 import 'package:unipp/features/profile/services/user_service.dart';
@@ -14,6 +17,10 @@ class ProfileController extends GetxController {
   // Own profile state (synced from AuthController + backend)
   final myPosts = <Post>[].obs;
   final myPostsLoading = false.obs;
+
+  // Own blog state
+  final myBlogs = <Blog>[].obs;
+  final myBlogsLoading = false.obs;
 
   // Viewed user profile state
   final viewedUser = Rxn<AppUser>();
@@ -30,6 +37,7 @@ class ProfileController extends GetxController {
   void onInit() {
     super.onInit();
     loadMyPosts();
+    loadMyBlogs();
   }
 
   Future<void> loadMyPosts({bool refresh = false}) async {
@@ -44,9 +52,29 @@ class ProfileController extends GetxController {
     } on ApiException catch (e) {
       errorMessage.value = e.message;
     } catch (_) {
-      errorMessage.value = 'Beklenmeyen bir hata olustu';
+      errorMessage.value = 'Beklenmeyen bir hata oluştu';
     } finally {
       myPostsLoading.value = false;
+    }
+  }
+
+  Future<void> loadMyBlogs({bool refresh = false}) async {
+    final user = currentUser;
+    if (user == null) return;
+
+    myBlogsLoading.value = true;
+    try {
+      if (Get.isRegistered<BlogService>()) {
+        final blogService = Get.find<BlogService>();
+        final blogs = await blogService.getBlogs(authorId: user.id);
+        myBlogs.assignAll(blogs);
+      }
+    } on ApiException catch (e) {
+      debugPrint('ProfileController.loadMyBlogs API error: $e');
+    } catch (e) {
+      debugPrint('ProfileController.loadMyBlogs unexpected error: $e');
+    } finally {
+      myBlogsLoading.value = false;
     }
   }
 
@@ -56,7 +84,10 @@ class ProfileController extends GetxController {
       final updated = await _userService.getMe();
       if (updated != null) {
         _authController.user.value = updated;
-        await _authController.checkSession();
+        // NOTE: Do NOT call _authController.checkSession() here.
+        // checkSession() sets authState to 'checking' then 'authenticated',
+        // which triggers the ever() listener to call Get.offAllNamed(Routes.nav)
+        // — destroying and rebuilding the entire nav stack mid-session.
       }
     } on ApiException catch (e) {
       errorMessage.value = e.message;
@@ -68,6 +99,7 @@ class ProfileController extends GetxController {
   Future<bool> updateProfile({
     required String displayName,
     required String bio,
+    String? avatarUrl,
   }) async {
     isUpdating.value = true;
     errorMessage.value = null;
@@ -76,6 +108,7 @@ class ProfileController extends GetxController {
       final updated = await _userService.updateProfile(
         displayName: displayName,
         bio: bio,
+        avatarUrl: avatarUrl,
       );
       if (updated != null) {
         _authController.user.value = updated;
@@ -87,7 +120,7 @@ class ProfileController extends GetxController {
       errorMessage.value = e.message;
       return false;
     } catch (_) {
-      errorMessage.value = 'Beklenmeyen bir hata olustu';
+      errorMessage.value = 'Beklenmeyen bir hata oluştu';
       return false;
     } finally {
       isUpdating.value = false;
@@ -114,7 +147,7 @@ class ProfileController extends GetxController {
     } on ApiException catch (e) {
       errorMessage.value = e.message;
     } catch (_) {
-      errorMessage.value = 'Beklenmeyen bir hata olustu';
+      errorMessage.value = 'Beklenmeyen bir hata oluştu';
     } finally {
       viewedUserLoading.value = false;
     }
@@ -132,7 +165,7 @@ class ProfileController extends GetxController {
     } on ApiException catch (e) {
       errorMessage.value = e.message;
     } catch (_) {
-      errorMessage.value = 'Beklenmeyen bir hata olustu';
+      errorMessage.value = 'Beklenmeyen bir hata oluştu';
     }
   }
 }

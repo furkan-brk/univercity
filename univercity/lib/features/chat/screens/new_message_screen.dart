@@ -91,7 +91,7 @@ class _NewMessageChatState extends State<NewMessageChat> {
           // ── Search bar ─────────────────────────────────────────────────
           AppSearchBar(
             controller: _searchCtrl,
-            hint: 'Kullanici ara...',
+            hint: 'Kullanıcı ara...',
             onChanged: _onChanged,
             onClear: () => _onChanged(''),
           ),
@@ -114,15 +114,15 @@ class _NewMessageChatState extends State<NewMessageChat> {
     if (_searchCtrl.text.trim().isEmpty) {
       return const AppEmptyState(
         icon: Icons.person_search,
-        title: 'Mesaj gondermek istedigin kisiy ara',
-        subtitle: 'Isim veya kullanici adi ile arayabilirsin',
+        title: 'Mesaj göndermek istediğin kişiyi ara',
+        subtitle: 'İsim veya kullanıcı adı ile arayabilirsin',
       );
     }
 
     if (_results.isEmpty) {
       return AppEmptyState(
         icon: Icons.search_off,
-        title: '"${_searchCtrl.text}" icin sonuc bulunamadi',
+        title: '"${_searchCtrl.text}" için sonuç bulunamadı',
       );
     }
 

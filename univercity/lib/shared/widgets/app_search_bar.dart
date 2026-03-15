@@ -42,14 +42,14 @@ class AppSearchBar extends StatelessWidget {
           hintStyle: AppTextStyles.searchHint.copyWith(
             fontSize: r.sp(AppTextStyles.searchHint.fontSize ?? 14),
           ),
-          prefixIcon: Icon(Icons.search, color: Colors.grey.shade400, size: r.scale(22)),
+          prefixIcon: Icon(Icons.search, color: AppColors.hintText, size: r.scale(22)),
           suffixIcon: controller != null
               ? ValueListenableBuilder<TextEditingValue>(
                   valueListenable: controller!,
                   builder: (_, value, __) => value.text.isNotEmpty
                       ? IconButton(
                           icon: Icon(Icons.clear,
-                              color: Colors.grey.shade400, size: r.scale(18)),
+                              color: AppColors.hintText, size: r.scale(18)),
                           onPressed: () {
                             controller!.clear();
                             onChanged?.call('');

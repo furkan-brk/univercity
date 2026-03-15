@@ -28,12 +28,17 @@ class UserService {
   Future<AppUser?> updateProfile({
     required String displayName,
     required String bio,
+    String? avatarUrl,
   }) async {
     try {
-      final response = await _api.put('/user/me', data: {
+      final body = <String, dynamic>{
         'display_name': displayName,
         'bio': bio,
-      });
+      };
+      if (avatarUrl != null) {
+        body['avatar_url'] = avatarUrl;
+      }
+      final response = await _api.put('/user/me', data: body);
       return AppUser.fromJson(response.data as Map<String, dynamic>);
     } on DioException catch (e) {
       throw ApiException.fromDio(e);

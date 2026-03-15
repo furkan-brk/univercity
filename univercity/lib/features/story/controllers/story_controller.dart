@@ -1,6 +1,7 @@
 import 'package:get/get.dart';
 import 'package:unipp/core/api/api_exception.dart';
 import 'package:unipp/core/utils/app_logger.dart';
+import 'package:unipp/features/gamification/controllers/gamification_controller.dart';
 import 'package:unipp/features/story/models/story_model.dart';
 import 'package:unipp/features/story/services/story_service.dart';
 import 'package:unipp/shared/widgets/app_snackbar.dart';
@@ -29,8 +30,8 @@ class StoryController extends GetxController {
       errorMessage.value = e.message;
       AppSnackbar.error(e.message);
     } catch (_) {
-      errorMessage.value = 'Beklenmeyen bir hata olustu';
-      AppSnackbar.error('Hikayeler yuklenemedi');
+      errorMessage.value = 'Beklenmeyen bir hata oluştu';
+      AppSnackbar.error('Hikayeler yüklenemedi');
     } finally {
       isLoading.value = false;
     }
@@ -47,6 +48,10 @@ class StoryController extends GetxController {
       );
       if (story != null) {
         stories.insert(0, story);
+        // Refresh gamification points after story creation (+5 XP)
+        if (Get.isRegistered<GamificationController>()) {
+          Get.find<GamificationController>().refreshPoints().ignore();
+        }
         AppSnackbar.success('Basarili', message: 'Hikaye paylasildi');
       } else {
         AppSnackbar.error('Hikaye paylasilamadi');
@@ -55,7 +60,7 @@ class StoryController extends GetxController {
       errorMessage.value = e.message;
       AppSnackbar.error(e.message);
     } catch (_) {
-      errorMessage.value = 'Beklenmeyen bir hata olustu';
+      errorMessage.value = 'Beklenmeyen bir hata oluştu';
       AppSnackbar.error('Hikaye paylasilamadi');
     }
   }

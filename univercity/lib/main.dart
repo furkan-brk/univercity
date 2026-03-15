@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:hive_flutter/hive_flutter.dart';
+import 'package:timeago/timeago.dart' as timeago;
 import 'package:unipp/core/api/api_client.dart';
 import 'package:unipp/core/di/initial_binding.dart';
 import 'package:unipp/core/theme/app_colors.dart';
@@ -14,6 +15,7 @@ Future<void> main() async {
   await Hive.initFlutter();
   await Hive.openBox('settings');
   ApiClient.loadPersistedUrl();
+  timeago.setLocaleMessages('tr', timeago.TrMessages());
   runApp(const UniApp());
 }
 

@@ -72,7 +72,7 @@ func main() {
 		}
 		return fiber.ErrUpgradeRequired
 	})
-	chat.Get("/ws", handler.ServeWS(wsHub))
+	chat.Get("/ws", handler.ServeWS(wsHub, h))
 
 	// REST endpoints
 	protected := chat.Group("", handler.AuthMiddleware)
@@ -80,6 +80,7 @@ func main() {
 	protected.Post("/conversations", h.GetOrCreateConversation)
 	protected.Get("/conversations/:id/messages", h.GetMessages)
 	protected.Post("/conversations/:id/messages", h.SendMessage)
+	protected.Get("/online/:user_id", h.GetOnlineStatus)
 
 	app.Get("/health", func(c *fiber.Ctx) error {
 		return c.JSON(fiber.Map{"status": "ok", "service": "chat"})

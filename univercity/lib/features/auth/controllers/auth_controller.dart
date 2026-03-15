@@ -1,13 +1,18 @@
 import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
+import 'package:unipp/routes/app_routes.dart';
 import 'package:unipp/shared/models/user_model.dart';
 import 'package:unipp/features/auth/services/auth_service.dart';
+import 'package:unipp/core/notifications/notification_service.dart';
+
+enum AuthState { initial, checking, unauthenticated, authenticated, needsUniversityLink }
 
 class AuthController extends GetxController {
   final _authService = Get.find<AuthService>();
 
   // Reactive state variables
   final user = Rxn<AppUser>();
+  final authState = AuthState.initial.obs;
   final isLoading = false.obs;
   final errorMessage = RxnString();
   final otpSentEmail = RxnString();
@@ -19,21 +24,59 @@ class AuthController extends GetxController {
   bool get isAuthenticated => user.value != null;
   bool get isOtpSent => otpSentEmail.value != null;
 
+  late final Worker _authStateWorker;
+
   @override
   void onInit() {
     super.onInit();
+    _authStateWorker = ever(authState, _onAuthStateChanged);
     checkSession();
+  }
+
+  @override
+  void onClose() {
+    _authStateWorker.dispose();
+    super.onClose();
+  }
+
+  void _onAuthStateChanged(AuthState state) {
+    final currentRoute = Get.currentRoute;
+    switch (state) {
+      case AuthState.authenticated:
+        if (currentRoute != Routes.nav) {
+          Get.offAllNamed(Routes.nav);
+        }
+        break;
+      case AuthState.unauthenticated:
+        // Don't navigate to welcome if already there — prevents infinite rebuild loop
+        if (currentRoute != Routes.welcome) {
+          Get.offAllNamed(Routes.welcome);
+        }
+        break;
+      case AuthState.needsUniversityLink:
+        if (currentRoute != Routes.universityLink) {
+          Get.offAllNamed(Routes.universityLink);
+        }
+        break;
+      default:
+        break;
+    }
   }
 
   /// Check if user is already logged in (called at app start)
   Future<void> checkSession() async {
+    authState.value = AuthState.checking;
     try {
       final currentUser = await _authService.getCurrentUser();
       if (currentUser != null) {
         user.value = currentUser;
+        authState.value = AuthState.authenticated;
+      } else {
+        authState.value = AuthState.unauthenticated;
       }
     } catch (e) {
       errorMessage.value = 'Oturum kontrol hatası: $e';
+      authState.value = AuthState.unauthenticated;
     }
   }
 
@@ -79,13 +122,14 @@ class AuthController extends GetxController {
 
       if (result.success && result.user != null) {
         final verifiedUser = result.user!;
+        user.value = verifiedUser;
         // Gmail user → needs to link university email
         if (!verifiedUser.isEduUser && !_authService.isEduEmail(email)) {
           needsUniversityLink.value = true;
-          user.value = verifiedUser;
+          authState.value = AuthState.needsUniversityLink;
         } else {
-          user.value = verifiedUser;
           needsUniversityLink.value = false;
+          authState.value = AuthState.authenticated;
         }
       } else {
         errorMessage.value = result.error ?? 'Doğrulama başarısız';
@@ -140,6 +184,7 @@ class AuthController extends GetxController {
           user.value = result.user;
         }
         needsUniversityLink.value = false;
+        authState.value = AuthState.authenticated;
       } else {
         errorMessage.value = result.error ?? 'Doğrulama başarısız';
       }
@@ -151,21 +196,27 @@ class AuthController extends GetxController {
   }
 
   Future<void> logout() async {
+    // Delete FCM token from backend before clearing auth state
+    try {
+      final notificationService = Get.find<NotificationService>();
+      await notificationService.deleteTokenFromBackend();
+    } catch (e) {
+      debugPrint('FCM token silme hatası: $e');
+    }
+
     try {
       await _authService.logout();
     } catch (e) {
-      // Storage hatası olsa bile çıkış yapılmalı
       debugPrint('Logout storage hatası: $e');
-    } finally {
-      // Her durumda state temizlenmeli
-      user.value = null;
-      otpSentEmail.value = null;
-      detectedUniversity.value = null;
-      needsUniversityLink.value = false;
-      errorMessage.value = null;
-      // Explicit navigation — reactive listener'a güvenme
-      await Get.offAllNamed('/welcome');
     }
+    // Clear all state
+    user.value = null;
+    otpSentEmail.value = null;
+    detectedUniversity.value = null;
+    needsUniversityLink.value = false;
+    errorMessage.value = null;
+    // Navigation will happen via authState listener
+    authState.value = AuthState.unauthenticated;
   }
 
   void clearError() {

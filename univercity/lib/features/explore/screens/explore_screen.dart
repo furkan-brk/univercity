@@ -68,7 +68,7 @@ class _ExploreState extends State<Explore> {
           children: [
             // ── Search bar ────────────────────────────────────────────
             AppSearchBar(
-              hint: 'Kesfet: kisi, icerik, universite...',
+              hint: 'Keşfet: kişi, içerik, üniversite...',
               controller: _searchCtrl,
               onChanged: (q) => _controller.onSearchChanged(q),
               onClear: () {
@@ -128,8 +128,8 @@ class _TabChips extends StatelessWidget {
 
   static const _tabs = [
     (ExploreTab.trending, 'Trend', Icons.local_fire_department_rounded),
-    (ExploreTab.users, 'Kisiler', Icons.people_outline),
-    (ExploreTab.universities, 'Universiteler', Icons.school_outlined),
+    (ExploreTab.users, 'Kişiler', Icons.people_outline),
+    (ExploreTab.universities, 'Üniversiteler', Icons.school_outlined),
     (ExploreTab.tags, 'Etiketler', Icons.tag),
   ];
 
@@ -174,8 +174,8 @@ class _TrendingGrid extends StatelessWidget {
       if (controller.trendingPosts.isEmpty) {
         return AppEmptyState(
           icon: Icons.explore_outlined,
-          title: 'Kesfet',
-          subtitle: 'Trend icerikler yukleniyor...',
+          title: 'Keşfet',
+          subtitle: 'Trend içerikler yükleniyor...',
           onRefresh: () => controller.loadTrendingPosts(refresh: true),
         );
       }
@@ -184,6 +184,12 @@ class _TrendingGrid extends StatelessWidget {
         onRefresh: () => controller.loadTrendingPosts(refresh: true),
         child: CustomScrollView(
           slivers: [
+            // Recent searches section
+            if (controller.searchHistory.isNotEmpty)
+              SliverToBoxAdapter(
+                child: _RecentSearches(controller: controller),
+              ),
+
             // Trending tags horizontal strip
             if (controller.trendingTags.isNotEmpty)
               SliverToBoxAdapter(
@@ -328,7 +334,7 @@ class _SearchResults extends StatelessWidget {
       if (users.isEmpty && posts.isEmpty) {
         return AppEmptyState(
           icon: Icons.search_off,
-          title: '"${controller.searchQuery.value}" icin sonuc bulunamadi',
+          title: '"${controller.searchQuery.value}" için sonuç bulunamadı',
         );
       }
 
@@ -336,7 +342,7 @@ class _SearchResults extends StatelessWidget {
         children: [
           // Users section (AppSectionHeader + AppUserTile)
           if (users.isNotEmpty) ...[
-            AppSectionHeader(title: 'Kisiler', count: users.length),
+            AppSectionHeader(title: 'Kişiler', count: users.length),
             ...users.take(5).map((u) => AppUserTile(
                   displayName: u.displayName,
                   username: u.username,
@@ -352,7 +358,7 @@ class _SearchResults extends StatelessWidget {
                 child: TextButton(
                   onPressed: () => controller.switchTab(ExploreTab.users),
                   child: Text(
-                    'Tum sonuclari gor (${users.length})',
+                    'Tüm sonuçları gör (${users.length})',
                     style: AppTextStyles.buttonLabel.copyWith(
                       color: AppColors.primary,
                     ),
@@ -363,7 +369,7 @@ class _SearchResults extends StatelessWidget {
 
           // Posts section (AppSectionHeader + AppPostGridTile)
           if (posts.isNotEmpty) ...[
-            AppSectionHeader(title: 'Icerikler', count: posts.length),
+            AppSectionHeader(title: 'İçerikler', count: posts.length),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 2),
               child: LayoutBuilder(builder: (context, _) {
@@ -410,8 +416,8 @@ class _UserSuggestions extends StatelessWidget {
   Widget build(BuildContext context) {
     return const AppEmptyState(
       icon: Icons.people_outline,
-      title: 'Kisi Ara',
-      subtitle: 'Kullanici bulmak icin yukaridaki arama kutusunu kullan',
+      title: 'Kişi Ara',
+      subtitle: 'Kullanıcı bulmak için yukarıdaki arama kutusunu kullan',
     );
   }
 }
@@ -437,8 +443,8 @@ class _UniversityDiscovery extends StatelessWidget {
       if (controller.universities.isEmpty) {
         return AppEmptyState(
           icon: Icons.school_outlined,
-          title: 'Universite bulunamadi',
-          subtitle: 'Baglanti kontrol et',
+          title: 'Üniversite bulunamadı',
+          subtitle: 'Bağlantı kontrol et',
           onRefresh: controller.loadUniversities,
         );
       }
@@ -592,8 +598,8 @@ class _TrendingTagsList extends StatelessWidget {
       if (controller.trendingTags.isEmpty) {
         return AppEmptyState(
           icon: Icons.tag,
-          title: 'Etiket bulunamadi',
-          subtitle: 'Henuz trend etiket yok',
+          title: 'Etiket bulunamadı',
+          subtitle: 'Henüz trend etiket yok',
           onRefresh: controller.loadTrendingTags,
         );
       }
@@ -654,7 +660,7 @@ class _TagListTile extends StatelessWidget {
           style: AppTextStyles.cardTitle.copyWith(fontSize: 15),
         ),
         subtitle: Text(
-          '${tag.postCount} gonderi',
+          '${tag.postCount} gönderi',
           style: AppTextStyles.meta,
         ),
         trailing: const Icon(Icons.trending_up,
@@ -662,5 +668,86 @@ class _TagListTile extends StatelessWidget {
         onTap: () => Get.find<ExploreController>().searchByTag(tag.name),
       ),
     );
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// RECENT SEARCHES
+// ═══════════════════════════════════════════════════════════════════════════
+
+class _RecentSearches extends StatelessWidget {
+  final ExploreController controller;
+  const _RecentSearches({required this.controller});
+
+  @override
+  Widget build(BuildContext context) {
+    return Obx(() {
+      if (controller.searchHistory.isEmpty) {
+        return const SizedBox.shrink();
+      }
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  'Son Aramalar',
+                  style: AppTextStyles.h6,
+                ),
+                GestureDetector(
+                  onTap: controller.clearSearchHistory,
+                  child: Text(
+                    'Temizle',
+                    style: AppTextStyles.caption.copyWith(
+                      color: AppColors.primary,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              runSpacing: 6,
+              children: controller.searchHistory.map((query) {
+                return GestureDetector(
+                  onTap: () => controller.searchByTag(query),
+                  onLongPress: () => controller.removeSearchHistoryItem(query),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 6,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppColors.inputFill,
+                      borderRadius: BorderRadius.circular(AppRadius.chip),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(Icons.history,
+                            size: 14, color: AppColors.subtitleText),
+                        const SizedBox(width: 6),
+                        Text(
+                          query,
+                          style: AppTextStyles.bodySm.copyWith(
+                            color: AppColors.bodyText,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              }).toList(),
+            ),
+            const SizedBox(height: 8),
+            const Divider(height: 1, color: AppColors.borderLight),
+          ],
+        ),
+      );
+    });
   }
 }

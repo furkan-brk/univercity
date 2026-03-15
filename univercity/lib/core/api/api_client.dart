@@ -4,9 +4,10 @@ import 'dart:io' show Platform;
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-import 'package:get/get.dart' show Get, GetNavigation;
+import 'package:get/get.dart' show Get, Inst;
 import 'package:hive/hive.dart';
 import 'package:unipp/core/utils/app_logger.dart';
+import 'package:unipp/features/auth/controllers/auth_controller.dart';
 
 class ApiClient {
   // API Base URL Configuration:
@@ -129,13 +130,20 @@ class ApiClient {
             final response = await _dio.fetch(error.requestOptions);
             return handler.resolve(response);
           } else {
-            // Refresh failed — clear auth tokens and redirect to login
-            await Future.wait([
-              _storage.delete(key: 'access_token'),
-              _storage.delete(key: 'refresh_token'),
-              _storage.delete(key: 'current_user'),
-            ]);
-            await Get.offAllNamed('/welcome');
+            // Refresh failed — clear auth tokens and redirect to login.
+            // Use AuthController.logout() so all state is cleared consistently
+            // and navigation happens via the centralized authState listener.
+            try {
+              final authController = Get.find<AuthController>();
+              await authController.logout();
+            } catch (_) {
+              // AuthController not yet registered (e.g. early startup) — manual fallback
+              await Future.wait([
+                _storage.delete(key: 'access_token'),
+                _storage.delete(key: 'refresh_token'),
+                _storage.delete(key: 'current_user'),
+              ]);
+            }
             return handler.reject(error);
           }
         }
@@ -191,12 +199,14 @@ class ApiClient {
   /// [filePath] is the absolute path to the file on disk.
   /// [fieldName] is the form field name (defaults to 'file').
   /// [extraFields] are additional form fields to include.
+  /// [onSendProgress] is called with (sent, total) bytes for upload progress.
   Future<Response> uploadFile(
     String path, {
     required String filePath,
     String fieldName = 'file',
     String? fileName,
     Map<String, dynamic>? extraFields,
+    void Function(int sent, int total)? onSendProgress,
   }) async {
     final formData = FormData.fromMap({
       if (extraFields != null) ...extraFields,
@@ -208,10 +218,11 @@ class ApiClient {
     return _dio.post(
       path,
       data: formData,
+      onSendProgress: onSendProgress,
       options: Options(
         contentType: 'multipart/form-data',
-        sendTimeout: const Duration(seconds: 60),
-        receiveTimeout: const Duration(seconds: 60),
+        sendTimeout: const Duration(seconds: 120),
+        receiveTimeout: const Duration(seconds: 120),
       ),
     );
   }

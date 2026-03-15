@@ -197,7 +197,7 @@ class _UniversityLinkScreenState extends State<UniversityLinkScreen> {
                           const SizedBox(height: 12),
                           TextButton(
                             onPressed: () {
-                              Get.offAllNamed(Routes.nav);
+                              _authController.authState.value = AuthState.authenticated;
                             },
                             child: Text(
                               'Şimdi değil (sadece Between Universities görünür)',

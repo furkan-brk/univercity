@@ -11,6 +11,8 @@ import 'package:unipp/core/theme/app_radius.dart';
 import 'package:unipp/core/theme/app_responsive.dart';
 import 'package:unipp/core/theme/app_text_styles.dart';
 import 'package:unipp/features/events/controllers/event_controller.dart';
+import 'package:unipp/shared/widgets/app_empty_state.dart';
+import 'package:unipp/shared/widgets/app_loading_indicator.dart';
 
 
 class EventDetailScreen extends StatefulWidget {
@@ -67,11 +69,11 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
 
   String _formatDate(DateTime date) {
     final months = [
-      'Ocak', 'Subat', 'Mart', 'Nisan', 'Mayis', 'Haziran',
-      'Temmuz', 'Agustos', 'Eylul', 'Ekim', 'Kasim', 'Aralik'
+      'Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran',
+      'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'
     ];
     final weekdays = [
-      'Pazartesi', 'Sali', 'Carsamba', 'Persembe', 'Cuma', 'Cumartesi', 'Pazar'
+      'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi', 'Pazar'
     ];
     return '${weekdays[date.weekday - 1]}, ${date.day} ${months[date.month - 1]} ${date.year}';
   }
@@ -88,11 +90,14 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
       backgroundColor: AppColors.white,
       body: Obx(() {
         if (_ctrl.isLoading.value && _ctrl.selectedEvent.value == null) {
-          return const Center(child: CircularProgressIndicator());
+          return const AppLoadingIndicator();
         }
         final event = _ctrl.selectedEvent.value;
         if (event == null) {
-          return const Center(child: Text('Etkinlik bulunamadi'));
+          return const AppEmptyState(
+            icon: Icons.event_busy,
+            title: 'Etkinlik bulunamadı',
+          );
         }
         return CustomScrollView(
           slivers: [
@@ -223,14 +228,14 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
                       const SizedBox(height: 12),
                       _InfoRow(
                         icon: Icons.people_outline,
-                        title: 'Maks. Katilimci',
+                        title: 'Maks. Katılımcı',
                         value: '${event.maxAttendees}',
                       ),
                     ],
                     const Divider(height: 32),
                     // Description
                     Text(
-                      'Hakkinda',
+                      'Hakkında',
                       style: AppTextStyles.h4.copyWith(fontSize: 17),
                     ),
                     const SizedBox(height: 8),
@@ -302,7 +307,7 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
                 ),
                 const SizedBox(width: 8),
                 Text(
-                  event.isAttending ? 'Katiliyorum' : 'Katil',
+                  event.isAttending ? 'Katılıyorum' : 'Katıl',
                   style: AppTextStyles.buttonLabel.copyWith(
                     fontWeight: FontWeight.w700,
                     color: AppColors.white,

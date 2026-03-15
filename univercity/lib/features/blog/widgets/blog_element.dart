@@ -18,6 +18,7 @@ class BlogElement extends StatefulWidget {
   final String time;
   final String author;
   final int comments;
+  final String? blogId;
 
   const BlogElement({
     super.key,
@@ -29,6 +30,7 @@ class BlogElement extends StatefulWidget {
     required this.time,
     required this.author,
     required this.comments,
+    this.blogId,
   });
 
   @override
@@ -64,6 +66,7 @@ class _BlogElementState extends State<BlogElement>
 
   void _navigateToBlog() {
     Get.toNamed(AppRoutes.blogView, arguments: {
+      'blogId': widget.blogId ?? '',
       'title': widget.title,
       'image': widget.image,
       'tagColor': widget.tagColor,
@@ -247,6 +250,7 @@ class BlogCardVertical extends StatelessWidget {
   final String time;
   final String author;
   final int comments;
+  final String? blogId;
 
   const BlogCardVertical({
     super.key,
@@ -258,12 +262,14 @@ class BlogCardVertical extends StatelessWidget {
     required this.time,
     required this.author,
     required this.comments,
+    this.blogId,
   });
 
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: () => Get.toNamed(AppRoutes.blogView, arguments: {
+        'blogId': blogId ?? '',
         'title': title,
         'image': image,
         'tagColor': tagColor,

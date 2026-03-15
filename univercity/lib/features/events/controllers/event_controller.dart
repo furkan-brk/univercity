@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 import 'package:unipp/core/api/api_exception.dart';
 import 'package:unipp/features/events/models/event_model.dart';
@@ -46,7 +47,7 @@ class EventController extends GetxController {
     } on ApiException catch (e) {
       errorMessage.value = e.message;
     } catch (_) {
-      errorMessage.value = 'Beklenmeyen bir hata olustu';
+      errorMessage.value = 'Beklenmeyen bir hata oluştu';
     } finally {
       isLoading.value = false;
     }
@@ -54,9 +55,15 @@ class EventController extends GetxController {
 
   Future<void> loadEventDetail(String id) async {
     isLoading.value = true;
+    errorMessage.value = null;
     try {
       selectedEvent.value = await _eventService.getEvent(id);
-    } catch (_) {
+    } on ApiException catch (e) {
+      errorMessage.value = e.message;
+      AppSnackbar.error(e.message);
+    } catch (e) {
+      debugPrint('EventController.loadEventDetail unexpected error: $e');
+      errorMessage.value = 'Etkinlik detayı yüklenemedi';
       AppSnackbar.error('Etkinlik detayı yüklenemedi');
     } finally {
       isLoading.value = false;
@@ -86,7 +93,10 @@ class EventController extends GetxController {
           Get.find<GamificationController>().refreshPoints().ignore();
         }
       }
-    } catch (_) {
+    } on ApiException catch (e) {
+      AppSnackbar.error(e.message);
+    } catch (e) {
+      debugPrint('EventController.toggleAttendance unexpected error: $e');
       AppSnackbar.error('Katılım durumu güncellenemedi');
     }
   }
@@ -114,7 +124,10 @@ class EventController extends GetxController {
         maxAttendees: maxAttendees,
       );
       await fetchEvents(refresh: true);
-    } catch (_) {
+    } on ApiException catch (e) {
+      AppSnackbar.error(e.message);
+    } catch (e) {
+      debugPrint('EventController.createEvent unexpected error: $e');
       AppSnackbar.error('Etkinlik oluşturulamadı');
     }
   }

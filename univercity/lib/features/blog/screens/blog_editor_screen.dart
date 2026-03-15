@@ -8,11 +8,12 @@ import 'package:unipp/core/theme/app_colors.dart';
 import 'package:unipp/core/theme/app_radius.dart';
 import 'package:unipp/core/theme/app_responsive.dart';
 import 'package:unipp/core/theme/app_text_styles.dart';
+import 'package:unipp/features/blog/controllers/blog_controller.dart';
 import 'package:unipp/features/blog/models/blog_model.dart';
 import 'package:unipp/shared/widgets/app_snackbar.dart';
 
-/// Blog editor screen with cover image, title, category, and rich body text.
-/// Inspired by Medium / Nallagram blog patterns.
+/// Blog editor screen with cover image, title, category, tags, and rich body text.
+/// Connected to [BlogController] for real API submission.
 class BlogEditorScreen extends StatefulWidget {
   const BlogEditorScreen({super.key});
 
@@ -24,6 +25,7 @@ class _BlogEditorScreenState extends State<BlogEditorScreen> {
   final _titleCtrl = TextEditingController();
   final _subtitleCtrl = TextEditingController();
   final _bodyCtrl = TextEditingController();
+  final _tagsCtrl = TextEditingController();
   final _titleFocus = FocusNode();
   final _bodyFocus = FocusNode();
 
@@ -37,6 +39,7 @@ class _BlogEditorScreenState extends State<BlogEditorScreen> {
     _titleCtrl.dispose();
     _subtitleCtrl.dispose();
     _bodyCtrl.dispose();
+    _tagsCtrl.dispose();
     _titleFocus.dispose();
     _bodyFocus.dispose();
     super.dispose();
@@ -44,7 +47,8 @@ class _BlogEditorScreenState extends State<BlogEditorScreen> {
 
   Future<void> _pickCoverImage() async {
     final picker = ImagePicker();
-    final xFile = await picker.pickImage(source: ImageSource.gallery, imageQuality: 85);
+    final xFile =
+        await picker.pickImage(source: ImageSource.gallery, imageQuality: 85);
     if (xFile != null) {
       setState(() => _coverImage = File(xFile.path));
     }
@@ -57,17 +61,28 @@ class _BlogEditorScreenState extends State<BlogEditorScreen> {
     );
   }
 
+  List<String> _parseTags() {
+    final raw = _tagsCtrl.text.trim();
+    if (raw.isEmpty) return [];
+    return raw
+        .split(',')
+        .map((t) => t.trim())
+        .where((t) => t.isNotEmpty)
+        .toList();
+  }
+
   Future<void> _publish() async {
     final title = _titleCtrl.text.trim();
     final body = _bodyCtrl.text.trim();
 
     if (title.isEmpty) {
-      AppSnackbar.warning('Uyarı', message: 'Başlık girmelisiniz');
+      AppSnackbar.warning('Uyari', message: 'Baslik girmelisiniz');
       _titleFocus.requestFocus();
       return;
     }
     if (body.isEmpty || body.length < 50) {
-      AppSnackbar.warning('Uyarı', message: 'İçerik en az 50 karakter olmalıdır');
+      AppSnackbar.warning('Uyari',
+          message: 'Icerik en az 50 karakter olmalidir');
       _bodyFocus.requestFocus();
       return;
     }
@@ -75,31 +90,37 @@ class _BlogEditorScreenState extends State<BlogEditorScreen> {
     setState(() => _isPublishing = true);
 
     try {
+      // Upload cover image if selected
       String? coverUrl;
       if (_coverImage != null) {
         final uploadService = Get.find<UploadService>();
         coverUrl = await uploadService.uploadBlogCover(_coverImage!.path);
       }
 
-      // TODO: Call blog service to create the blog post when backend is ready
-      // For now, log the cover URL and show success feedback
-      debugPrint('Blog cover URL: $coverUrl');
-      // final blogService = Get.find<BlogService>();
-      // await blogService.createBlog(
-      //   title: title,
-      //   subtitle: _subtitleCtrl.text.trim(),
-      //   body: body,
-      //   category: _selectedCategory,
-      //   coverImageUrl: coverUrl,
-      //   scope: _scope,
-      // );
+      // Submit via BlogController
+      final blogController = Get.find<BlogController>();
+      final blog = await blogController.createBlog(
+        title: title,
+        content: body,
+        summary: _subtitleCtrl.text.trim().isNotEmpty
+            ? _subtitleCtrl.text.trim()
+            : null,
+        category: _selectedCategory,
+        tags: _parseTags(),
+        coverImageUrl: coverUrl,
+      );
 
-      await Future.delayed(const Duration(milliseconds: 800)); // Simulate
-
-      Get.back();
-      AppSnackbar.success('Yayınlandı!', message: 'Blog yazınız başarıyla yayınlandı');
+      if (blog != null) {
+        Get.back();
+        AppSnackbar.success('Yayinlandi!',
+            message: 'Blog yaziniz basariyla yayinlandi');
+      } else {
+        // Controller already set errorMessage
+        AppSnackbar.error('Hata',
+            message: blogController.errorMessage.value ?? 'Blog yayinlanamadi');
+      }
     } catch (e) {
-      AppSnackbar.error('Hata', message: 'Blog yayınlanamadı: $e');
+      AppSnackbar.error('Hata', message: 'Blog yayinlanamadi: $e');
     } finally {
       if (mounted) setState(() => _isPublishing = false);
     }
@@ -170,82 +191,85 @@ class _BlogEditorScreenState extends State<BlogEditorScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // ── Cover image ───────────────────────────────────────────
+            // -- Cover image --
             GestureDetector(
               onTap: _pickCoverImage,
               child: Builder(builder: (context) {
                 final r = AppResponsive.of(context);
                 return _coverImage != null
-                  ? Stack(
-                      children: [
-                        Image.file(
-                          _coverImage!,
-                          width: double.infinity,
-                          height: r.scale(200),
-                          fit: BoxFit.cover,
-                        ),
-                        // Overlay gradient
-                        Positioned.fill(
-                          child: Container(
-                            decoration: BoxDecoration(
-                              gradient: LinearGradient(
-                                begin: Alignment.topCenter,
-                                end: Alignment.bottomCenter,
-                                colors: [
-                                  Colors.transparent,
-                                  AppColors.black.withValues(alpha: 0.3),
+                    ? Stack(
+                        children: [
+                          Image.file(
+                            _coverImage!,
+                            width: double.infinity,
+                            height: r.scale(200),
+                            fit: BoxFit.cover,
+                          ),
+                          // Overlay gradient
+                          Positioned.fill(
+                            child: Container(
+                              decoration: BoxDecoration(
+                                gradient: LinearGradient(
+                                  begin: Alignment.topCenter,
+                                  end: Alignment.bottomCenter,
+                                  colors: [
+                                    Colors.transparent,
+                                    AppColors.black.withValues(alpha: 0.3),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                          // Change image button
+                          Positioned(
+                            bottom: 12,
+                            right: 12,
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 12, vertical: 6),
+                              decoration: BoxDecoration(
+                                color:
+                                    AppColors.black.withValues(alpha: 0.54),
+                                borderRadius:
+                                    BorderRadius.circular(AppRadius.chip),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  const Icon(Icons.edit,
+                                      color: AppColors.white, size: 14),
+                                  const SizedBox(width: 4),
+                                  Text(
+                                    'Degistir',
+                                    style: AppTextStyles.meta.copyWith(
+                                      color: AppColors.white,
+                                    ),
+                                  ),
                                 ],
                               ),
                             ),
                           ),
-                        ),
-                        // Change image button
-                        Positioned(
-                          bottom: 12,
-                          right: 12,
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 12, vertical: 6),
-                            decoration: BoxDecoration(
-                              color: AppColors.black.withValues(alpha: 0.54),
-                              borderRadius: BorderRadius.circular(AppRadius.chip),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                const Icon(Icons.edit, color: AppColors.white, size: 14),
-                                const SizedBox(width: 4),
-                                Text(
-                                  'Degistir',
-                                  style: AppTextStyles.meta.copyWith(
-                                    color: AppColors.white,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ],
-                    )
-                  : Container(
-                      width: double.infinity,
-                      height: r.scale(160),
-                      color: AppColors.inputFill,
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          const Icon(Icons.add_photo_alternate_outlined,
-                              size: 40, color: AppColors.hintText),
-                          const SizedBox(height: 8),
-                          Text(
-                            'Kapak gorseli ekle',
-                            style: AppTextStyles.bodyMd.copyWith(
-                              color: AppColors.subtitleText,
-                            ),
-                          ),
                         ],
-                      ),
-                    );
+                      )
+                    : Container(
+                        width: double.infinity,
+                        height: r.scale(160),
+                        color: AppColors.inputFill,
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            const Icon(Icons.add_photo_alternate_outlined,
+                                size: 40, color: AppColors.hintText),
+                            const SizedBox(height: 8),
+                            Text(
+                              'Kapak gorseli ekle',
+                              style: AppTextStyles.bodyMd.copyWith(
+                                color: AppColors.subtitleText,
+                              ),
+                            ),
+                          ],
+                        ),
+                      );
               }),
             ),
 
@@ -254,14 +278,15 @@ class _BlogEditorScreenState extends State<BlogEditorScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // ── Category selector ─────────────────────────────────
+                  // -- Category selector --
                   SizedBox(
                     height: 36,
                     child: ListView.builder(
                       scrollDirection: Axis.horizontal,
                       itemCount: blogCategories.length - 1, // Skip 'Tumu'
                       itemBuilder: (_, i) {
-                        final cat = blogCategories[i + 1]; // Skip first (Tumu)
+                        final cat =
+                            blogCategories[i + 1]; // Skip first (Tumu)
                         final isSelected = cat.name == _selectedCategory;
                         return GestureDetector(
                           onTap: () =>
@@ -271,9 +296,11 @@ class _BlogEditorScreenState extends State<BlogEditorScreen> {
                             padding: const EdgeInsets.symmetric(
                                 horizontal: 14, vertical: 6),
                             decoration: BoxDecoration(
-                              color:
-                                  isSelected ? cat.color : AppColors.inputFill,
-                              borderRadius: BorderRadius.circular(AppRadius.chip),
+                              color: isSelected
+                                  ? cat.color
+                                  : AppColors.inputFill,
+                              borderRadius:
+                                  BorderRadius.circular(AppRadius.chip),
                             ),
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
@@ -304,7 +331,7 @@ class _BlogEditorScreenState extends State<BlogEditorScreen> {
                   ),
                   const SizedBox(height: 20),
 
-                  // ── Title ─────────────────────────────────────────────
+                  // -- Title --
                   TextField(
                     controller: _titleCtrl,
                     focusNode: _titleFocus,
@@ -325,7 +352,7 @@ class _BlogEditorScreenState extends State<BlogEditorScreen> {
                     ),
                   ),
 
-                  // ── Subtitle ──────────────────────────────────────────
+                  // -- Subtitle --
                   TextField(
                     controller: _subtitleCtrl,
                     maxLines: 1,
@@ -345,12 +372,38 @@ class _BlogEditorScreenState extends State<BlogEditorScreen> {
                   ),
 
                   const Divider(color: AppColors.cardBorder),
+
+                  // -- Tags input --
+                  TextField(
+                    controller: _tagsCtrl,
+                    maxLines: 1,
+                    style: AppTextStyles.bodySm.copyWith(
+                      color: AppColors.textSecondary,
+                    ),
+                    decoration: InputDecoration(
+                      hintText: 'Etiketler (virgul ile ayirin: flutter, dart, ui)',
+                      hintStyle: AppTextStyles.bodySm.copyWith(
+                        color: AppColors.iconLight,
+                      ),
+                      border: InputBorder.none,
+                      prefixIcon: const Icon(
+                        Icons.tag,
+                        size: 18,
+                        color: AppColors.subtitleText,
+                      ),
+                      prefixIconConstraints:
+                          const BoxConstraints(minWidth: 32, minHeight: 0),
+                    ),
+                  ),
+
+                  const Divider(color: AppColors.cardBorder),
                   const SizedBox(height: 8),
 
-                  // ── Scope selector ────────────────────────────────────
+                  // -- Scope selector --
                   Row(
                     children: [
-                      const Icon(Icons.public, size: 16, color: AppColors.subtitleText),
+                      const Icon(Icons.public,
+                          size: 16, color: AppColors.subtitleText),
                       const SizedBox(width: 8),
                       DropdownButton<String>(
                         value: _scope,
@@ -382,7 +435,7 @@ class _BlogEditorScreenState extends State<BlogEditorScreen> {
                   ),
                   const SizedBox(height: 12),
 
-                  // ── Body text ─────────────────────────────────────────
+                  // -- Body text --
                   TextField(
                     controller: _bodyCtrl,
                     focusNode: _bodyFocus,
@@ -410,7 +463,7 @@ class _BlogEditorScreenState extends State<BlogEditorScreen> {
         ),
       ),
 
-      // ── Bottom toolbar ──────────────────────────────────────────────
+      // -- Bottom toolbar --
       bottomNavigationBar: Container(
         padding: EdgeInsets.only(
           left: 16,
@@ -483,7 +536,8 @@ class _BlogEditorScreenState extends State<BlogEditorScreen> {
 
     final selectedText = text.substring(selection.start, selection.end);
     final newText = '$prefix$selectedText$suffix';
-    _bodyCtrl.text = text.replaceRange(selection.start, selection.end, newText);
+    _bodyCtrl.text =
+        text.replaceRange(selection.start, selection.end, newText);
     _bodyCtrl.selection = TextSelection.collapsed(
       offset: selection.start + prefix.length + selectedText.length,
     );
@@ -500,16 +554,15 @@ class _BlogEditorScreenState extends State<BlogEditorScreen> {
       lineStart--;
     }
 
-    _bodyCtrl.text = text.substring(0, lineStart) +
-        prefix +
-        text.substring(lineStart);
+    _bodyCtrl.text =
+        text.substring(0, lineStart) + prefix + text.substring(lineStart);
     _bodyCtrl.selection = TextSelection.collapsed(
       offset: cursorPos + prefix.length,
     );
   }
 }
 
-// ── Toolbar icon button ───────────────────────────────────────────────────────
+// -- Toolbar icon button --
 class _ToolbarButton extends StatelessWidget {
   final IconData icon;
   final VoidCallback onTap;
@@ -530,14 +583,15 @@ class _ToolbarButton extends StatelessWidget {
         child: Builder(builder: (context) {
           final r = AppResponsive.of(context);
           return Container(
-          width: r.scale(36),
-          height: r.scale(36),
-          decoration: BoxDecoration(
-            color: AppColors.inputFill,
-            borderRadius: BorderRadius.circular(AppRadius.xs),
-          ),
-          child: Icon(icon, size: r.scale(18), color: AppColors.iconDefault),
-        );
+            width: r.scale(36),
+            height: r.scale(36),
+            decoration: BoxDecoration(
+              color: AppColors.inputFill,
+              borderRadius: BorderRadius.circular(AppRadius.xs),
+            ),
+            child:
+                Icon(icon, size: r.scale(18), color: AppColors.iconDefault),
+          );
         }),
       ),
     );

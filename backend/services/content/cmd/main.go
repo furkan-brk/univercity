@@ -63,6 +63,47 @@ ALTER TABLE posts ADD COLUMN IF NOT EXISTS longitude DOUBLE PRECISION;
 ALTER TABLE posts ADD COLUMN IF NOT EXISTS location_name TEXT;
 `
 
+const blogMigration = `
+CREATE TABLE IF NOT EXISTS blogs (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    author_id UUID REFERENCES users(id) ON DELETE CASCADE NOT NULL,
+    author_username VARCHAR(50),
+    author_display_name VARCHAR(100),
+    author_avatar_url TEXT,
+    title VARCHAR(255) NOT NULL,
+    content TEXT NOT NULL,
+    summary VARCHAR(500),
+    cover_image_url TEXT,
+    category VARCHAR(50) NOT NULL DEFAULT 'general',
+    tags TEXT[] DEFAULT '{}',
+    read_time_minutes INT DEFAULT 1,
+    like_count INT DEFAULT 0,
+    comment_count INT DEFAULT 0,
+    save_count INT DEFAULT 0,
+    is_published BOOLEAN DEFAULT true,
+    university_id UUID REFERENCES universities(id),
+    university_name VARCHAR(200),
+    created_at TIMESTAMP DEFAULT NOW(),
+    updated_at TIMESTAMP DEFAULT NOW()
+);
+CREATE TABLE IF NOT EXISTS blog_likes (
+    blog_id UUID REFERENCES blogs(id) ON DELETE CASCADE,
+    user_id UUID REFERENCES users(id) ON DELETE CASCADE,
+    created_at TIMESTAMP DEFAULT NOW(),
+    PRIMARY KEY (blog_id, user_id)
+);
+CREATE TABLE IF NOT EXISTS blog_saves (
+    blog_id UUID REFERENCES blogs(id) ON DELETE CASCADE,
+    user_id UUID REFERENCES users(id) ON DELETE CASCADE,
+    created_at TIMESTAMP DEFAULT NOW(),
+    PRIMARY KEY (blog_id, user_id)
+);
+CREATE INDEX IF NOT EXISTS idx_blogs_author ON blogs(author_id);
+CREATE INDEX IF NOT EXISTS idx_blogs_university ON blogs(university_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_blogs_category ON blogs(category);
+CREATE INDEX IF NOT EXISTS idx_blogs_created ON blogs(created_at DESC);
+`
+
 const indexMigration = `
 CREATE INDEX IF NOT EXISTS idx_posts_university_id ON posts(university_id);
 CREATE INDEX IF NOT EXISTS idx_posts_scope ON posts(scope);
@@ -135,6 +176,10 @@ func main() {
 	if _, err := db.Exec(ctx, sprintLocationMigration); err != nil {
 		log.Printf("WARNING: location migration: %v", err)
 	}
+	// Apply blog tables migration (idempotent)
+	if _, err := db.Exec(ctx, blogMigration); err != nil {
+		log.Printf("WARNING: blog migration: %v", err)
+	}
 	// Apply database indexes (idempotent)
 	if _, err := db.Exec(ctx, indexMigration); err != nil {
 		log.Printf("WARNING: index migration: %v", err)
@@ -147,11 +192,13 @@ func main() {
 	h := handler.New(db)
 	sh := handler.NewStoryHandler(db)
 	ch := handler.NewCommentHandler(db)
+	bh := handler.NewBlogHandler(db)
 	uh := handler.NewUploadHandler()
 
 	// Upload routes
 	upload := app.Group("/upload")
 	upload.Post("/file", handler.AuthMiddleware, uh.UploadFile)
+	upload.Delete("/file", handler.AuthMiddleware, uh.DeleteFile)
 	app.Static("/upload/files", "./uploads")
 
 	content := app.Group("/content")
@@ -168,6 +215,11 @@ func main() {
 	content.Get("/stories", sh.GetActiveStories)
 	content.Get("/stories/:id", sh.GetStory)
 
+	// Blog routes (public with optional auth)
+	content.Get("/blogs/featured", bh.GetFeaturedBlogs)
+	content.Get("/blogs", bh.ListBlogs)
+	content.Get("/blogs/:id", bh.GetBlog)
+
 	// Protected routes
 	protected := content.Group("", handler.AuthMiddleware)
 	protected.Post("/posts", h.CreatePost)
@@ -178,6 +230,13 @@ func main() {
 	protected.Delete("/posts/:id/comments/:cid", ch.DeleteComment)
 	protected.Post("/stories", sh.CreateStory)
 	protected.Post("/stories/:id/view", sh.ViewStory)
+
+	// Blog protected routes
+	protected.Post("/blogs", bh.CreateBlog)
+	protected.Put("/blogs/:id", bh.UpdateBlog)
+	protected.Delete("/blogs/:id", bh.DeleteBlog)
+	protected.Post("/blogs/:id/like", bh.ToggleLike)
+	protected.Post("/blogs/:id/save", bh.ToggleSave)
 
 	app.Get("/health", func(c *fiber.Ctx) error {
 		return c.JSON(fiber.Map{"status": "ok", "service": "content"})

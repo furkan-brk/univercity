@@ -601,11 +601,11 @@ class _LevelChip extends StatelessWidget {
 
   String get _label {
     switch (entry.level) {
-      case 'newcomer': return 'Yeni Uye';
+      case 'newcomer': return 'Yeni Üye';
       case 'active':   return 'Aktif';
-      case 'popular':  return 'Populer';
+      case 'popular':  return 'Popüler';
       case 'leader':   return 'Lider';
-      default:         return 'Yeni Uye';
+      default:         return 'Yeni Üye';
     }
   }
 

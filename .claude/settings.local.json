@@ -1,7 +1,7 @@
 {
   "env": {
     "CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS": "1",
-    "teammateMode": "in-process"
+    "teammateMode": "tmux"
   },
   "permissions": {
     "allow": [
@@ -113,7 +113,20 @@
       "Bash(cd \"C:/Projeler/Univercity/univercity\" && dart analyze 2>&1)",
       "Bash(docker-compose restart:*)",
       "Bash(docker-compose down:*)",
-      "Bash(python fix_json.py)"
+      "Bash(python fix_json.py)",
+      "Bash(cd /c/Projeler/Univercity/backend/services/content && go vet ./... 2>&1)",
+      "Bash(cd /c/Projeler/Univercity/backend/services/chat && go vet ./... 2>&1)",
+      "Bash(cd /c/Projeler/Univercity/backend && go vet ./services/content/... 2>&1)",
+      "Bash(cd /c/Projeler/Univercity/backend && go vet ./services/user/... 2>&1)",
+      "Bash(cd /c/Projeler/Univercity/backend && go vet ./services/content/... ./services/user/... 2>&1 && echo \"PASS\")",
+      "Bash(cd \"C:/Projeler/Univercity/univercity\" && flutter test 2>&1)",
+      "Bash(cd \"C:/Projeler/Univercity/backend/pkg/middleware\" && go test ./... -v 2>&1)",
+      "Bash(cd \"C:/Projeler/Univercity/backend/services/content\" && go test ./internal/handler/ -v 2>&1)",
+      "Bash(curl -s -o /dev/null -w \"%{http_code}\" http://localhost:8000/health 2>&1)",
+      "Bash(curl -s -o /dev/null -w \"%{http_code}\" http://localhost:8001/health 2>&1)",
+      "Bash(curl -s -X POST http://10.0.2.2:8000/api/v1/auth/send-otp -H \"Content-Type: application/json\" -d '{\"email\":\"test@test.edu.tr\"}' 2>&1 || echo \"FAILED: Cannot reach 10.0.2.2\")",
+      "Bash(ipconfig 2>&1 | grep -A 2 \"IPv4\" | head -6)",
+      "Bash(curl -s https://equivalent-wireless-dennis-employed.trycloudflare.com/health 2>&1)"
     ]
   }
 }

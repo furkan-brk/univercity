@@ -11,10 +11,11 @@ import (
 
 type PostHandler struct {
 	repo *repository.PostRepo
+	db   *pgxpool.Pool
 }
 
 func New(db *pgxpool.Pool) *PostHandler {
-	return &PostHandler{repo: repository.NewPostRepo(db)}
+	return &PostHandler{repo: repository.NewPostRepo(db), db: db}
 }
 
 // Re-export middleware functions for use in main.go
@@ -49,8 +50,9 @@ func (h *PostHandler) CreatePost(c *fiber.Ctx) error {
 		body.Tags = []string{}
 	}
 
+	userID := mw.CurrentUserID(c)
 	post, err := h.repo.CreatePost(c.Context(),
-		mw.CurrentUserID(c),
+		userID,
 		mw.CurrentUniversityID(c),
 		body.Type, body.Content, body.Scope, body.Tags,
 		body.ImageURL, body.Latitude, body.Longitude, body.LocationName,
@@ -58,6 +60,10 @@ func (h *PostHandler) CreatePost(c *fiber.Ctx) error {
 	if err != nil {
 		return c.Status(500).JSON(fiber.Map{"error": "create post failed: " + err.Error()})
 	}
+
+	// Award gamification points for post creation (non-blocking)
+	addPoints(h.db, userID, 10)
+
 	return c.Status(201).JSON(post)
 }
 

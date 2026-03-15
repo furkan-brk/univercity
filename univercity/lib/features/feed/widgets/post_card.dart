@@ -4,7 +4,6 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:get/get.dart';
-import 'package:like_button/like_button.dart';
 import 'package:unipp/core/theme/app_animations.dart';
 import 'package:unipp/core/theme/app_colors.dart';
 import 'package:unipp/core/theme/app_gradients.dart';
@@ -12,10 +11,12 @@ import 'package:unipp/core/theme/app_radius.dart';
 import 'package:unipp/core/theme/app_shadows.dart';
 import 'package:unipp/core/theme/app_spacing.dart';
 import 'package:unipp/core/theme/app_text_styles.dart';
+import 'package:unipp/features/auth/controllers/auth_controller.dart';
 import 'package:unipp/features/feed/controllers/feed_controller.dart';
 import 'package:unipp/features/feed/models/post_model.dart';
 import 'package:unipp/routes/app_routes.dart';
 import 'package:unipp/shared/widgets/app_avatar.dart';
+import 'package:unipp/shared/widgets/app_bottom_sheet.dart';
 
 /// Nallagram-inspired full-bleed post card.
 /// – 450px tall rounded card with CachedNetworkImage
@@ -216,8 +217,7 @@ class _AuthorHeader extends StatelessWidget {
             ],
           ),
         ),
-        const Icon(Icons.more_vert, color: AppColors.textOnDarkMuted,
-            semanticLabel: 'Daha fazla seçenek'),
+        _MoreButton(post: post),
       ],
     );
   }
@@ -285,20 +285,8 @@ class _ActionBar extends StatelessWidget {
             ),
           ],
         ),
-        // Bookmark
-        Semantics(
-          label: 'Kaydet',
-          button: true,
-          child: LikeButton(
-            likeBuilder: (isLiked) => FaIcon(
-              isLiked
-                  ? FontAwesomeIcons.solidBookmark
-                  : FontAwesomeIcons.bookmark,
-              color: AppColors.textOnPrimary,
-              size: 20,
-            ),
-          ),
-        ),
+        // Bookmark / Save
+        _FrostedSaveButton(post: post),
       ],
     );
   }
@@ -417,5 +405,120 @@ class _GlassIconButton extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+// ── More button (3-dot menu) ──────────────────────────────────────────────────
+class _MoreButton extends StatelessWidget {
+  final Post post;
+  const _MoreButton({required this.post});
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: () => _showPostOptions(),
+      child: const Icon(Icons.more_vert, color: AppColors.textOnDarkMuted,
+          semanticLabel: 'Daha fazla secenek'),
+    );
+  }
+
+  void _showPostOptions() {
+    final isOwner = _isPostOwner();
+    AppBottomSheet.show(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (isOwner)
+            ListTile(
+              leading: const Icon(Icons.delete_outline, color: AppColors.error),
+              title: Text(
+                'Gonderiyi Sil',
+                style: AppTextStyles.h6.copyWith(color: AppColors.error),
+              ),
+              onTap: () {
+                Get.back();
+                if (Get.isRegistered<FeedController>()) {
+                  Get.find<FeedController>().deletePost(post.id);
+                }
+              },
+            ),
+          ListTile(
+            leading: const Icon(Icons.share_outlined, color: AppColors.iconDefault),
+            title: Text('Paylas', style: AppTextStyles.bodyMd),
+            onTap: () {
+              Get.back();
+              // Share functionality placeholder
+            },
+          ),
+          ListTile(
+            leading: const Icon(Icons.flag_outlined, color: AppColors.iconDefault),
+            title: Text('Bildir', style: AppTextStyles.bodyMd),
+            onTap: () {
+              Get.back();
+              // Report functionality placeholder
+            },
+          ),
+          ListTile(
+            leading: const Icon(Icons.close, color: AppColors.iconDefault),
+            title: Text('Vazgec', style: AppTextStyles.bodyMd),
+            onTap: Get.back,
+          ),
+        ],
+      ),
+    );
+  }
+
+  bool _isPostOwner() {
+    try {
+      final auth = Get.find<AuthController>();
+      return auth.user.value?.id == post.authorId;
+    } catch (_) {
+      return false;
+    }
+  }
+}
+
+// ── Frosted save/bookmark button ──────────────────────────────────────────────
+class _FrostedSaveButton extends StatelessWidget {
+  final Post post;
+  const _FrostedSaveButton({required this.post});
+
+  @override
+  Widget build(BuildContext context) {
+    Widget child;
+    try {
+      final ctrl = Get.find<FeedController>();
+      child = Obx(() {
+        final current =
+            ctrl.posts.firstWhereOrNull((p) => p.id == post.id) ?? post;
+        return Semantics(
+          label: current.isSaved ? 'Kaydedildi' : 'Kaydet',
+          button: true,
+          child: GestureDetector(
+            onTap: () => ctrl.toggleSave(current),
+            child: FaIcon(
+              current.isSaved
+                  ? FontAwesomeIcons.solidBookmark
+                  : FontAwesomeIcons.bookmark,
+              color: AppColors.textOnPrimary,
+              size: 20,
+            ),
+          ),
+        );
+      });
+    } catch (_) {
+      child = Semantics(
+        label: 'Kaydet',
+        button: true,
+        child: FaIcon(
+          post.isSaved
+              ? FontAwesomeIcons.solidBookmark
+              : FontAwesomeIcons.bookmark,
+          color: AppColors.textOnPrimary,
+          size: 20,
+        ),
+      );
+    }
+    return child;
   }
 }

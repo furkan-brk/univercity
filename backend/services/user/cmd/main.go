@@ -18,6 +18,25 @@ ALTER TABLE user_points ADD COLUMN IF NOT EXISTS streak_days INTEGER DEFAULT 0;
 ALTER TABLE user_points ADD COLUMN IF NOT EXISTS last_active_date DATE;
 `
 
+const badgeSeedMigration = `
+INSERT INTO badges (name, description, icon_url, category, required_points)
+SELECT * FROM (VALUES
+	('İlk Post', 'İlk gönderini paylaştın!', '📝', 'post_count', 10),
+	('Yazar', '5 gönderi paylaştın', '✍️', 'post_count', 50),
+	('Hikaye Anlatıcı', '10 gönderi paylaştın', '📚', 'post_count', 100),
+	('İlk Yorum', 'İlk yorumunu yaptın!', '💬', 'comment_count', 5),
+	('Sohbetçi', '10 yorum yaptın', '🗣️', 'comment_count', 50),
+	('Blogger', 'İlk blog yazını paylaştın!', '📰', 'post_count', 20),
+	('Tutarlı', '3 gün üst üste aktifsin', '🔥', 'streak', 30),
+	('Adanmış', '7 gün üst üste aktifsin', '💪', 'streak', 70),
+	('Popüler', '300 puana ulaştın', '🌟', 'level', 300),
+	('Süper Star', '750 puana ulaştın', '💎', 'level', 750)
+) AS v(name, description, icon_url, category, required_points)
+WHERE NOT EXISTS (
+	SELECT 1 FROM badges WHERE name = 'İlk Post'
+);
+`
+
 const sprint4Migration = `
 CREATE TABLE IF NOT EXISTS user_points (
 	user_id      UUID PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
@@ -64,6 +83,17 @@ CREATE TABLE IF NOT EXISTS notifications (
 CREATE INDEX IF NOT EXISTS idx_notifications_user ON notifications(user_id, created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_notifications_type ON notifications(user_id, type);
 ALTER TABLE follows ADD COLUMN IF NOT EXISTS created_at TIMESTAMP DEFAULT NOW();
+`
+
+const fcmTokenMigration = `
+CREATE TABLE IF NOT EXISTS fcm_tokens (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    token TEXT NOT NULL UNIQUE,
+    device_type VARCHAR(20) DEFAULT 'android',
+    created_at TIMESTAMPTZ DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS idx_fcm_tokens_user ON fcm_tokens(user_id);
 `
 
 const indexMigration = `
@@ -145,6 +175,14 @@ func main() {
 	if _, err := db.Exec(ctx, indexMigration); err != nil {
 		log.Printf("WARNING: index migration: %v", err)
 	}
+	// Seed additional gamification badges (idempotent)
+	if _, err := db.Exec(ctx, badgeSeedMigration); err != nil {
+		log.Printf("WARNING: badge seed migration: %v", err)
+	}
+	// Apply FCM token table migration (idempotent)
+	if _, err := db.Exec(ctx, fcmTokenMigration); err != nil {
+		log.Printf("WARNING: fcm token migration: %v", err)
+	}
 
 	app := fiber.New(fiber.Config{AppName: "UniApp User Service"})
 	app.Use(cors.New())
@@ -170,6 +208,12 @@ func main() {
 	gamification.Get("/leaderboard", gh.GetLeaderboard)
 	gamification.Get("/my-rank", gh.GetMyRank)
 	gamification.Get("/badges", gh.GetBadges)
+	gamification.Post("/add-points", gh.AddPoints)
+
+	// FCM token management
+	fh := handler.NewFCMHandler(db)
+	protected.Post("/fcm-token", fh.SaveToken)
+	protected.Delete("/fcm-token", fh.DeleteToken)
 
 	// Public profile (after protected to avoid capturing /me, /search)
 	user.Get("/:username", h.GetByUsername)

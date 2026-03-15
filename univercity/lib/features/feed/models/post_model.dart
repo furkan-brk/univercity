@@ -5,6 +5,7 @@ class Post {
   final String id;
   final String authorId;
   final String authorUsername;
+  final String? authorDisplayName;
   final String? authorAvatarUrl;
   /// Yazarın gamification seviyesi (newcomer / active / popular / leader).
   /// Backend'den gelmezse 'newcomer' varsayılır.
@@ -32,6 +33,7 @@ class Post {
     required this.id,
     required this.authorId,
     required this.authorUsername,
+    this.authorDisplayName,
     this.authorAvatarUrl,
     this.authorLevel,
     this.universityId,
@@ -57,10 +59,65 @@ class Post {
   bool get isFeatured => isOrganicFeatured || isManualFeatured;
   bool get hasLocation => latitude != null && longitude != null;
 
+  Post copyWith({
+    String? id,
+    String? authorId,
+    String? authorUsername,
+    String? authorDisplayName,
+    String? authorAvatarUrl,
+    String? authorLevel,
+    String? universityId,
+    String? universityName,
+    PostType? type,
+    String? content,
+    List<String>? mediaUrls,
+    List<String>? tags,
+    int? likeCount,
+    int? commentCount,
+    int? saveCount,
+    bool? isLiked,
+    bool? isSaved,
+    PostScope? scope,
+    bool? isOrganicFeatured,
+    bool? isManualFeatured,
+    double? latitude,
+    double? longitude,
+    String? locationName,
+    DateTime? createdAt,
+  }) {
+    return Post(
+      id: id ?? this.id,
+      authorId: authorId ?? this.authorId,
+      authorUsername: authorUsername ?? this.authorUsername,
+      authorDisplayName: authorDisplayName ?? this.authorDisplayName,
+      authorAvatarUrl: authorAvatarUrl ?? this.authorAvatarUrl,
+      authorLevel: authorLevel ?? this.authorLevel,
+      universityId: universityId ?? this.universityId,
+      universityName: universityName ?? this.universityName,
+      type: type ?? this.type,
+      content: content ?? this.content,
+      mediaUrls: mediaUrls ?? this.mediaUrls,
+      tags: tags ?? this.tags,
+      likeCount: likeCount ?? this.likeCount,
+      commentCount: commentCount ?? this.commentCount,
+      saveCount: saveCount ?? this.saveCount,
+      isLiked: isLiked ?? this.isLiked,
+      isSaved: isSaved ?? this.isSaved,
+      scope: scope ?? this.scope,
+      isOrganicFeatured: isOrganicFeatured ?? this.isOrganicFeatured,
+      isManualFeatured: isManualFeatured ?? this.isManualFeatured,
+      latitude: latitude ?? this.latitude,
+      longitude: longitude ?? this.longitude,
+      locationName: locationName ?? this.locationName,
+      createdAt: createdAt ?? this.createdAt,
+    );
+  }
+
   factory Post.fromJson(Map<String, dynamic> json) => Post(
         id: json['id'] as String? ?? json['_id'] as String? ?? '',
         authorId: json['author_id'] as String? ?? '',
         authorUsername: json['author_username'] as String? ?? '',
+        authorDisplayName: json['author_display_name'] as String?,
         authorAvatarUrl: json['author_avatar_url'] as String?,
         authorLevel: json['author_level'] as String?,
         universityId: json['university_id'] as String?,

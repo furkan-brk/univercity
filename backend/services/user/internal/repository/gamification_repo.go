@@ -120,6 +120,29 @@ func (r *GamificationRepo) GetMyBadges(ctx context.Context, userID string) ([]*d
 	if badges == nil {
 		badges = []*domain.Badge{}
 	}
+
+	// Populate CurrentProgress for unearned badges based on user's total points.
+	// Earned badges automatically get their required_points as progress.
+	var totalPoints int
+	if err := r.db.QueryRow(ctx,
+		`SELECT COALESCE(total_points, 0) FROM user_points WHERE user_id = $1`, userID,
+	).Scan(&totalPoints); err != nil {
+		// If user has no points row yet, default to 0
+		totalPoints = 0
+	}
+	for _, b := range badges {
+		if b.IsEarned {
+			b.CurrentProgress = b.RequiredPoints
+		} else {
+			// Cap progress at required_points
+			if totalPoints >= b.RequiredPoints {
+				b.CurrentProgress = b.RequiredPoints
+			} else {
+				b.CurrentProgress = totalPoints
+			}
+		}
+	}
+
 	return badges, nil
 }
 

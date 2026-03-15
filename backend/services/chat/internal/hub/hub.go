@@ -86,10 +86,34 @@ func (h *Hub) SendToUser(userID string, event string, data any) {
 	}
 }
 
+// SendRawToUser pushes a pre-serialized JSON payload to a connected user.
+func (h *Hub) SendRawToUser(userID string, payload []byte) {
+	h.mu.RLock()
+	client, ok := h.clients[userID]
+	h.mu.RUnlock()
+	if ok {
+		select {
+		case client.send <- payload:
+		default:
+		}
+	}
+}
+
 // IsOnline returns true if a user has an active WebSocket connection.
 func (h *Hub) IsOnline(userID string) bool {
 	h.mu.RLock()
 	_, ok := h.clients[userID]
 	h.mu.RUnlock()
 	return ok
+}
+
+// GetOnlineUserIDs returns a list of user IDs that are currently connected.
+func (h *Hub) GetOnlineUserIDs() []string {
+	h.mu.RLock()
+	defer h.mu.RUnlock()
+	ids := make([]string, 0, len(h.clients))
+	for id := range h.clients {
+		ids = append(ids, id)
+	}
+	return ids
 }

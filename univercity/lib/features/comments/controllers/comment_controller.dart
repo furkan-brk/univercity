@@ -1,7 +1,9 @@
+import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 import 'package:unipp/core/api/api_exception.dart';
 import 'package:unipp/features/comments/models/comment_model.dart';
 import 'package:unipp/features/comments/services/comment_service.dart';
+import 'package:unipp/features/gamification/controllers/gamification_controller.dart';
 
 class CommentController extends GetxController {
   final CommentService _service = Get.find<CommentService>();
@@ -45,7 +47,7 @@ class CommentController extends GetxController {
     } on ApiException catch (e) {
       errorMessage.value = e.message;
     } catch (_) {
-      errorMessage.value = 'Beklenmeyen bir hata olustu';
+      errorMessage.value = 'Beklenmeyen bir hata oluştu';
     } finally {
       isLoading.value = false;
     }
@@ -59,11 +61,15 @@ class CommentController extends GetxController {
       final comment = await _service.addComment(postId!, content.trim());
       if (comment != null) {
         comments.insert(0, comment);
+        // Refresh gamification points after comment creation (+5 XP)
+        if (Get.isRegistered<GamificationController>()) {
+          Get.find<GamificationController>().refreshPoints().ignore();
+        }
       }
     } on ApiException catch (e) {
       errorMessage.value = e.message;
     } catch (_) {
-      errorMessage.value = 'Beklenmeyen bir hata olustu';
+      errorMessage.value = 'Beklenmeyen bir hata oluştu';
     } finally {
       isSending.value = false;
     }
@@ -82,7 +88,14 @@ class CommentController extends GetxController {
     );
     try {
       await _service.likeComment(postId!, comment.id);
-    } catch (_) {
+    } on ApiException catch (e) {
+      debugPrint('CommentController.toggleLike API error: $e');
+      final revertIndex = comments.indexWhere((c) => c.id == comment.id);
+      if (revertIndex >= 0) {
+        comments[revertIndex] = comment;
+      }
+    } catch (e) {
+      debugPrint('CommentController.toggleLike unexpected error: $e');
       // Revert optimistic update on failure
       final revertIndex = comments.indexWhere((c) => c.id == comment.id);
       if (revertIndex >= 0) {
@@ -98,7 +111,11 @@ class CommentController extends GetxController {
       if (success) {
         comments.removeWhere((c) => c.id == comment.id);
       }
-    } catch (_) {
+    } on ApiException catch (e) {
+      debugPrint('CommentController.deleteComment API error: $e');
+      Get.snackbar('Hata', 'Yorum silinemedi');
+    } catch (e) {
+      debugPrint('CommentController.deleteComment unexpected error: $e');
       Get.snackbar('Hata', 'Yorum silinemedi');
     }
   }

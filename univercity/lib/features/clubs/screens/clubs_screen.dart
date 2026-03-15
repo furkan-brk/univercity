@@ -51,7 +51,7 @@ class ClubsScreen extends StatelessWidget {
         if (controller.clubs.isEmpty) {
           return AppEmptyState(
             icon: Icons.groups_outlined,
-            title: 'Henuz kulup yok',
+            title: 'Henüz kulüp yok',
             onRefresh: () => controller.fetchClubs(),
           );
         }
@@ -158,7 +158,7 @@ class _ClubCard extends StatelessWidget {
                             size: 14, color: AppColors.hintText),
                         AppSpacing.hXs,
                         Text(
-                          '${club.memberCount} uye',
+                          '${club.memberCount} üye',
                           style: AppTextStyles.meta,
                         ),
                         if (club.isMember) ...[
@@ -172,7 +172,7 @@ class _ClubCard extends StatelessWidget {
                               borderRadius: BorderRadius.circular(8),
                             ),
                             child: Text(
-                              'Uye',
+                              'Üye',
                               style: AppTextStyles.smallLabel.copyWith(
                                 color: AppColors.verified,
                               ),

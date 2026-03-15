@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 import 'package:unipp/core/api/api_exception.dart';
 import 'package:unipp/features/clubs/models/club_model.dart';
@@ -30,8 +31,8 @@ class ClubController extends GetxController {
       errorMessage.value = e.message;
       AppSnackbar.error(e.message);
     } catch (_) {
-      errorMessage.value = 'Beklenmeyen bir hata olustu';
-      AppSnackbar.error('Beklenmeyen bir hata olustu');
+      errorMessage.value = 'Beklenmeyen bir hata oluştu';
+      AppSnackbar.error('Beklenmeyen bir hata oluştu');
     } finally {
       isLoading.value = false;
     }
@@ -39,6 +40,7 @@ class ClubController extends GetxController {
 
   Future<void> fetchClub(String id) async {
     isLoading.value = true;
+    errorMessage.value = null;
     try {
       final club = await _clubService.getClub(id);
       selectedClub.value = club;
@@ -46,7 +48,12 @@ class ClubController extends GetxController {
         final memberList = await _clubService.getMembers(id);
         members.assignAll(memberList);
       }
+    } on ApiException catch (e) {
+      errorMessage.value = e.message;
+      AppSnackbar.error(e.message);
     } catch (e) {
+      debugPrint('ClubController.fetchClub unexpected error: $e');
+      errorMessage.value = 'Kulüp detayı yüklenemedi';
       AppSnackbar.error('Kulüp detayı yüklenemedi');
     } finally {
       isLoading.value = false;
@@ -65,9 +72,12 @@ class ClubController extends GetxController {
       clubs.insert(0, club);
       Get.back();
       AppSnackbar.success('Kulüp oluşturuldu');
+    } on ApiException catch (e) {
+      AppSnackbar.error(e.message);
+      rethrow;
     } catch (e) {
-      final msg = e.toString().replaceFirst('Exception: ', '');
-      AppSnackbar.error(msg);
+      debugPrint('ClubController.createClub unexpected error: $e');
+      AppSnackbar.error('Kulüp oluşturulamadı');
       rethrow;
     }
   }
@@ -82,7 +92,10 @@ class ClubController extends GetxController {
       } else {
         AppSnackbar.error('Kulübe katılamadı');
       }
-    } catch (_) {
+    } on ApiException catch (e) {
+      AppSnackbar.error(e.message);
+    } catch (e) {
+      debugPrint('ClubController.joinClub unexpected error: $e');
       AppSnackbar.error('Kulübe katılırken hata oluştu');
     }
   }
@@ -97,7 +110,10 @@ class ClubController extends GetxController {
       } else {
         AppSnackbar.error('Kulüpten ayrılamadı');
       }
-    } catch (_) {
+    } on ApiException catch (e) {
+      AppSnackbar.error(e.message);
+    } catch (e) {
+      debugPrint('ClubController.leaveClub unexpected error: $e');
       AppSnackbar.error('Kulüpten ayrılırken hata oluştu');
     }
   }

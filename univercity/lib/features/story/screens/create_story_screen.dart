@@ -26,6 +26,7 @@ class _CreateStoryScreenState extends State<CreateStoryScreen> {
   final _textCtrl = TextEditingController();
   bool _showTextInput = false;
   bool _isUploading = false;
+  double _uploadProgress = 0;
   Color _textColor = AppColors.white;
   double _textFontSize = 24;
   Offset _textOffset = const Offset(0.5, 0.5); // Normalized position
@@ -35,14 +36,14 @@ class _CreateStoryScreenState extends State<CreateStoryScreen> {
   static const _textColors = [
     AppColors.white,
     AppColors.black,
-    Colors.red,
-    Colors.yellow,
-    Colors.green,
-    Colors.blue,
-    Colors.purple,
-    Colors.pink,
-    Colors.orange,
-    Colors.cyan,
+    Color(0xFFF44336), // red
+    Color(0xFFFFEB3B), // yellow
+    Color(0xFF4CAF50), // green
+    Color(0xFF2196F3), // blue
+    Color(0xFF9C27B0), // purple
+    Color(0xFFE91E63), // pink
+    Color(0xFFFF9800), // orange
+    Color(0xFF00BCD4), // cyan
   ];
 
   static const _bgGradients = <List<Color>>[
@@ -71,18 +72,28 @@ class _CreateStoryScreenState extends State<CreateStoryScreen> {
 
   Future<void> _publish() async {
     if (_imageFile == null && _textCtrl.text.trim().isEmpty) {
-      AppSnackbar.warning('Uyarı', message: 'Bir görsel seç veya metin yaz');
+      AppSnackbar.warning('Uyari', message: 'Bir gorsel sec veya metin yaz');
       return;
     }
 
-    setState(() => _isUploading = true);
+    setState(() {
+      _isUploading = true;
+      _uploadProgress = 0;
+    });
 
     try {
       String? mediaUrl;
 
       if (_imageFile != null) {
         final uploadService = Get.find<UploadService>();
-        mediaUrl = await uploadService.uploadStoryMedia(_imageFile!.path);
+        mediaUrl = await uploadService.uploadStoryMedia(
+          _imageFile!.path,
+          onProgress: (progress) {
+            if (mounted) {
+              setState(() => _uploadProgress = progress);
+            }
+          },
+        );
       } else {
         // Text-only story: use a gradient background placeholder
         // In production, we would render the text+gradient to an image and upload it
@@ -95,23 +106,28 @@ class _CreateStoryScreenState extends State<CreateStoryScreen> {
           mediaUrl: mediaUrl,
           type: _imageFile != null ? 'image' : 'text',
         );
-        // Gamification: hikaye paylaşımı puan ödülü
+        // Gamification: hikaye paylasimi puan odulu
         if (mounted) {
           PointToastWidget.show(
             context,
             label: '+8 puan',
             icon: Icons.auto_stories_rounded,
-            color: const Color(0xFFA78BFA), // mor — story teması
+            color: const Color(0xFFA78BFA), // mor -- story temasi
           );
         }
         Get.back();
       } else {
-        AppSnackbar.error('Hata', message: 'Dosya yüklenemedi');
+        AppSnackbar.error('Hata', message: 'Dosya yuklenemedi');
       }
     } catch (e) {
-      AppSnackbar.error('Hata', message: 'Hikaye paylaşılamadı: $e');
+      AppSnackbar.error('Hata', message: 'Hikaye paylasilamadi: $e');
     } finally {
-      if (mounted) setState(() => _isUploading = false);
+      if (mounted) {
+        setState(() {
+          _isUploading = false;
+          _uploadProgress = 0;
+        });
+      }
     }
   }
 
@@ -291,7 +307,7 @@ class _CreateStoryScreenState extends State<CreateStoryScreen> {
             ),
 
           // ── Top bar ─────────────────────────────────────────────────
-          if (!_showTextInput)
+          if (!_showTextInput && !_isUploading)
             Positioned(
               top: MediaQuery.of(context).padding.top + 8,
               left: 8,
@@ -314,7 +330,7 @@ class _CreateStoryScreenState extends State<CreateStoryScreen> {
             ),
 
           // ── Bottom controls ─────────────────────────────────────────
-          if (!_showTextInput)
+          if (!_showTextInput && !_isUploading)
             Positioned(
               bottom: MediaQuery.of(context).padding.bottom + 12,
               left: 12,
@@ -379,7 +395,7 @@ class _CreateStoryScreenState extends State<CreateStoryScreen> {
                       const Spacer(),
                       // Publish button
                       GestureDetector(
-                        onTap: _isUploading ? null : _publish,
+                        onTap: _publish,
                         child: Container(
                           padding: const EdgeInsets.symmetric(
                               horizontal: 24, vertical: 12),
@@ -393,35 +409,85 @@ class _CreateStoryScreenState extends State<CreateStoryScreen> {
                             ),
                             borderRadius: BorderRadius.circular(AppRadius.lg),
                           ),
-                          child: _isUploading
-                              ? const SizedBox(
-                                  width: 20,
-                                  height: 20,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2,
-                                    color: AppColors.white,
-                                  ),
-                                )
-                              : Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    const Icon(Icons.send,
-                                        color: AppColors.textOnDark, size: 18),
-                                    const SizedBox(width: 6),
-                                    Text(
-                                      'Paylas',
-                                      style: AppTextStyles.buttonLabel.copyWith(
-                                        color: AppColors.textOnDark,
-                                        fontWeight: FontWeight.bold,
-                                      ),
-                                    ),
-                                  ],
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(Icons.send,
+                                  color: AppColors.textOnDark, size: 18),
+                              const SizedBox(width: 6),
+                              Text(
+                                'Paylas',
+                                style: AppTextStyles.buttonLabel.copyWith(
+                                  color: AppColors.textOnDark,
+                                  fontWeight: FontWeight.bold,
                                 ),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     ],
                   ),
                 ],
+              ),
+            ),
+
+          // ── Full-screen upload progress overlay ──────────────────────
+          if (_isUploading)
+            Positioned.fill(
+              child: Container(
+                color: AppColors.black.withValues(alpha: 0.7),
+                child: Center(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      SizedBox(
+                        width: 80,
+                        height: 80,
+                        child: Stack(
+                          alignment: Alignment.center,
+                          children: [
+                            SizedBox(
+                              width: 80,
+                              height: 80,
+                              child: CircularProgressIndicator(
+                                value: _uploadProgress > 0
+                                    ? _uploadProgress
+                                    : null,
+                                strokeWidth: 4,
+                                color: AppColors.white,
+                                backgroundColor:
+                                    AppColors.white.withValues(alpha: 0.2),
+                              ),
+                            ),
+                            Text(
+                              _uploadProgress > 0
+                                  ? '${(_uploadProgress * 100).toInt()}%'
+                                  : '',
+                              style: AppTextStyles.h5.copyWith(
+                                color: AppColors.textOnDark,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 20),
+                      Text(
+                        'Hikaye yukleniyor...',
+                        style: AppTextStyles.body.copyWith(
+                          color: AppColors.textOnDark,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        'Lutfen bekleyin',
+                        style: AppTextStyles.caption.copyWith(
+                          color: AppColors.textOnDarkMuted,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               ),
             ),
         ],

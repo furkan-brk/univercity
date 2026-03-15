@@ -1,4 +1,6 @@
+import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
+import 'package:unipp/core/api/api_exception.dart';
 import 'package:unipp/features/auth/controllers/auth_controller.dart';
 import 'package:unipp/features/gamification/models/gamification_model.dart';
 import 'package:unipp/features/gamification/services/gamification_service.dart';
@@ -43,7 +45,11 @@ class GamificationController extends GetxController {
     pointsError.value = null;
     try {
       points.value = await _service.getMyPoints();
+    } on ApiException catch (e) {
+      pointsError.value = e.message;
+      AppSnackbar.error('Bağlantı Hatası', message: e.message);
     } catch (e) {
+      debugPrint('GamificationController.fetchPoints unexpected error: $e');
       pointsError.value = 'Puanlar yüklenemedi. Tekrar deneyin.';
       AppSnackbar.error('Bağlantı Hatası', message: 'Puan bilgisi yüklenemedi');
     } finally {
@@ -75,7 +81,10 @@ class GamificationController extends GetxController {
         // Top listede değilse ayrı endpoint'ten kendi sırasını al
         myRank.value = await _service.getMyRank(universityId);
       }
+    } on ApiException catch (e) {
+      leaderboardError.value = e.message;
     } catch (e) {
+      debugPrint('GamificationController.fetchLeaderboard unexpected error: $e');
       leaderboardError.value = 'Sıralama yüklenemedi. Tekrar deneyin.';
     } finally {
       leaderboardLoading.value = false;
@@ -96,7 +105,10 @@ class GamificationController extends GetxController {
     try {
       final result = await _service.getMyBadges();
       badges.assignAll(result);
+    } on ApiException catch (e) {
+      badgesError.value = e.message;
     } catch (e) {
+      debugPrint('GamificationController.fetchBadges unexpected error: $e');
       badgesError.value = 'Rozetler yüklenemedi. Tekrar deneyin.';
     } finally {
       badgesLoading.value = false;

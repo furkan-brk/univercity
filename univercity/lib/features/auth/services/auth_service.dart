@@ -18,16 +18,28 @@ class AuthService {
 
   AuthService(this._api);
 
-  /// Safely extract error message from DioException response
-  String? _extractError(DioException e) {
+  /// Safely extract error message from DioException response.
+  /// For connection errors (no response), includes the target URL for diagnostics.
+  String _extractError(DioException e) {
     final data = e.response?.data;
     if (data is Map<String, dynamic>) {
-      return data['error'] as String?;
+      final msg = data['error'] as String?;
+      if (msg != null) return msg;
     }
     if (data is String && data.isNotEmpty) {
       return data;
     }
-    return null;
+    // Connection-level failure — include URL so the user can see what was tried
+    if (e.type == DioExceptionType.connectionTimeout ||
+        e.type == DioExceptionType.connectionError ||
+        e.type == DioExceptionType.unknown) {
+      final url = ApiClient.baseUrl;
+      return 'Sunucuya bağlanılamadı ($url). Lütfen internet bağlantınızı ve API adresini kontrol edin.';
+    }
+    if (e.type == DioExceptionType.receiveTimeout) {
+      return 'Sunucudan yanıt alınamadı (zaman aşımı)';
+    }
+    return 'Bağlantı hatası';
   }
 
   /// Returns university name if email is edu.tr, null otherwise
@@ -51,7 +63,7 @@ class AuthService {
     } on DioException catch (e) {
       return AuthResult(
         success: false,
-        error: _extractError(e) ?? 'Bağlantı hatası',
+        error: _extractError(e),
       );
     }
   }
@@ -102,7 +114,7 @@ class AuthService {
     } on DioException catch (e) {
       return AuthResult(
         success: false,
-        error: _extractError(e) ?? 'OTP doğrulama hatası',
+        error: _extractError(e),
       );
     }
   }
@@ -115,7 +127,7 @@ class AuthService {
     } on DioException catch (e) {
       return AuthResult(
         success: false,
-        error: _extractError(e) ?? 'Hata oluştu',
+        error: _extractError(e),
       );
     }
   }
@@ -143,26 +155,18 @@ class AuthService {
         );
       }
 
-      // Update current user with university info
+      // Update current user with university info from response + client-side
       final currentUser = await _authManager.getCurrentUser();
       if (currentUser != null) {
-        final domain = extractUniversityDomain(uniEmail);
+        final domain = data['university_domain'] as String? ??
+            extractUniversityDomain(uniEmail);
         final universityName = detectUniversity(uniEmail);
-        final userJson = currentUser.toJson();
-        userJson['uni_email'] = uniEmail;
-        userJson['uni_email_verified'] = true;
-        if (domain != null) userJson['university_domain'] = domain;
-        if (universityName != null) userJson['university_name'] = universityName;
-
-        // Merge server user data if available (preserve local enrichment)
-        if (data['user'] != null) {
-          final serverUser = Map<String, dynamic>.from(data['user'] as Map);
-          // Remove null values from server response so they don't overwrite local enrichment
-          serverUser.removeWhere((key, value) => value == null);
-          userJson.addAll(serverUser);
-        }
-
-        final updatedUser = AppUser.fromJson(userJson);
+        final updatedUser = currentUser.copyWith(
+          uniEmail: uniEmail,
+          uniEmailVerified: true,
+          universityDomain: domain,
+          universityName: universityName,
+        );
         await _authManager.saveUser(updatedUser);
         return AuthResult(success: true, user: updatedUser);
       }
@@ -171,7 +175,7 @@ class AuthService {
     } on DioException catch (e) {
       return AuthResult(
         success: false,
-        error: _extractError(e) ?? 'Üniversite OTP doğrulama hatası',
+        error: _extractError(e),
       );
     }
   }

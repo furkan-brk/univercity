@@ -11,6 +11,7 @@ import 'package:unipp/routes/app_routes.dart';
 import 'package:unipp/shared/widgets/app_chip.dart';
 import 'package:unipp/shared/widgets/app_empty_state.dart';
 import 'package:unipp/shared/widgets/app_follow_button.dart';
+import 'package:unipp/shared/widgets/app_loading_indicator.dart';
 import 'package:unipp/shared/widgets/app_notification_tile.dart';
 import 'package:unipp/shared/widgets/app_section_header.dart';
 import 'package:unipp/shared/widgets/app_stat_card.dart';
@@ -68,15 +69,15 @@ class Activity extends StatelessWidget {
                         Expanded(
                           child: ctrl != null
                               ? Obx(() => AppStatCard(
-                                    title: 'Yeni Takipci',
-                                    subtitle: 'Son 7 gun',
+                                    title: 'Yeni Takipçi',
+                                    subtitle: 'Son 7 gün',
                                     value: ctrl.newFollowers.toString(),
                                     gradient: AppGradients.instagram,
                                     shadowColor: AppColors.primary,
                                   ))
                               : const AppStatCard(
-                                  title: 'Yeni Takipci',
-                                  subtitle: 'Son 7 gun',
+                                  title: 'Yeni Takipçi',
+                                  subtitle: 'Son 7 gün',
                                   value: '--',
                                   gradient: AppGradients.instagram,
                                   shadowColor: AppColors.primary,
@@ -85,15 +86,15 @@ class Activity extends StatelessWidget {
                         Expanded(
                           child: ctrl != null
                               ? Obx(() => AppStatCard(
-                                    title: 'Takip Birakti',
-                                    subtitle: 'Son 7 gun',
+                                    title: 'Takip Bıraktı',
+                                    subtitle: 'Son 7 gün',
                                     value: ctrl.unfollowed.toString(),
                                     gradient: AppGradients.purpleDark,
                                     shadowColor: AppColors.followBlue,
                                   ))
                               : const AppStatCard(
-                                  title: 'Takip Birakti',
-                                  subtitle: 'Son 7 gun',
+                                  title: 'Takip Bıraktı',
+                                  subtitle: 'Son 7 gün',
                                   value: '--',
                                   gradient: AppGradients.purpleDark,
                                   shadowColor: AppColors.followBlue,
@@ -106,7 +107,7 @@ class Activity extends StatelessWidget {
               ),
 
               // -- Suggestions section title ------------------------------------
-              const AppSectionHeader(title: 'Taniyor Olabilecegin Kisiler'),
+              const AppSectionHeader(title: 'Tanıyor Olabileceğin Kişiler'),
 
               // -- Suggestions (AppUserTile shared widget) ----------------------
               if (ctrl != null)
@@ -165,13 +166,13 @@ class Activity extends StatelessWidget {
                         child: Row(
                           children: [
                             AppChip(
-                              label: 'Tumu',
+                              label: 'Tümü',
                               isSelected: ctrl.activeTab.value == 'all',
                               onTap: () => ctrl.switchTab('all'),
                             ),
                             const SizedBox(width: 8),
                             AppChip(
-                              label: 'Begeniler',
+                              label: 'Beğeniler',
                               isSelected: ctrl.activeTab.value == 'like',
                               onTap: () => ctrl.switchTab('like'),
                             ),
@@ -201,7 +202,7 @@ class Activity extends StatelessWidget {
                       ctrl.notifications.isEmpty) {
                     return const Padding(
                       padding: EdgeInsets.symmetric(vertical: 32),
-                      child: Center(child: CircularProgressIndicator()),
+                      child: AppLoadingIndicator(),
                     );
                   }
                   if (ctrl.notificationsError.value != null &&
@@ -210,7 +211,7 @@ class Activity extends StatelessWidget {
                       padding: const EdgeInsets.symmetric(vertical: 32),
                       child: AppEmptyState(
                         icon: Icons.error_outline,
-                        title: 'Bildirimler yuklenemedi',
+                        title: 'Bildirimler yüklenemedi',
                         onRefresh: () => ctrl.refreshData(),
                         refreshLabel: 'Tekrar Dene',
                       ),
@@ -260,13 +261,13 @@ class Activity extends StatelessWidget {
   static String _emptyMessage(String tab) {
     switch (tab) {
       case 'like':
-        return 'Henuz begeni bildirimi yok';
+        return 'Henüz beğeni bildirimi yok';
       case 'comment':
-        return 'Henuz yorum bildirimi yok';
+        return 'Henüz yorum bildirimi yok';
       case 'follow':
-        return 'Henuz takip bildirimi yok';
+        return 'Henüz takip bildirimi yok';
       default:
-        return 'Henuz bildirim yok';
+        return 'Henüz bildirim yok';
     }
   }
 
@@ -298,12 +299,12 @@ class Activity extends StatelessWidget {
 
   // Placeholder suggestions until real data loads
   static final List<Widget> _mockSuggestions = [
-    ('Ahmet Yilmaz', 'Istanbul Universitesi'),
-    ('Ayse Kaya', 'ODTU'),
-    ('Mehmet Demir', 'Bogazici'),
-    ('Zeynep Celik', 'Hacettepe'),
-    ('Emre Sahin', 'Ankara Universitesi'),
-    ('Fatma Arslan', 'ITU'),
+    ('Ahmet Yılmaz', 'İstanbul Üniversitesi'),
+    ('Ayşe Kaya', 'ODTÜ'),
+    ('Mehmet Demir', 'Boğaziçi'),
+    ('Zeynep Çelik', 'Hacettepe'),
+    ('Emre Şahin', 'Ankara Üniversitesi'),
+    ('Fatma Arslan', 'İTÜ'),
   ]
       .map((e) => _SuggestionTileWrapper(
             username: e.$1.toLowerCase().replaceAll(' ', '_'),

@@ -11,6 +11,7 @@ import 'package:unipp/features/feed/widgets/post_card.dart';
 import 'package:unipp/features/profile/controllers/profile_controller.dart';
 import 'package:unipp/shared/widgets/app_avatar.dart';
 import 'package:unipp/shared/widgets/app_empty_state.dart';
+import 'package:unipp/shared/widgets/app_loading_indicator.dart';
 import 'package:unipp/shared/widgets/app_university_badge.dart';
 
 /// Nallagram-inspired cinematic user profile.
@@ -45,7 +46,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
       backgroundColor: AppColors.cardBg,
       body: Obx(() {
         if (controller.viewedUserLoading.value) {
-          return const Center(child: CircularProgressIndicator());
+          return const AppLoadingIndicator();
         }
         final user = controller.viewedUser.value;
         if (user == null) {

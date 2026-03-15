@@ -13,6 +13,7 @@ import 'package:unipp/features/clubs/controllers/club_controller.dart';
 import 'package:unipp/features/clubs/models/club_model.dart';
 import 'package:unipp/shared/widgets/app_avatar.dart';
 import 'package:unipp/shared/widgets/app_empty_state.dart';
+import 'package:unipp/shared/widgets/app_loading_indicator.dart';
 
 /// Nallagram-inspired Club Detail.
 /// – Join/Leave button: pink→redAccent→orange gradient pill (create_screen pattern)
@@ -46,7 +47,7 @@ class _ClubDetailScreenState extends State<ClubDetailScreen> {
         backgroundColor: AppColors.cardBg,
         elevation: 0,
         title: Obx(() => Text(
-              _controller.selectedClub.value?.name ?? 'Kulup Detay',
+              _controller.selectedClub.value?.name ?? 'Kulüp Detay',
               style: AppTextStyles.h4,
             )),
         iconTheme: const IconThemeData(color: AppColors.darkText),
@@ -54,12 +55,12 @@ class _ClubDetailScreenState extends State<ClubDetailScreen> {
       body: Obx(() {
         final club = _controller.selectedClub.value;
         if (_controller.isLoading.value && club == null) {
-          return const Center(child: CircularProgressIndicator());
+          return const AppLoadingIndicator();
         }
         if (club == null) {
           return const AppEmptyState(
             icon: Icons.groups_outlined,
-            title: 'Kulup bulunamadi',
+            title: 'Kulüp bulunamadı',
           );
         }
         return SingleChildScrollView(
@@ -70,7 +71,7 @@ class _ClubDetailScreenState extends State<ClubDetailScreen> {
               _buildHeader(club),
               AppSpacing.vXxl,
               Text(
-                'Hakkinda',
+                'Hakkında',
                 style: AppTextStyles.h5,
               ),
               AppSpacing.vSm,
@@ -131,7 +132,7 @@ class _ClubDetailScreenState extends State<ClubDetailScreen> {
               const Icon(Icons.people, size: 16, color: AppColors.subtitleText),
               AppSpacing.hXs,
               Text(
-                '${club.memberCount} uye',
+                '${club.memberCount} üye',
                 style: AppTextStyles.bodyMd.copyWith(
                   color: AppColors.iconDefault,
                 ),
@@ -170,7 +171,7 @@ class _ClubDetailScreenState extends State<ClubDetailScreen> {
                 ),
                 child: Center(
                   child: Text(
-                    club.isMember ? 'Ayril' : 'Katil',
+                    club.isMember ? 'Ayrıl' : 'Katıl',
                     style: AppTextStyles.buttonLabel.copyWith(
                       fontWeight: FontWeight.w700,
                       fontSize: 15,
@@ -198,7 +199,7 @@ class _ClubDetailScreenState extends State<ClubDetailScreen> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                'Uyeler',
+                'Üyeler',
                 style: AppTextStyles.h5,
               ),
               Text(

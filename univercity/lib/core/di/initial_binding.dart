@@ -27,6 +27,9 @@ import 'package:unipp/features/explore/controllers/explore_controller.dart';
 import 'package:unipp/features/explore/services/explore_service.dart';
 import 'package:unipp/features/settings/controllers/settings_controller.dart';
 import 'package:unipp/core/api/upload_service.dart';
+import 'package:unipp/features/blog/services/blog_service.dart';
+import 'package:unipp/features/blog/controllers/blog_controller.dart';
+import 'package:unipp/core/notifications/notification_service.dart';
 
 class InitialBinding extends Bindings {
   @override
@@ -34,6 +37,12 @@ class InitialBinding extends Bindings {
     // ── Core infrastructure ────────────────────────────────────────────────
     Get.lazyPut<ApiClient>(() => ApiClient(), fenix: true);
     Get.lazyPut<AuthManager>(() => AuthManager(), fenix: true);
+
+    // ── Notifications ────────────────────────────────────────────────────
+    Get.lazyPut<NotificationService>(
+      () => NotificationService()..init(),
+      fenix: true,
+    );
 
     // ── Services ───────────────────────────────────────────────────────────
     Get.lazyPut<AuthService>(
@@ -52,6 +61,7 @@ class InitialBinding extends Bindings {
     Get.lazyPut<ChatSocketService>(() => ChatSocketService(), fenix: true);
     Get.lazyPut<ExploreService>(() => ExploreService(), fenix: true);
     Get.lazyPut<UploadService>(() => UploadService(), fenix: true);
+    Get.lazyPut<BlogService>(() => BlogService(), fenix: true);
 
     // ── Controllers ────────────────────────────────────────────────────────
     Get.lazyPut<AuthController>(() => AuthController(), fenix: true);
@@ -67,5 +77,6 @@ class InitialBinding extends Bindings {
     Get.lazyPut<ChatController>(() => ChatController(), fenix: true);
     Get.lazyPut<ExploreController>(() => ExploreController(), fenix: true);
     Get.lazyPut<SettingsController>(() => SettingsController(), fenix: true);
+    Get.lazyPut<BlogController>(() => BlogController(), fenix: true);
   }
 }

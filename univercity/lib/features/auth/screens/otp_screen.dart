@@ -9,7 +9,6 @@ import 'package:unipp/core/theme/app_radius.dart';
 import 'package:unipp/core/theme/app_responsive.dart';
 import 'package:unipp/core/theme/app_text_styles.dart';
 import 'package:unipp/features/auth/controllers/auth_controller.dart';
-import 'package:unipp/routes/app_routes.dart';
 import 'package:unipp/shared/widgets/app_snackbar.dart';
 
 class OtpScreen extends StatefulWidget {
@@ -26,8 +25,7 @@ class _OtpScreenState extends State<OtpScreen> {
   final _usernameController = TextEditingController();
   final _displayNameController = TextEditingController();
   late final AuthController _authController;
-  late final Worker _userWorker;
-  late final Worker _errorWorker;
+  late Worker _errorWorker;
 
   // Route'dan gelen argümanlar — didChangeDependencies'te set edilir
   String _email = '';
@@ -64,19 +62,6 @@ class _OtpScreenState extends State<OtpScreen> {
   }
 
   void _setupListeners() {
-    _userWorker = ever(_authController.user, (user) {
-      if (user != null) {
-        if (_isUniversityLink) {
-          // University link OTP verified — go home
-          Get.offAllNamed(Routes.nav);
-        } else if (_authController.needsUniversityLink.value) {
-          Get.offAllNamed(Routes.universityLink);
-        } else {
-          Get.offAllNamed(Routes.nav);
-        }
-      }
-    });
-
     _errorWorker = ever(_authController.errorMessage, (error) {
       if (error != null) {
         AppSnackbar.error('Hata', message: error);
@@ -100,7 +85,6 @@ class _OtpScreenState extends State<OtpScreen> {
 
   @override
   void dispose() {
-    _userWorker.dispose();
     _errorWorker.dispose();
     _timer?.cancel();
     _otpController.dispose();
@@ -136,7 +120,11 @@ class _OtpScreenState extends State<OtpScreen> {
           children: [
             const SizedBox(height: 16),
             Text(
-              _isRegister ? 'Hesabını oluştur' : 'Kodu gir',
+              _isRegister
+                  ? 'Hesabını oluştur'
+                  : _isUniversityLink
+                      ? 'Üniversite doğrulama'
+                      : 'Giriş yap',
               style: AppTextStyles.h1.copyWith(
                 color: AppColors.black,
               ),
@@ -162,6 +150,13 @@ class _OtpScreenState extends State<OtpScreen> {
                 ],
               ),
             ),
+            if (_isUniversityLink) ...[
+              const SizedBox(height: 4),
+              Text(
+                'Üniversite mailine gönderilen kodu gir.',
+                style: TextStyle(fontSize: 13, color: AppColors.subtitleText),
+              ),
+            ],
             if (_detectedUniversity != null) ...[
               const SizedBox(height: 8),
               Row(

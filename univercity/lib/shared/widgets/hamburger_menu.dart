@@ -9,6 +9,7 @@ import 'package:unipp/features/auth/controllers/auth_controller.dart';
 import 'package:unipp/routes/app_routes.dart';
 import 'package:unipp/shared/models/user_model.dart';
 import 'package:unipp/shared/widgets/app_avatar.dart';
+import 'package:unipp/shared/widgets/app_confirm_dialog.dart';
 
 enum FeedSection { inUniversity, between }
 
@@ -161,7 +162,7 @@ class HamburgerMenu extends StatelessWidget {
               color: AppColors.error,
               onTap: () {
                 Navigator.pop(context);
-                Get.find<AuthController>().logout();
+                _confirmLogout(context);
               },
             ),
             const SizedBox(height: AppSpacing.lg),
@@ -191,6 +192,19 @@ class HamburgerMenu extends StatelessWidget {
         ],
       ),
     );
+  }
+
+  void _confirmLogout(BuildContext context) async {
+    final confirmed = await AppConfirmDialog.show(
+      title: 'Çıkış Yap',
+      message: 'Hesabınızdan çıkış yapılacak. Devam etmek istiyor musunuz?',
+      cancelText: 'Vazgeç',
+      confirmText: 'Çıkış Yap',
+      isDangerous: true,
+    );
+    if (confirmed == true) {
+      await Get.find<AuthController>().logout();
+    }
   }
 }
 

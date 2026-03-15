@@ -11,10 +11,11 @@ import (
 
 type CommentHandler struct {
 	repo *repository.CommentRepo
+	db   *pgxpool.Pool
 }
 
 func NewCommentHandler(db *pgxpool.Pool) *CommentHandler {
-	return &CommentHandler{repo: repository.NewCommentRepo(db)}
+	return &CommentHandler{repo: repository.NewCommentRepo(db), db: db}
 }
 
 // GET /content/posts/:id/comments
@@ -55,6 +56,10 @@ func (h *CommentHandler) CreateComment(c *fiber.Ctx) error {
 	if err != nil {
 		return c.Status(500).JSON(fiber.Map{"error": "create comment failed: " + err.Error()})
 	}
+
+	// Award gamification points for comment creation (non-blocking)
+	addPoints(h.db, authorID, 5)
+
 	return c.Status(201).JSON(comment)
 }
 

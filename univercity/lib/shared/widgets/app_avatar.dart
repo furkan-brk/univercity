@@ -27,7 +27,7 @@ class AppAvatar extends StatelessWidget {
     final fallbackChild = Text(
       displayName.isNotEmpty ? displayName[0].toUpperCase() : '?',
       style: TextStyle(
-        color: Colors.white,
+        color: AppColors.white,
         fontWeight: FontWeight.bold,
         fontSize: radius * 0.7,
       ),

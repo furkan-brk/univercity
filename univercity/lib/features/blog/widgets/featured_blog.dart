@@ -21,6 +21,7 @@ class FeaturedBlog extends StatefulWidget {
   final String time;
   final int comments;
   final int readMinutes;
+  final String? blogId;
 
   const FeaturedBlog({
     super.key,
@@ -34,6 +35,7 @@ class FeaturedBlog extends StatefulWidget {
     required this.time,
     required this.comments,
     this.readMinutes = 5,
+    this.blogId,
   });
 
   @override
@@ -63,6 +65,7 @@ class _FeaturedBlogState extends State<FeaturedBlog>
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: () => Get.toNamed(AppRoutes.blogView, arguments: {
+        'blogId': widget.blogId ?? '',
         'title': widget.title,
         'image': widget.image,
         'tagColor': widget.tagColor,
@@ -237,7 +240,7 @@ class _FeaturedBlogState extends State<FeaturedBlog>
                                   ),
                                   const SizedBox(width: 4),
                                   Text(
-                                    'One Cikan',
+                                    'Öne Çıkan',
                                     style: AppTextStyles.smallLabel.copyWith(
                                       color: AppColors.white,
                                       fontWeight: FontWeight.w700,
@@ -306,8 +309,8 @@ class _FeaturedBlogState extends State<FeaturedBlog>
 /// Legacy wrapper — keeps old featuredElement calls working.
 Widget featuredElement(BuildContext context) {
   return const FeaturedBlog(
-    title: 'Haftanin One Cikan Hikayeleri',
-    subtitle: 'Universite dunyasindan en iyi icerikleri kesfet',
+    title: 'Haftanın Öne Çıkan Hikayeleri',
+    subtitle: 'Üniversite dünyasından en iyi içerikleri keşfet',
     image:
         'https://images.unsplash.com/photo-1504711434969-e33886168f5c?w=800',
     tagName: 'Tasarim',

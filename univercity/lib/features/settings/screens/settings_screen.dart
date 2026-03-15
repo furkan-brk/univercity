@@ -1,4 +1,5 @@
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
@@ -14,6 +15,7 @@ import 'package:unipp/features/settings/widgets/language_selector_dialog.dart';
 import 'package:unipp/features/settings/widgets/theme_selector_dialog.dart';
 import 'package:unipp/routes/app_routes.dart';
 import 'package:unipp/shared/widgets/app_avatar.dart';
+import 'package:unipp/shared/widgets/app_confirm_dialog.dart';
 import 'package:unipp/shared/widgets/app_snackbar.dart';
 
 class AppSettings extends StatelessWidget {
@@ -77,7 +79,7 @@ class AppSettings extends StatelessWidget {
                   TextButton(
                     onPressed: () => Get.toNamed(AppRoutes.editProfile),
                     child: Text(
-                      'Duzenle',
+                      'Düzenle',
                       style: AppTextStyles.buttonLabel,
                     ),
                   ),
@@ -92,12 +94,12 @@ class AppSettings extends StatelessWidget {
           _SectionHeader('Hesap'),
           _SettingsTile(
             icon: FontAwesomeIcons.user,
-            label: 'Profili Duzenle',
+            label: 'Profili Düzenle',
             onTap: () => Get.toNamed(AppRoutes.editProfile),
           ),
           _SettingsTile(
             icon: FontAwesomeIcons.graduationCap,
-            label: 'Universite Emaili',
+            label: 'Üniversite E-postası',
             onTap: () => Get.toNamed(AppRoutes.universityLink),
           ),
 
@@ -124,7 +126,7 @@ class AppSettings extends StatelessWidget {
           _SectionHeader('Gizlilik'),
           _ToggleTile(
             icon: FontAwesomeIcons.lock,
-            label: 'Hesabi Gizle',
+            label: 'Hesabı Gizle',
             value: settings.privateAccount.value,
             onChanged: settings.setPrivateAccount,
           ),
@@ -142,7 +144,7 @@ class AppSettings extends StatelessWidget {
             icon: FontAwesomeIcons.sun,
             label: 'Tema',
             trailing: Text(
-              'Acik',
+              'Açık',
               style: AppTextStyles.bodySm.copyWith(
                   color: AppColors.subtitleText),
             ),
@@ -152,7 +154,7 @@ class AppSettings extends StatelessWidget {
             icon: FontAwesomeIcons.globe,
             label: 'Dil',
             trailing: Text(
-              'Turkce',
+              'Türkçe',
               style: AppTextStyles.bodySm.copyWith(
                   color: AppColors.subtitleText),
             ),
@@ -165,7 +167,7 @@ class AppSettings extends StatelessWidget {
           _SectionHeader('Destek'),
           _SettingsTile(
             icon: FontAwesomeIcons.circleQuestion,
-            label: 'Yardim Merkezi',
+            label: 'Yardım Merkezi',
             onTap: () => Get.toNamed(Routes.helpCenter),
           ),
           _SettingsTile(
@@ -174,28 +176,30 @@ class AppSettings extends StatelessWidget {
             onTap: () {},
           ),
 
-          const SizedBox(height: 12),
+          if (kDebugMode) ...[
+            const SizedBox(height: 12),
 
-          // ── Geliştirici ────────────────────────────────────────────────
-          _SectionHeader('Gelistirici'),
-          _SettingsTile(
-            icon: FontAwesomeIcons.server,
-            label: 'API URL',
-            trailing: SizedBox(
-              width: AppResponsive.of(Get.context!).scale(160),
-              child: Text(
-                ApiClient.baseUrl,
-                style: AppTextStyles.caption.copyWith(
-                  color: AppColors.subtitleText,
-                  fontSize: 11,
+            // ── Geliştirici ────────────────────────────────────────────────
+            _SectionHeader('Geliştirici'),
+            _SettingsTile(
+              icon: FontAwesomeIcons.server,
+              label: 'API URL',
+              trailing: SizedBox(
+                width: AppResponsive.of(Get.context!).scale(160),
+                child: Text(
+                  ApiClient.baseUrl,
+                  style: AppTextStyles.caption.copyWith(
+                    color: AppColors.subtitleText,
+                    fontSize: 11,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.end,
                 ),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                textAlign: TextAlign.end,
               ),
+              onTap: () => _showApiUrlDialog(),
             ),
-            onTap: () => _showApiUrlDialog(),
-          ),
+          ],
 
           const SizedBox(height: 24),
 
@@ -219,7 +223,7 @@ class AppSettings extends StatelessWidget {
                 color: AppColors.error,
               ),
               label: Text(
-                'Cikis Yap',
+                'Çıkış Yap',
                 style: AppTextStyles.buttonLabel.copyWith(
                   fontWeight: FontWeight.w700,
                   fontSize: 15,
@@ -271,7 +275,7 @@ class AppSettings extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             Text(
-              'Cloudflare tunnel URL\'ini buraya yapistirin.\nUygulama yeniden baslatilinca aktif olur.',
+              'Cloudflare tunnel URL\'ini buraya yapıştırınız.\nUygulama yeniden başlatılınca aktif olur.',
               style: AppTextStyles.caption
                   .copyWith(color: AppColors.subtitleText, fontSize: 11),
             ),
@@ -282,9 +286,9 @@ class AppSettings extends StatelessWidget {
             onPressed: () {
               ApiClient.clearBaseUrl();
               Get.back();
-              AppSnackbar.info('Sifirlandi', message: 'Varsayilan URL\'e donuldu. Uygulamayi yeniden baslatin.');
+              AppSnackbar.info('Sıfırlandı', message: 'Varsayılana dönüldü. Uygulamayı yeniden başlatın.');
             },
-            child: Text('Sifirla',
+            child: Text('Sıfırla',
                 style: AppTextStyles.buttonLabel
                     .copyWith(color: AppColors.subtitleText)),
           ),
@@ -300,7 +304,7 @@ class AppSettings extends StatelessWidget {
               if (url.isNotEmpty) {
                 ApiClient.setBaseUrl(url);
                 Get.back();
-                AppSnackbar.success('Kaydedildi', message: 'Yeni URL: $url — Uygulamayi yeniden baslatin.');
+                AppSnackbar.success('Kaydedildi', message: 'Yeni URL: $url — Uygulamayı yeniden başlatın.');
               }
             },
             child: Text('Kaydet',
@@ -314,49 +318,17 @@ class AppSettings extends StatelessWidget {
     );
   }
 
-  void _confirmLogout(BuildContext context) {
-    Get.dialog(
-      AlertDialog(
-        shape:
-            RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.md)),
-        title: Text(
-          'Cikis Yap',
-          style: AppTextStyles.h4,
-        ),
-        content: Text(
-          'Hesabindan cikmak istedigine emin misin?',
-          style: AppTextStyles.bodyMd,
-        ),
-        actions: [
-          TextButton(
-            onPressed: Get.back,
-            child: Text(
-              'Iptal',
-              style: AppTextStyles.buttonLabel,
-            ),
-          ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.error,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(AppRadius.xs + 2),
-              ),
-            ),
-            onPressed: () {
-              Get.back();
-              Get.find<AuthController>().logout();
-            },
-            child: Text(
-              'Cikis Yap',
-              style: AppTextStyles.buttonLabel.copyWith(
-                color: AppColors.textOnPrimary,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ),
-        ],
-      ),
+  void _confirmLogout(BuildContext context) async {
+    final confirmed = await AppConfirmDialog.show(
+      title: 'Çıkış Yap',
+      message: 'Hesabınızdan çıkış yapılacak. Devam etmek istiyor musunuz?',
+      cancelText: 'Vazgeç',
+      confirmText: 'Çıkış Yap',
+      isDangerous: true,
     );
+    if (confirmed == true) {
+      await Get.find<AuthController>().logout();
+    }
   }
 }
 

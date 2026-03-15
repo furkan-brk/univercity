@@ -2,6 +2,7 @@ package repository
 
 import (
 	"context"
+	"time"
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -147,4 +148,19 @@ func (r *ChatRepo) MarkRead(ctx context.Context, conversationID, userID string) 
 		WHERE conversation_id = $1 AND sender_id != $2 AND read_at IS NULL
 	`, conversationID, userID)
 	return err
+}
+
+// MarkMessageRead marks a single message as read and returns the sender ID and read timestamp.
+// Only marks the message if the reader is NOT the sender (can't read your own message).
+func (r *ChatRepo) MarkMessageRead(ctx context.Context, messageID, conversationID, readerID string) (senderID string, readAt time.Time, err error) {
+	err = r.db.QueryRow(ctx, `
+		UPDATE messages SET read_at = NOW()
+		WHERE id = $1 AND conversation_id = $2 AND sender_id != $3 AND read_at IS NULL
+		RETURNING sender_id, read_at
+	`, messageID, conversationID, readerID).Scan(&senderID, &readAt)
+	if err == pgx.ErrNoRows {
+		// Already read or sender tried to read own message — not an error
+		return "", time.Time{}, nil
+	}
+	return
 }

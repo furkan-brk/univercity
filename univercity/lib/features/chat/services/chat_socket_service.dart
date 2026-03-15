@@ -4,6 +4,7 @@ import 'dart:io' show Platform;
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/widgets.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:get/get.dart';
 import 'package:web_socket_channel/web_socket_channel.dart';
@@ -12,6 +13,7 @@ import 'package:web_socket_channel/web_socket_channel.dart';
 ///
 /// Connects to the chat service WS endpoint with a JWT token via query param.
 /// Broadcasts incoming events to listeners via [messageStream].
+/// Handles app lifecycle transitions (pause/resume) to conserve resources.
 ///
 /// Usage:
 /// ```dart
@@ -20,7 +22,7 @@ import 'package:web_socket_channel/web_socket_channel.dart';
 /// socket.messageStream.listen((event) { ... });
 /// socket.disconnect();
 /// ```
-class ChatSocketService extends GetxService {
+class ChatSocketService extends GetxService with WidgetsBindingObserver {
   static const String _envWsUrl = String.fromEnvironment('WS_BASE_URL');
 
   static String get _baseWsUrl {
@@ -98,6 +100,15 @@ class ChatSocketService extends GetxService {
     });
   }
 
+  /// Sends a JSON-encodable payload through the WebSocket.
+  ///
+  /// Silently no-ops if not connected.
+  void send(Map<String, dynamic> data) {
+    if (_channel != null && isConnected.value) {
+      _channel!.sink.add(jsonEncode(data));
+    }
+  }
+
   /// Disconnects the WebSocket but keeps the stream controller alive.
   void disconnect() {
     _reconnectTimer?.cancel();
@@ -110,8 +121,27 @@ class ChatSocketService extends GetxService {
     isConnected.value = false;
   }
 
+  // ── App Lifecycle ──────────────────────────────────────────────────────────
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.paused) {
+      disconnect();
+    } else if (state == AppLifecycleState.resumed) {
+      _reconnectAttempts = 0;
+      connect();
+    }
+  }
+
+  @override
+  void onInit() {
+    super.onInit();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
   @override
   void onClose() {
+    WidgetsBinding.instance.removeObserver(this);
     _reconnectTimer?.cancel();
     disconnect();
     _controller.close();

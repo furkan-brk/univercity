@@ -9,10 +9,11 @@ import (
 
 type StoryHandler struct {
 	repo *repository.StoryRepo
+	db   *pgxpool.Pool
 }
 
 func NewStoryHandler(db *pgxpool.Pool) *StoryHandler {
-	return &StoryHandler{repo: repository.NewStoryRepo(db)}
+	return &StoryHandler{repo: repository.NewStoryRepo(db), db: db}
 }
 
 // POST /content/stories
@@ -31,10 +32,15 @@ func (h *StoryHandler) CreateStory(c *fiber.Ctx) error {
 		body.Type = "image"
 	}
 
-	story, err := h.repo.CreateStory(c.Context(), mw.CurrentUserID(c), mw.CurrentUniversityID(c), body.MediaURL, body.Type)
+	userID := mw.CurrentUserID(c)
+	story, err := h.repo.CreateStory(c.Context(), userID, mw.CurrentUniversityID(c), body.MediaURL, body.Type)
 	if err != nil {
 		return c.Status(500).JSON(fiber.Map{"error": "create story failed: " + err.Error()})
 	}
+
+	// Award gamification points for story creation (non-blocking)
+	addPoints(h.db, userID, 5)
+
 	return c.Status(201).JSON(story)
 }
 

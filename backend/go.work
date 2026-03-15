@@ -5,6 +5,7 @@ use (
 	./pkg/db
 	./pkg/jwt
 	./pkg/middleware
+	./pkg/notification
 	./services/auth
 	./services/chat
 	./services/club

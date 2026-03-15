@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
@@ -20,10 +21,10 @@ class Welcome extends StatefulWidget {
 
 class _WelcomeState extends State<Welcome> with SingleTickerProviderStateMixin {
   late final AuthController _authController;
-  Worker? _sessionWorker;
   late final AnimationController _animController;
   late final Animation<double> _fadeAnim;
   late final Animation<Offset> _slideAnim;
+  Worker? _authStateWorker;
   bool _sessionChecked = false;
 
   @override
@@ -41,23 +42,24 @@ class _WelcomeState extends State<Welcome> with SingleTickerProviderStateMixin {
       end: Offset.zero,
     ).animate(CurvedAnimation(parent: _animController, curve: Curves.easeOut));
 
-    if (_authController.isAuthenticated) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        Get.offAllNamed(Routes.nav);
-      });
-      return;
-    }
-
-    _sessionWorker = ever(_authController.user, (user) {
-      if (user != null) Get.offAllNamed(Routes.nav);
-    });
-
-    _authController.checkSession().then((_) {
-      if (mounted && !_authController.isAuthenticated) {
+    // Do NOT call checkSession() here — AuthController.onInit() already calls it.
+    // Calling it twice causes a race condition where two navigation events fire.
+    // Instead, observe the authState that onInit's checkSession will eventually set.
+    _authStateWorker = ever(_authController.authState, (AuthState state) {
+      if (!mounted) return;
+      if (state == AuthState.unauthenticated) {
         setState(() => _sessionChecked = true);
         _animController.forward();
       }
+      // If authenticated/needsUniversityLink, the centralized ever() in
+      // AuthController handles navigation — nothing to do here.
     });
+    // Also handle the case where authState was already set before this listener
+    // was attached (e.g., cached session check completed synchronously).
+    if (_authController.authState.value == AuthState.unauthenticated) {
+      _sessionChecked = true;
+      _animController.forward();
+    }
   }
 
   void _showServerDialog() {
@@ -66,7 +68,7 @@ class _WelcomeState extends State<Welcome> with SingleTickerProviderStateMixin {
       AlertDialog(
         shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(AppRadius.md)),
-        title: const Text('Sunucu Ayari'),
+        title: const Text('Sunucu Ayarı'),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -95,7 +97,7 @@ class _WelcomeState extends State<Welcome> with SingleTickerProviderStateMixin {
             ),
             const SizedBox(height: 8),
             Text(
-              'Fiziksel cihazda test icin Cloudflare\ntunnel URL\'ini yapistiriniz.',
+              'Fiziksel cihazda test için Cloudflare\ntunnel URL\'ini yapıştırınız.',
               style: AppTextStyles.caption.copyWith(
                 color: AppColors.subtitleText,
                 fontSize: 11,
@@ -108,9 +110,9 @@ class _WelcomeState extends State<Welcome> with SingleTickerProviderStateMixin {
             onPressed: () {
               ApiClient.clearBaseUrl();
               Get.back();
-              AppSnackbar.info('Sifirlandi', message: 'Varsayilana donuldu. Uygulamayi yeniden baslatin.');
+              AppSnackbar.info('Sıfırlandı', message: 'Varsayılana dönüldü. Uygulamayı yeniden başlatın.');
             },
-            child: const Text('Sifirla'),
+            child: const Text('Sıfırla'),
           ),
           ElevatedButton(
             onPressed: () {
@@ -118,7 +120,7 @@ class _WelcomeState extends State<Welcome> with SingleTickerProviderStateMixin {
               if (url.isNotEmpty) {
                 ApiClient.setBaseUrl(url);
                 Get.back();
-                AppSnackbar.success('Kaydedildi', message: 'Uygulamayi yeniden baslatin.');
+                AppSnackbar.success('Kaydedildi', message: 'Uygulamayı yeniden başlatın.');
               }
             },
             child: const Text('Kaydet'),
@@ -130,7 +132,7 @@ class _WelcomeState extends State<Welcome> with SingleTickerProviderStateMixin {
 
   @override
   void dispose() {
-    _sessionWorker?.dispose();
+    _authStateWorker?.dispose();
     _animController.dispose();
     super.dispose();
   }
@@ -161,28 +163,29 @@ class _WelcomeState extends State<Welcome> with SingleTickerProviderStateMixin {
             ),
           ),
 
-          // Server config button (top-right, subtle)
-          Positioned(
-            top: 50,
-            right: 16,
-            child: SafeArea(
-              child: GestureDetector(
-                onTap: _showServerDialog,
-                child: Container(
-                  padding: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                    color: AppColors.white.withValues(alpha: 0.08),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Icon(
-                    Icons.dns_outlined,
-                    color: AppColors.white.withValues(alpha: 0.4),
-                    size: 20,
+          // Server config button (top-right, subtle) — debug only
+          if (kDebugMode)
+            Positioned(
+              top: 50,
+              right: 16,
+              child: SafeArea(
+                child: GestureDetector(
+                  onTap: _showServerDialog,
+                  child: Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      color: AppColors.white.withValues(alpha: 0.08),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Icon(
+                      Icons.dns_outlined,
+                      color: AppColors.white.withValues(alpha: 0.4),
+                      size: 20,
+                    ),
                   ),
                 ),
               ),
             ),
-          ),
 
           SafeArea(
             child: LayoutBuilder(

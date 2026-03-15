@@ -62,6 +62,27 @@ class PostService {
     }
   }
 
+  Future<void> deletePost(String postID) async {
+    try {
+      await _api.delete('/content/posts/$postID');
+    } on DioException catch (e) {
+      throw ApiException.fromDio(e);
+    }
+  }
+
+  Future<({bool saved, int saveCount})> toggleSave(String postID) async {
+    try {
+      final response = await _api.post('/content/posts/$postID/save');
+      final data = response.data as Map<String, dynamic>;
+      return (
+        saved: data['saved'] as bool? ?? false,
+        saveCount: data['save_count'] as int? ?? 0,
+      );
+    } on DioException catch (e) {
+      throw ApiException.fromDio(e);
+    }
+  }
+
   Future<Post?> createPost({
     required String content,
     String type = 'tweet',
@@ -71,6 +92,7 @@ class PostService {
     double? longitude,
     String? locationName,
     String? imageUrl,
+    List<String>? mediaUrls,
   }) async {
     try {
       final body = <String, dynamic>{
@@ -80,6 +102,9 @@ class PostService {
         'tags': tags,
       };
       if (imageUrl != null) body['image_url'] = imageUrl;
+      if (mediaUrls != null && mediaUrls.isNotEmpty) {
+        body['media_urls'] = mediaUrls;
+      }
       if (latitude != null && longitude != null) {
         body['latitude'] = latitude;
         body['longitude'] = longitude;

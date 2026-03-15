@@ -83,8 +83,8 @@ class _CommentsPageState extends State<CommentsPage> {
               if (_ctrl.comments.isEmpty) {
                 return const AppEmptyState(
                   icon: Icons.chat_bubble_outline,
-                  title: 'Henuz yorum yok',
-                  subtitle: 'Ilk yorumu sen yap!',
+                  title: 'Henüz yorum yok',
+                  subtitle: 'İlk yorumu sen yap!',
                 );
               }
               return RefreshIndicator(

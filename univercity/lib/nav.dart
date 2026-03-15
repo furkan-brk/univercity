@@ -31,7 +31,6 @@ class _NavState extends State<Nav> {
   final GlobalKey<CurvedNavigationBarState> _navBarKey =
       GlobalKey<CurvedNavigationBarState>();
   late final AuthController _authController;
-  late final Worker _logoutWorker;
 
   @override
   void initState() {
@@ -47,21 +46,12 @@ class _NavState extends State<Nav> {
       statusBarColor: AppColors.white,
       statusBarIconBrightness: Brightness.dark,
     ));
-
-    _logoutWorker = ever(_authController.user, (AppUser? user) {
-      if (user == null) {
-        // Defer navigation to avoid conflicts with synchronous Obx rebuilds
-        // triggered by the same user.value change.
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          Get.offAllNamed(Routes.welcome);
-        });
-      }
-    });
+    // Logout navigation is now handled centrally by AuthController's
+    // ever(authState) listener — no duplicate worker needed here.
   }
 
   @override
   void dispose() {
-    _logoutWorker.dispose();
     super.dispose();
   }
 

@@ -11,5 +11,8 @@
 
 - [Gamification System Audit (2026-03-12)](./project_gamification_audit.md) — Backend fully added (sprint4Migration), model alignment (Level int→string), leaderboard filter chips, point toast widget
 
+## Post-Sprint Audit
+- [Sprint Final UX Audit (2026-03-13)](./project_sprint_final_audit_2026_03_13.md) — 38 issues (3 Critical, 19 Medium, 16 Low). Turkish strings in event/club detail, AppConfirmDialog unused, 4 screens with raw CircularProgressIndicator, UniversityLinkScreen back button non-functional.
+
 ## Standards & Feedback
 - [GetX Pattern Standards](./feedback_getx_patterns.md) — Worker disposal, Get.snackbar vs ScaffoldMessenger, session routing
