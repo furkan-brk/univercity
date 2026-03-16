@@ -122,18 +122,7 @@ class _StoryPageViewState extends State<StoryPageView> {
               fit: StackFit.expand,
               children: [
                 // Story image
-                CachedNetworkImage(
-                  imageUrl: story.mediaUrl,
-                  fit: BoxFit.cover,
-                  placeholder: (_, __) => const Center(
-                    child: CircularProgressIndicator(color: AppColors.white),
-                  ),
-                  errorWidget: (_, __, ___) => Container(
-                    color: AppColors.secondaryLight,
-                    child: Icon(Icons.broken_image,
-                        color: AppColors.white.withValues(alpha: 0.54), size: 48),
-                  ),
-                ),
+                _buildStoryMedia(story),
 
                 // Gradient overlay top
                 Positioned(
@@ -237,5 +226,75 @@ class _StoryPageViewState extends State<StoryPageView> {
         },
       ),
     );
+  }
+
+  Widget _buildStoryMedia(Story story) {
+    if (_isValidHttpUrl(story.mediaUrl)) {
+      return CachedNetworkImage(
+        imageUrl: story.mediaUrl,
+        fit: BoxFit.cover,
+        placeholder: (_, __) => const Center(
+          child: CircularProgressIndicator(color: AppColors.white),
+        ),
+        errorWidget: (_, __, ___) => Container(
+          color: AppColors.secondaryLight,
+          child: Icon(Icons.broken_image,
+              color: AppColors.white.withValues(alpha: 0.54), size: 48),
+        ),
+      );
+    }
+
+    final text = _storyTextFromMedia(story.mediaUrl);
+    return Container(
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          colors: [Color(0xFF2D1B69), Color(0xFF11998E)],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+      ),
+      child: Center(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 24),
+          child: Text(
+            text,
+            textAlign: TextAlign.center,
+            maxLines: 8,
+            overflow: TextOverflow.ellipsis,
+            style: AppTextStyles.h3.copyWith(
+              color: AppColors.textOnDark,
+              height: 1.4,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  bool _isValidHttpUrl(String? value) {
+    if (value == null || value.trim().isEmpty) return false;
+    final uri = Uri.tryParse(value.trim());
+    return uri != null &&
+        (uri.scheme == 'http' || uri.scheme == 'https') &&
+        uri.host.isNotEmpty;
+  }
+
+  String _storyTextFromMedia(String value) {
+    final raw = value.trim();
+    if (raw.isEmpty || raw == 'text_story') return 'Metin hikayesi';
+    if (raw.startsWith('text_story:')) {
+      final encoded = raw.substring('text_story:'.length);
+      if (encoded.isEmpty) return 'Metin hikayesi';
+      try {
+        return Uri.decodeComponent(encoded);
+      } catch (_) {
+        return encoded;
+      }
+    }
+    try {
+      return Uri.decodeComponent(raw);
+    } catch (_) {
+      return raw;
+    }
   }
 }

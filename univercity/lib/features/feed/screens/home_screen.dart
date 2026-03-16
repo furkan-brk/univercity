@@ -10,6 +10,7 @@ import 'package:unipp/features/feed/controllers/feed_controller.dart';
 import 'package:unipp/features/feed/widgets/post_card.dart';
 import 'package:unipp/features/feed/widgets/story_widget.dart';
 import 'package:unipp/features/story/controllers/story_controller.dart';
+import 'package:unipp/routes/app_routes.dart';
 import 'package:unipp/shared/widgets/app_empty_state.dart';
 import 'package:unipp/shared/widgets/hamburger_menu.dart';
 import 'package:unipp/shared/widgets/skeleton_loader.dart';
@@ -194,12 +195,12 @@ class _StoriesRow extends StatelessWidget {
       final authorEntries = storyController.storiesByAuthor.entries.toList();
       if (authorEntries.isEmpty) {
         return SizedBox(
-          height: r.storyRowHeight * 0.9,
-          child: Center(
-            child: Text(
-              'Henüz hikaye yok',
-              style: AppTextStyles.meta.copyWith(color: AppColors.textTertiary),
-            ),
+          height: r.storyRowHeight,
+          child: ListView(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.md, vertical: AppSpacing.xs),
+            children: const [_AddStoryItem()],
           ),
         );
       }
@@ -209,10 +210,11 @@ class _StoriesRow extends StatelessWidget {
           scrollDirection: Axis.horizontal,
           padding: const EdgeInsets.symmetric(
               horizontal: AppSpacing.md, vertical: AppSpacing.xs),
-          itemCount: authorEntries.length,
+          itemCount: authorEntries.length + 1,
           separatorBuilder: (_, __) => const SizedBox(width: AppSpacing.sm),
           itemBuilder: (context, i) {
-            final entry = authorEntries[i];
+            if (i == 0) return const _AddStoryItem();
+            final entry = authorEntries[i - 1];
             // BUG #6 FIX: Guard against empty story group
             if (entry.value.isEmpty) return const SizedBox.shrink();
             final firstStory = entry.value.first;
@@ -222,7 +224,7 @@ class _StoriesRow extends StatelessWidget {
               username: firstStory.authorUsername,
               avatarUrl: firstStory.authorAvatarUrl,
               isViewed: allViewed,
-              authorIndex: i,
+              authorIndex: i - 1,
             );
           },
         ),
@@ -283,6 +285,67 @@ class _FeaturedBanner extends StatelessWidget {
                   .copyWith(color: AppColors.textOnDarkMuted),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// ── Add Story button (first item in stories row) ──────────────────────────────
+class _AddStoryItem extends StatelessWidget {
+  const _AddStoryItem();
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: () => Get.toNamed(Routes.createStory),
+      child: SizedBox(
+        width: 68,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Stack(
+              alignment: Alignment.bottomRight,
+              children: [
+                Container(
+                  width: 64,
+                  height: 64,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(AppRadius.avatar),
+                    color: AppColors.inputFill,
+                    border: Border.all(
+                        color: AppColors.borderLight, width: 1.5),
+                  ),
+                  child: const Icon(
+                    Icons.person_outline,
+                    color: AppColors.textTertiary,
+                    size: 28,
+                  ),
+                ),
+                Container(
+                  width: 22,
+                  height: 22,
+                  decoration: const BoxDecoration(
+                    color: AppColors.primary,
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(
+                    Icons.add,
+                    color: Colors.white,
+                    size: 14,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 6),
+            Text(
+              'Ekle',
+              style: AppTextStyles.storyLabel,
+              overflow: TextOverflow.ellipsis,
+              maxLines: 1,
+              textAlign: TextAlign.center,
             ),
           ],
         ),

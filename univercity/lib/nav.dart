@@ -1,10 +1,8 @@
-import 'package:curved_navigation_bar/curved_navigation_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:get/get.dart';
 import 'package:unipp/core/theme/app_colors.dart';
-import 'package:unipp/core/theme/app_responsive.dart';
 import 'package:unipp/core/theme/app_text_styles.dart';
 import 'package:unipp/features/auth/controllers/auth_controller.dart';
 import 'package:unipp/routes/app_routes.dart';
@@ -28,8 +26,6 @@ class _NavState extends State<Nav> {
   late int _selectedIndex;
   late FeedSection _currentSection;
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
-  final GlobalKey<CurvedNavigationBarState> _navBarKey =
-      GlobalKey<CurvedNavigationBarState>();
   late final AuthController _authController;
 
   @override
@@ -146,31 +142,114 @@ class _NavState extends State<Nav> {
   }
 
   Widget _buildCurvedNav() {
-    final r = AppResponsive.of(context);
-    final iconSize = r.navIconSize;
-    final heartSize = r.scale(22);
-    return CurvedNavigationBar(
-      key: _navBarKey,
-      index: _selectedIndex,
-      height: r.scale(55),
-      color: AppColors.white,
-      backgroundColor: AppColors.scaffoldBg,
-      buttonBackgroundColor: AppColors.primaryLight,
-      animationCurve: Curves.easeInOut,
-      animationDuration: const Duration(milliseconds: 300),
-      items: [
-        Icon(Icons.home, color: AppColors.darkText, size: iconSize,
-            semanticLabel: 'Ana sayfa'),
-        Icon(Icons.search, color: AppColors.darkText, size: iconSize,
-            semanticLabel: 'Keşfet'),
-        Icon(Icons.add_circle_outline, color: AppColors.darkText, size: iconSize,
-            semanticLabel: 'Gönderi oluştur'),
-        FaIcon(FontAwesomeIcons.heart, color: AppColors.darkText, size: heartSize,
-            semanticLabel: 'Bildirimler'),
-        Icon(Icons.person_outline, color: AppColors.darkText, size: iconSize,
-            semanticLabel: 'Profil'),
-      ],
-      onTap: (index) => setState(() => _selectedIndex = index),
+    return Container(
+      decoration: const BoxDecoration(
+        color: AppColors.white,
+        border: Border(
+          top: BorderSide(color: AppColors.borderLight, width: 0.5),
+        ),
+      ),
+      child: SafeArea(
+        top: false,
+        child: SizedBox(
+          height: 54,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceAround,
+            children: [
+              _buildNavItem(0, Icons.home, Icons.home_outlined, 'Ana Sayfa'),
+              _buildNavItem(1, Icons.search, Icons.search, 'Keşfet'),
+              _buildNavCreate(),
+              _buildNavItemFa(3, FontAwesomeIcons.solidHeart,
+                  FontAwesomeIcons.heart, 'Bildirimler'),
+              _buildNavItem(4, Icons.person, Icons.person_outline, 'Profil'),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildNavItem(
+      int index, IconData filled, IconData outline, String label) {
+    final isSelected = _selectedIndex == index;
+    return Semantics(
+      label: label,
+      button: true,
+      child: GestureDetector(
+        onTap: () => setState(() => _selectedIndex = index),
+        behavior: HitTestBehavior.opaque,
+        child: SizedBox(
+          width: 52,
+          height: 54,
+          child: Icon(
+            isSelected ? filled : outline,
+            color: isSelected ? AppColors.primary : AppColors.iconDefault,
+            size: 26,
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildNavItemFa(
+      int index, IconData filled, IconData outline, String label) {
+    final isSelected = _selectedIndex == index;
+    return Semantics(
+      label: label,
+      button: true,
+      child: GestureDetector(
+        onTap: () => setState(() => _selectedIndex = index),
+        behavior: HitTestBehavior.opaque,
+        child: SizedBox(
+          width: 52,
+          height: 54,
+          child: Center(
+            child: FaIcon(
+              isSelected ? filled : outline,
+              color: isSelected ? AppColors.primary : AppColors.iconDefault,
+              size: 24,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildNavCreate() {
+    final isSelected = _selectedIndex == 2;
+    return Semantics(
+      label: 'Oluştur',
+      button: true,
+      child: GestureDetector(
+        onTap: () => setState(() => _selectedIndex = 2),
+        behavior: HitTestBehavior.opaque,
+        child: SizedBox(
+          width: 52,
+          height: 54,
+          child: Center(
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 200),
+              width: 36,
+              height: 36,
+              decoration: BoxDecoration(
+                color: isSelected ? AppColors.primary : Colors.transparent,
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(
+                  color: isSelected
+                      ? AppColors.primary
+                      : AppColors.borderMedium,
+                  width: 1.5,
+                ),
+              ),
+              child: Icon(
+                Icons.add_rounded,
+                color: isSelected ? AppColors.white : AppColors.darkText,
+                size: 22,
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

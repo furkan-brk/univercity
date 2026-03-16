@@ -46,7 +46,7 @@ class AppNetworkImage extends StatelessWidget {
   Widget build(BuildContext context) {
     final r = AppResponsive.of(context);
 
-    final child = imageUrl != null
+    final child = _isValidHttpUrl(imageUrl)
         ? CachedNetworkImage(
             imageUrl: imageUrl!,
             fit: fit,
@@ -61,6 +61,14 @@ class AppNetworkImage extends StatelessWidget {
       return ClipRRect(borderRadius: borderRadius!, child: child);
     }
     return child;
+  }
+
+  bool _isValidHttpUrl(String? value) {
+    if (value == null || value.trim().isEmpty) return false;
+    final uri = Uri.tryParse(value.trim());
+    return uri != null &&
+        (uri.scheme == 'http' || uri.scheme == 'https') &&
+        uri.host.isNotEmpty;
   }
 
   Widget _placeholder() {

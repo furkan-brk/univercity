@@ -70,7 +70,7 @@ class StoryWid extends StatelessWidget {
                     padding: const EdgeInsets.all(1.5),
                     child: ClipRRect(
                       borderRadius: BorderRadius.circular(AppRadius.avatar),
-                      child: avatarUrl != null
+                      child: _isValidHttpUrl(avatarUrl)
                           ? Image.network(
                               avatarUrl!,
                               fit: BoxFit.cover,
@@ -96,6 +96,14 @@ class StoryWid extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  bool _isValidHttpUrl(String? value) {
+    if (value == null || value.trim().isEmpty) return false;
+    final uri = Uri.tryParse(value.trim());
+    return uri != null &&
+        (uri.scheme == 'http' || uri.scheme == 'https') &&
+        uri.host.isNotEmpty;
   }
 }
 

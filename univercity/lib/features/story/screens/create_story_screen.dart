@@ -11,6 +11,7 @@ import 'package:unipp/core/theme/app_text_styles.dart';
 import 'package:unipp/features/gamification/widgets/point_toast_widget.dart';
 import 'package:unipp/shared/widgets/app_snackbar.dart';
 import 'package:unipp/features/story/controllers/story_controller.dart';
+import 'package:unipp/routes/app_routes.dart';
 
 /// Full-screen story creation with camera/gallery picker, text overlay,
 /// and color/font controls inspired by Nallagram story composer.
@@ -95,9 +96,12 @@ class _CreateStoryScreenState extends State<CreateStoryScreen> {
           },
         );
       } else {
-        // Text-only story: use a gradient background placeholder
-        // In production, we would render the text+gradient to an image and upload it
-        mediaUrl = 'text_story'; // Signal to backend this is text-only
+        // Text-only story: store encoded text directly in media_url.
+        // Story viewer decodes this payload and renders it on gradient background.
+        final textPayload = _textCtrl.text.trim();
+        final safeText =
+            textPayload.isEmpty ? 'Metin hikayesi' : textPayload;
+        mediaUrl = Uri.encodeComponent(safeText);
       }
 
       if (mediaUrl != null) {
@@ -106,6 +110,7 @@ class _CreateStoryScreenState extends State<CreateStoryScreen> {
           mediaUrl: mediaUrl,
           type: _imageFile != null ? 'image' : 'text',
         );
+        await storyCtrl.fetchStories();
         // Gamification: hikaye paylasimi puan odulu
         if (mounted) {
           PointToastWidget.show(
@@ -115,7 +120,10 @@ class _CreateStoryScreenState extends State<CreateStoryScreen> {
             color: const Color(0xFFA78BFA), // mor -- story temasi
           );
         }
-        Get.back();
+        await Future.delayed(const Duration(milliseconds: 450));
+        if (Get.currentRoute != Routes.nav) {
+          await Get.offAllNamed(Routes.nav);
+        }
       } else {
         AppSnackbar.error('Hata', message: 'Dosya yuklenemedi');
       }

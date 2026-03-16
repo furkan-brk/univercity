@@ -41,11 +41,14 @@ class PostCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final hasImage = post.mediaUrls.isNotEmpty;
 
-    return Padding(
+    final hasCaption = hasImage &&
+        post.content != null &&
+        post.content!.trim().isNotEmpty;
+
+    final card = Padding(
       padding: const EdgeInsets.only(
         left: AppSpacing.lg,
         right: AppSpacing.lg,
-        bottom: AppSpacing.xl,
       ),
       child: Container(
         decoration: BoxDecoration(
@@ -115,6 +118,39 @@ class PostCard extends StatelessWidget {
         ),
       ),
     );
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        card,
+        if (hasCaption) ...[
+          const SizedBox(height: 8),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            child: Text.rich(
+              TextSpan(
+                children: [
+                  TextSpan(
+                    text: '${post.authorUsername} ',
+                    style: AppTextStyles.username.copyWith(fontSize: 13),
+                  ),
+                  TextSpan(
+                    text: post.content!.trim(),
+                    style: AppTextStyles.bodyMd.copyWith(
+                      fontSize: 13,
+                      color: AppColors.bodyText,
+                    ),
+                  ),
+                ],
+              ),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+        ],
+        const SizedBox(height: AppSpacing.xl),
+      ],
+    );
   }
 }
 
@@ -123,19 +159,39 @@ class _TextPostBackground extends StatelessWidget {
   final Post post;
   const _TextPostBackground({required this.post});
 
+  static const _gradients = [
+    [Color(0xFF1A1A2E), Color(0xFF16213E)],
+    [Color(0xFF2D1B69), Color(0xFF11998E)],
+    [Color(0xFF0F2027), Color(0xFF203A43)],
+    [Color(0xFF151515), Color(0xFF4A0E0E)],
+    [Color(0xFF1A2980), Color(0xFF26D0CE)],
+    [Color(0xFF141E30), Color(0xFF243B55)],
+  ];
+
   @override
   Widget build(BuildContext context) {
+    final idx =
+        post.id.isEmpty ? 0 : post.id.codeUnitAt(0) % _gradients.length;
+    final colors = _gradients[idx];
     return Container(
-      color: AppColors.inputFill,
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          colors: colors,
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+      ),
       child: Center(
         child: Padding(
           padding: const EdgeInsets.all(28),
           child: Text(
             post.content ?? '',
             style: AppTextStyles.bodyLg.copyWith(
-              fontSize: 18,
-              fontWeight: FontWeight.w500,
-              color: AppColors.bodyText,
+              fontSize: 19,
+              fontWeight: FontWeight.w600,
+              color: Colors.white,
+              height: 1.5,
+              letterSpacing: 0.2,
             ),
             textAlign: TextAlign.center,
             maxLines: 8,

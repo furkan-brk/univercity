@@ -33,7 +33,7 @@ class AppAvatar extends StatelessWidget {
       ),
     );
 
-    if (url == null || url!.isEmpty) {
+    if (!_isValidHttpUrl(url)) {
       return CircleAvatar(
         radius: radius,
         backgroundColor: bg,
@@ -66,5 +66,13 @@ class AppAvatar extends StatelessWidget {
         child: fallbackChild,
       ),
     );
+  }
+
+  bool _isValidHttpUrl(String? value) {
+    if (value == null || value.trim().isEmpty) return false;
+    final uri = Uri.tryParse(value.trim());
+    return uri != null &&
+        (uri.scheme == 'http' || uri.scheme == 'https') &&
+        uri.host.isNotEmpty;
   }
 }

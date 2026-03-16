@@ -8,7 +8,6 @@ import 'package:unipp/core/theme/app_spacing.dart';
 import 'package:unipp/core/theme/app_text_styles.dart';
 import 'package:unipp/features/auth/controllers/auth_controller.dart';
 import 'package:unipp/features/blog/models/blog.dart';
-import 'package:unipp/features/feed/widgets/post_card.dart';
 import 'package:unipp/features/gamification/controllers/gamification_controller.dart';
 import 'package:unipp/features/gamification/models/gamification_model.dart';
 import 'package:unipp/features/profile/controllers/profile_controller.dart';
@@ -332,6 +331,8 @@ class _BadgeChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final canLoadNetworkIcon = _isValidHttpUrl(badge.iconUrl);
+
     return Tooltip(
       message: badge.name,
       child: Container(
@@ -344,7 +345,7 @@ class _BadgeChip extends StatelessWidget {
             color: AppColors.accent.withValues(alpha: 0.3),
           ),
         ),
-        child: badge.iconUrl.isNotEmpty
+        child: canLoadNetworkIcon
             ? ClipRRect(
                 borderRadius: BorderRadius.circular(AppRadius.sm - 1),
                 child: CachedNetworkImage(
@@ -357,6 +358,14 @@ class _BadgeChip extends StatelessWidget {
             : Icon(badge.displayIcon, color: AppColors.accent, size: 22),
       ),
     );
+  }
+
+  bool _isValidHttpUrl(String? value) {
+    if (value == null || value.trim().isEmpty) return false;
+    final uri = Uri.tryParse(value.trim());
+    return uri != null &&
+        (uri.scheme == 'http' || uri.scheme == 'https') &&
+        uri.host.isNotEmpty;
   }
 }
 
@@ -399,11 +408,29 @@ class _PostsTab extends StatelessWidget {
           ),
         );
       }
-      return ListView.builder(
+      return GridView.builder(
         padding: EdgeInsets.zero,
+        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: 3,
+          crossAxisSpacing: 1.5,
+          mainAxisSpacing: 1.5,
+        ),
         itemCount: controller.myPosts.length,
-        itemBuilder: (context, index) =>
-            PostCard(post: controller.myPosts[index]),
+        itemBuilder: (context, index) {
+          final post = controller.myPosts[index];
+          return GestureDetector(
+            onTap: () =>
+                Get.toNamed(AppRoutes.postDetail, arguments: post.id),
+            child: post.mediaUrls.isNotEmpty
+                ? CachedNetworkImage(
+                    imageUrl: post.mediaUrls.first,
+                    fit: BoxFit.cover,
+                    errorWidget: (_, __, ___) =>
+                        _GridTextPost(content: post.content),
+                  )
+                : _GridTextPost(content: post.content),
+          );
+        },
       );
     });
   }
@@ -552,6 +579,30 @@ class _Stat extends StatelessWidget {
         const SizedBox(height: 2),
         Text(label, style: AppTextStyles.countLabel),
       ],
+    );
+  }
+}
+
+class _GridTextPost extends StatelessWidget {
+  final String? content;
+  const _GridTextPost({this.content});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      color: AppColors.inputFill,
+      child: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(4),
+          child: Text(
+            content ?? '',
+            style: AppTextStyles.caption.copyWith(fontSize: 9),
+            overflow: TextOverflow.ellipsis,
+            maxLines: 4,
+            textAlign: TextAlign.center,
+          ),
+        ),
+      ),
     );
   }
 }
